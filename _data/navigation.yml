@@ -23,9 +23,6 @@ main:
 
   - title: "Resources"
     url: /resources/ 
-
-  - title: "GP Tutorial"
-    url: /tutorials/gp-tutorial/
     
   # - title: "Portfolio"
   #   url: /portfolio/
