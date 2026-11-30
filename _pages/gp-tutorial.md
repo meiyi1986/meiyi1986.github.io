@@ -8,7 +8,7 @@ redirect_from:
   - /gp-tutorial/
 ---
 
-<p class="theme-lead">Can a computer <b>write a program by itself</b>, just by being told what a good answer looks like? Genetic programming (GP) does exactly that, by borrowing a trick from nature: <b>evolution</b>. This tutorial assumes no background in evolutionary computation. Every idea comes with a demo you can play with in your browser, and every demo has a <b>Show Python code</b> button with a complete, commented program you can copy and run yourself.</p>
+<p class="theme-lead" data-code-base="/assets/code/gp-tutorial/">Can a computer <b>write a program by itself</b>, just by being told what a good answer looks like? Genetic programming (GP) does exactly that, by borrowing a trick from nature: <b>evolution</b>. This tutorial assumes no background in evolutionary computation. Every idea comes with a demo you can play with in your browser, and every demo has a <b>Show Python code</b> button with a complete, commented program you can copy and run yourself.</p>
 
 <section class="home-stats page-highlights" aria-label="About this tutorial">
   <div class="home-stat"><span class="home-stat__value">~30 min</span><span class="home-stat__label">reading and playing time</span></div>
@@ -321,4 +321,5 @@ redirect_from:
   <a class="btn-action" href="/resources/"><i class="fas fa-toolbox" aria-hidden="true"></i> Resources</a>
 </nav>
 
+<script src="/assets/js/tutorial-common.js" defer></script>
 <script src="/assets/js/gp-tutorial.js" defer></script>

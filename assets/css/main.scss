@@ -2200,3 +2200,216 @@ a.tool-card {
   .py-def { color: #d2a8ff; }
   .py-num { color: #79c0ff; }
 }
+
+/* ======================================================================
+   Job shop scheduling tutorial (/tutorials/jss-tutorial/)
+   ====================================================================== */
+.jss-terms .gpt-card p { font-size: 0.86rem; }
+
+.jss-instance { margin: 0.6rem 0 1rem; }
+.jss-routes { display: grid; gap: 0.45rem; }
+.jss-route {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.86rem;
+}
+.jss-job {
+  min-width: 2.4rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: 6px;
+  background: var(--c);
+  color: #fff;
+  font-weight: 800;
+  text-align: center;
+}
+.jss-op {
+  padding: 0.2rem 0.55rem;
+  border: 2px solid var(--c);
+  border-radius: 999px;
+  background: #fff;
+  color: $mx-text;
+  font-variant-numeric: tabular-nums;
+}
+.jss-arrow { color: $mx-muted; }
+.jss-due { margin-left: 0.4rem; color: $mx-red-dark; font-size: 0.8rem; font-weight: 700; }
+
+.jss-gantt {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0.4rem 0;
+  font-family: $mx-sans;
+
+  .jss-grid { stroke: #e6ecea; }
+  .jss-axis { fill: $mx-muted; font-size: 10px; }
+  .jss-lane { fill: #f7f9f8; }
+  .jss-rowlab { fill: $mx-ink; font-size: 12px; font-weight: 800; }
+  .jss-bar text { fill: #fff; font-size: 11px; font-weight: 800; pointer-events: none; }
+  .jss-bar.is-hl rect { stroke: #1d2a2f; stroke-width: 2.5; }
+  .jss-bar.is-rush rect { stroke: $mx-red; stroke-width: 2.5; stroke-dasharray: 4 2; }
+  .jss-down { fill: rgba($mx-red, 0.12); stroke: $mx-red; stroke-dasharray: 3 3; }
+  .jss-dueline { stroke: $mx-red; stroke-width: 2; stroke-dasharray: 4 3; }
+  .jss-now { stroke: $mx-amber; stroke-width: 2; }
+}
+.jss-spark__line { fill: none; stroke: $mx-teal; stroke-width: 2; }
+.jss-spark { display: block; width: 100%; height: auto; .jss-axis { fill: $mx-muted; font-size: 10px; } }
+
+.jss-jobbtn {
+  font-family: $mx-sans;
+  cursor: pointer;
+
+  .jss-dot { display: inline-block; width: 0.7rem; height: 0.7rem; margin-right: 0.35rem; border-radius: 50%; background: var(--c); }
+  &:disabled { opacity: 0.5; cursor: default; }
+}
+.gpt-buttons .btn-action:disabled { opacity: 0.45; cursor: default; }
+
+.jss-status { margin: 0.3rem 0 0; font-size: 0.95rem; }
+
+.jss-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.8rem;
+
+  @include breakpoint($x-large) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  figure { margin: 0; padding: 0.5rem 0.6rem; border: 1px solid $mx-line; border-radius: 8px; background: #fff; }
+  figcaption { color: $mx-ink; font-family: $mx-sans; font-size: 0.9rem; font-weight: 800; }
+}
+
+.jss-table {
+  max-height: none;
+  margin: 0.6rem 0;
+
+  td:first-child, th:first-child { text-align: left; }
+  td.is-best { background: #e3f3e8; color: #1e6b3a; font-weight: 800; }
+  tr.is-chosen td { background: #fff3dc; font-weight: 700; }
+  tr.jss-sumrow td { background: #fafbfa; }
+  .gpt-neg { color: $mx-red-dark; }
+}
+.jss-rules-table {
+  td, th { white-space: normal; text-align: left; vertical-align: top; }
+}
+
+/* Demo 3: log scale of computing time */
+.jss-scale { margin: 0.6rem 0 2.2rem; }
+.jss-scale__track { position: relative; height: 0.8rem; border-radius: 999px; background: #e6ecea; }
+.jss-scale__fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, $mx-teal, $mx-amber, $mx-red); }
+.jss-scale__mark {
+  position: absolute;
+  top: 1rem;
+  transform: translateX(-50%);
+  color: $mx-muted;
+  font-size: 0.7rem;
+  white-space: nowrap;
+
+  i { position: absolute; top: -1.15rem; left: 50%; width: 2px; height: 1rem; background: $mx-ink; }
+}
+
+/* Demo 4: queues at a decision */
+.jss-queues { display: grid; gap: 0.3rem; margin: 0.4rem 0 0.8rem; font-size: 0.84rem; }
+.jss-q {
+  padding: 0.3rem 0.55rem;
+  border: 1px solid $mx-line;
+  border-radius: 6px;
+  background: #fff;
+
+  &.is-on { border-color: $mx-amber; background: #fff8e8; }
+}
+.jss-chip {
+  display: inline-block;
+  margin: 0.1rem 0.1rem;
+  padding: 0.05rem 0.4rem;
+  border: 2px solid var(--c);
+  border-radius: 5px;
+  background: var(--c);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 800;
+
+  &--wait { background: #fff; color: var(--c); }
+  &.is-rush { border-color: $mx-red; box-shadow: 0 0 0 2px rgba($mx-red, 0.3); }
+}
+.jss-idle { color: $mx-muted; font-style: italic; }
+
+/* Demo 5: live shop */
+.jss-live {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.8rem;
+  margin-bottom: 0.4rem;
+}
+.jss-side {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.6rem;
+  align-items: start;
+
+  @include breakpoint($medium-wide) { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+  .gpt-note { margin: 0; }
+}
+.jss-shop { display: grid; gap: 0.4rem; }
+.jss-machine {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.55rem;
+  border: 1px solid $mx-line;
+  border-left: 4px solid $mx-muted;
+  border-radius: 6px;
+  background: #fff;
+  font-size: 0.8rem;
+
+  &.is-busy { border-left-color: $mx-teal; }
+  &.is-down { border-left-color: $mx-red; background: #fdf1ef; }
+
+  &__head { display: flex; flex-direction: column; }
+  &__cur { display: flex; flex-direction: column; gap: 0.2rem; }
+  &__queue { grid-column: 1 / -1; min-height: 1.4rem; }
+
+  @include breakpoint($medium) {
+    grid-template-columns: 6.5rem 7rem minmax(0, 1fr);
+    &__queue { grid-column: auto; }
+  }
+}
+.jss-pill { color: $mx-muted; font-size: 0.72rem; }
+.jss-machine.is-down .jss-pill { color: $mx-red-dark; font-weight: 700; }
+.jss-prog { display: block; width: 100%; height: 0.35rem; border-radius: 999px; background: #e6ecea; i { display: block; height: 100%; border-radius: 999px; background: $mx-teal; } }
+.jss-more { color: $mx-muted; font-size: 0.75rem; font-weight: 700; }
+.jss-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.35rem; }
+.jss-kpi {
+  padding: 0.35rem 0.5rem;
+  border: 1px solid $mx-line;
+  border-radius: 6px;
+  background: #fff;
+
+  span { display: block; color: $mx-muted; font-size: 0.7rem; }
+  b { color: $mx-ink; font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+}
+.jss-log {
+  margin: 0.2rem 0 0;
+  padding-left: 1.2rem;
+  font-size: 0.8rem;
+
+  li { margin-bottom: 0.2rem; }
+  li.is-alert { color: $mx-red-dark; }
+}
+
+/* Demo 6: bar charts */
+.jss-bars { display: grid; gap: 0.9rem; margin-top: 0.6rem; @include breakpoint($x-large) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.jss-barset p { margin: 0 0 0.35rem; font-size: 0.88rem; }
+.jss-barrow {
+  display: grid;
+  grid-template-columns: 4.6rem minmax(0, 1fr) 4rem;
+  align-items: center;
+  gap: 0.35rem;
+  margin-bottom: 0.2rem;
+  font-size: 0.78rem;
+
+  b { text-align: right; font-variant-numeric: tabular-nums; }
+  &.is-best { color: #1e6b3a; font-weight: 800; }
+}
+.jss-barrow__track { height: 0.75rem; border-radius: 999px; background: #eef2f1; i { display: block; height: 100%; border-radius: 999px; background: $mx-indigo; } }
+.jss-barrow.is-best .jss-barrow__track i { background: #2e8b57; }

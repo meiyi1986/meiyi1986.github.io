@@ -1,0 +1,732 @@
+/* Interactive demos for the job shop scheduling tutorial (/tutorials/jss-tutorial/).
+   Plain JavaScript, no dependencies. Each demo looks for its root element and
+   does nothing if that element is missing. Quizzes and the Python code panels
+   come from tutorial-common.js. */
+(function () {
+  "use strict";
+
+  /* ------------------------------------------------------------------ utils */
+  function $(root, sel) { return root.querySelector(sel); }
+  function svgEl(tag, attrs, text) {
+    var e = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+  function clear(el) { while (el.firstChild) el.removeChild(el.firstChild); }
+  function fmt(v, d) {
+    if (!isFinite(v)) return "∞";
+    var s = (+v).toFixed(d === undefined ? 1 : d);
+    return s.indexOf(".") >= 0 ? s.replace(/\.?0+$/, "") : s;
+  }
+  function bindRange(root, name, cb) {
+    var input = $(root, '[data-range="' + name + '"]');
+    var out = $(root, '[data-out="' + name + '"]');
+    function update() { if (out) out.textContent = input.value; if (cb) cb(+input.value); }
+    input.addEventListener("input", update);
+    update();
+    return { get: function () { return +input.value; }, set: function (v) { input.value = v; update(); } };
+  }
+  function sum(a) { return a.reduce(function (s, v) { return s + v; }, 0); }
+
+  var COLORS = ["#11685f", "#d9822b", "#4f5bd5", "#c0392b", "#7b4fa0", "#2e8b57", "#b5651d", "#1f7fa6", "#a83279", "#6b8e23"];
+  function jobColor(j) { return COLORS[j % COLORS.length]; }
+  function J(j) { return "J" + (j + 1); }
+  function M(m) { return "M" + (m + 1); }
+
+  /* seeded random numbers (mulberry32), so every rule can see the same jobs */
+  function rng(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      var t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function randInt(r, lo, hi) { return lo + Math.floor(r() * (hi - lo + 1)); }
+
+  /* ------------------------------------------------------------ the data */
+  // Each job is a route of [machine, processing time] pairs (machines 0-based).
+  var SMALL = {
+    routes: [[[0, 3], [1, 2], [2, 2]], [[0, 2], [2, 1], [1, 4]], [[1, 4], [2, 3], [0, 1]]],
+    due: [12, 7, 9], machines: 3
+  };
+  // 5 jobs x 4 machines; each job visits every machine once in its own order.
+  var RULES_INST = {
+    routes: [[[2, 8], [1, 9], [3, 6], [0, 9]], [[0, 7], [2, 8], [3, 4], [1, 3]], [[2, 9], [3, 1], [1, 7], [0, 4]],
+             [[2, 6], [0, 8], [3, 7], [1, 5]], [[2, 2], [0, 9], [3, 1], [1, 7]]],
+    due: [52, 34, 31, 44, 32], machines: 4
+  };
+
+  /* ------------------------------------------------- dispatching rules */
+  // priority(c): smaller is better. c = {qt, pt, due, wkr, winq}
+  var RULES = {
+    "FIFO":    { f: function (c) { return c.qt; }, show: function (c) { return "joined queue at " + fmt(c.qt); } },
+    "SPT":     { f: function (c) { return c.pt; }, show: function (c) { return "PT = " + c.pt; } },
+    "LPT":     { f: function (c) { return -c.pt; }, show: function (c) { return "−PT = " + (-c.pt); } },
+    "EDD":     { f: function (c) { return c.due; }, show: function (c) { return "due = " + fmt(c.due); } },
+    "MWKR":    { f: function (c) { return -c.wkr; }, show: function (c) { return "−work left = " + (-c.wkr); } },
+    "PT+WINQ": { f: function (c) { return c.pt + c.winq; }, show: function (c) { return c.pt + " + " + c.winq + " = " + (c.pt + c.winq); } }
+  };
+  var RULE_NAMES = Object.keys(RULES);
+
+  /* --------------------------------------------------------- instances */
+  function renderInstance(el, inst, withDue) {
+    var h = '<div class="jss-routes">';
+    inst.routes.forEach(function (route, j) {
+      h += '<div class="jss-route"><span class="jss-job" style="--c:' + jobColor(j) + '">' + J(j) + "</span>";
+      route.forEach(function (op, k) {
+        if (k) h += '<span class="jss-arrow" aria-hidden="true">→</span>';
+        h += '<span class="jss-op" style="--c:' + jobColor(j) + '"><b>' + M(op[0]) + "</b> " + op[1] + "</span>";
+      });
+      if (withDue) h += '<span class="jss-due">due ' + inst.due[j] + "</span>";
+      h += "</div>";
+    });
+    el.innerHTML = h + "</div>";
+  }
+
+  /* ------------------------------------------------------- Gantt charts */
+  function niceStep(span) {
+    var raw = span / 8, p = Math.pow(10, Math.floor(Math.log10(raw))), r = raw / p;
+    return (r <= 1 ? 1 : r <= 2 ? 2 : r <= 5 ? 5 : 10) * p;
+  }
+  /* ops: [{job, m, s, e, rush}], o: {rows, view: 'machine'|'job', tmin, tmax, now, dues, downs, label} */
+  function gantt(svg, ops, o) {
+    clear(svg);
+    // draw at the width actually available, so labels keep a readable size on phones
+    var W = Math.max(320, Math.min(900, svg.getBoundingClientRect().width || 640)), L = 34, R = 10, T = 6, rowH = o.rowH || 28, B = 24;
+    if (W < 520) rowH = Math.round(rowH * 0.8);
+    var H = T + o.rows * rowH + B, tmin = o.tmin || 0, tmax = Math.max(o.tmax, tmin + 1);
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    function X(t) { return L + (t - tmin) / (tmax - tmin) * (W - L - R); }
+    function Y(r) { return T + r * rowH; }
+    var step = niceStep(tmax - tmin);
+    for (var t = Math.ceil(tmin / step) * step; t <= tmax + 1e-9; t += step) {
+      svg.appendChild(svgEl("line", { x1: X(t), x2: X(t), y1: T, y2: Y(o.rows), "class": "jss-grid" }));
+      svg.appendChild(svgEl("text", { x: X(t), y: Y(o.rows) + 15, "text-anchor": "middle", "class": "jss-axis" }, fmt(t, 0)));
+    }
+    for (var r = 0; r < o.rows; r++) {
+      svg.appendChild(svgEl("rect", { x: L, y: Y(r) + 2, width: W - L - R, height: rowH - 4, "class": "jss-lane" }));
+      svg.appendChild(svgEl("text", { x: L - 8, y: Y(r) + rowH / 2 + 4, "text-anchor": "end", "class": "jss-rowlab" },
+        o.view === "job" ? J(r) : M(r)));
+    }
+    (o.downs || []).forEach(function (d) {
+      var x1 = X(Math.max(d.s, tmin)), x2 = X(Math.min(d.e, o.now !== undefined && o.now !== null ? o.now : tmax, tmax));
+      if (x2 > x1) svg.appendChild(svgEl("rect", { x: x1, y: Y(d.m) + 3, width: x2 - x1, height: rowH - 6, "class": "jss-down" }));
+    });
+    ops.forEach(function (op) {
+      var row = o.view === "job" ? op.job : op.m;
+      var x1 = X(Math.max(op.s, tmin)), x2 = X(Math.min(op.e, tmax));
+      if (x2 <= x1) return;
+      var g = svgEl("g", { "class": "jss-bar" + (op.hl ? " is-hl" : "") + (op.rush ? " is-rush" : "") });
+      g.appendChild(svgEl("rect", { x: x1, y: Y(row) + 4, width: Math.max(1, x2 - x1 - 1), height: rowH - 8, rx: 4, fill: jobColor(op.job) }));
+      var lab = o.view === "job" ? M(op.m) : J(op.job);
+      if (x2 - x1 > 20) g.appendChild(svgEl("text", { x: (x1 + x2) / 2, y: Y(row) + rowH / 2 + 4, "text-anchor": "middle" }, lab));
+      g.appendChild(svgEl("title", {}, J(op.job) + " on " + M(op.m) + ": " + fmt(op.s) + " to " + fmt(op.e)));
+      svg.appendChild(g);
+    });
+    if (o.dues) o.dues.forEach(function (d, j) {
+      if (d < tmin || d > tmax) return;
+      svg.appendChild(svgEl("line", { x1: X(d), x2: X(d), y1: Y(j) + 1, y2: Y(j) + rowH - 1, "class": "jss-dueline" }));
+    });
+    if (o.now !== undefined && o.now !== null) {
+      svg.appendChild(svgEl("line", { x1: X(o.now), x2: X(o.now), y1: T - 2, y2: Y(o.rows), "class": "jss-now" }));
+    }
+  }
+
+  /* -------------------------------------- building schedules from a sequence */
+  // Place each job's next operation as early as possible: start = max(job free, machine free).
+  function decode(inst, seq) {
+    var n = inst.routes.length, nxt = [], jr = [], mr = [], ops = [];
+    for (var j = 0; j < n; j++) { nxt.push(0); jr.push(0); }
+    for (var m = 0; m < inst.machines; m++) mr.push(0);
+    seq.forEach(function (j) {
+      var op = inst.routes[j][nxt[j]], s = Math.max(jr[j], mr[op[0]]);
+      ops.push({ job: j, k: nxt[j], m: op[0], p: op[1], s: s, e: s + op[1], jobFree: jr[j], machFree: mr[op[0]] });
+      jr[j] = s + op[1]; mr[op[0]] = s + op[1]; nxt[j]++;
+    });
+    return { ops: ops, C: jr, nxt: nxt };
+  }
+  function scores(inst, C) {
+    return {
+      makespan: Math.max.apply(null, C),
+      flow: sum(C),
+      tard: sum(C.map(function (c, j) { return Math.max(0, c - inst.due[j]); }))
+    };
+  }
+  // all sequences in which each job appears once per operation, in lexicographic order
+  function allSequences(inst) {
+    var out = [], counts = inst.routes.map(function (r) { return r.length; }), total = sum(counts), cur = [];
+    (function rec() {
+      if (cur.length === total) { out.push(cur.slice()); return; }
+      for (var j = 0; j < counts.length; j++) if (counts[j] > 0) {
+        counts[j]--; cur.push(j); rec(); cur.pop(); counts[j]++;
+      }
+    })();
+    return out;
+  }
+  // first sequence (in lexicographic order) that is best on key()
+  function bestSequence(inst, key) {
+    var best = null, bk = null;
+    allSequences(inst).forEach(function (s) {
+      var k = key(scores(inst, decode(inst, s).C));
+      if (!bk || k[0] < bk[0] || (k[0] === bk[0] && k[1] < bk[1])) { best = s; bk = k; }
+    });
+    return best;
+  }
+  var cache = {};
+  function smallBest(kind) {
+    if (!cache[kind]) cache[kind] = bestSequence(SMALL, kind === "makespan"
+      ? function (s) { return [s.makespan, s.tard]; } : function (s) { return [s.tard, s.makespan]; });
+    return cache[kind];
+  }
+
+  /* ================================================ Demo 1: build a schedule */
+  function demoBuild(root) {
+    var seq = [], view = "machine", inst = SMALL, total = sum(inst.routes.map(function (r) { return r.length; }));
+    var OPT = scores(inst, decode(inst, smallBest("makespan")).C).makespan;
+    var jobsEl = $(root, "[data-jobs]");
+    inst.routes.forEach(function (r, j) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "btn-action jss-jobbtn"; b.style.setProperty("--c", jobColor(j));
+      b.addEventListener("click", function () { if (decode(inst, seq).nxt[j] < r.length) { seq.push(j); render(); } });
+      jobsEl.appendChild(b);
+    });
+    function render() {
+      var d = decode(inst, seq), last = d.ops[d.ops.length - 1];
+      jobsEl.querySelectorAll("button").forEach(function (b, j) {
+        var k = d.nxt[j], route = inst.routes[j];
+        b.disabled = k >= route.length;
+        b.innerHTML = '<span class="jss-dot" aria-hidden="true"></span>' + J(j) + (k < route.length
+          ? " → " + M(route[k][0]) + " (" + route[k][1] + ")" : " ✓ done");
+      });
+      var tmax = Math.max(20, d.ops.length ? Math.max.apply(null, d.ops.map(function (o) { return o.e; })) : 0);
+      var ops = d.ops.map(function (o, i) { return { job: o.job, m: o.m, s: o.s, e: o.e, hl: i === d.ops.length - 1 }; });
+      gantt($(root, "svg"), ops, { rows: view === "job" ? inst.routes.length : inst.machines, view: view, tmax: tmax, rowH: 40 });
+      var h;
+      if (!last) h = "<b>Start:</b> nothing is scheduled yet. Click a job to place its first operation.";
+      else {
+        h = "<b>" + J(last.job) + "</b>, operation " + (last.k + 1) + ", needs <b>" + M(last.m) + "</b> for " + last.p + ". " +
+          J(last.job) + " is free at t = " + last.jobFree + (last.k ? " (after its previous operation)" : "") + " and " + M(last.m) +
+          " is free at t = " + last.machFree + ", so it starts at max(" + last.jobFree + ", " + last.machFree + ") = <b>" + last.s +
+          "</b> and ends at " + last.e + ".";
+        if (last.machFree > last.jobFree) h += " The job had to <b>wait</b> " + (last.machFree - last.jobFree) + " for the machine.";
+        else if (last.jobFree > last.machFree) h += " The machine sat <b>idle</b> for " + (last.jobFree - last.machFree) + " waiting for the job.";
+      }
+      $(root, "[data-explain]").innerHTML = h;
+      var st = $(root, "[data-status]");
+      if (seq.length < total) st.innerHTML = "Scheduled " + seq.length + " of " + total + " operations.";
+      else {
+        var ms = scores(inst, d.C).makespan;
+        st.innerHTML = "All jobs finished. <b>Makespan = " + ms + "</b>. " + (ms === OPT
+          ? '<span class="gpt-done">Optimal! No schedule can finish earlier.</span>'
+          : "The best possible is " + OPT + ": can you find it?");
+      }
+      $(root, '[data-act="undo"]').disabled = !seq.length;
+    }
+    $(root, '[data-act="undo"]').addEventListener("click", function () { seq.pop(); render(); });
+    $(root, '[data-act="reset"]').addEventListener("click", function () { seq = []; render(); });
+    $(root, '[data-act="naive"]').addEventListener("click", function () { seq = [0, 0, 0, 1, 1, 1, 2, 2, 2]; render(); });
+    $(root, '[data-act="best"]').addEventListener("click", function () { seq = smallBest("makespan").slice(); render(); });
+    root.querySelectorAll("[data-view]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        view = b.getAttribute("data-view");
+        root.querySelectorAll("[data-view]").forEach(function (o) { o.classList.toggle("is-on", o === b); });
+        render();
+      });
+    });
+    render();
+  }
+
+  /* ============================================ Demo 2: two "best" schedules */
+  function demoObjectives(root) {
+    var inst = SMALL, sets = [["a", "makespan", "Schedule A: best makespan"], ["b", "tard", "Schedule B: least total tardiness"]];
+    var res = {};
+    sets.forEach(function (x, i) {
+      var d = decode(inst, smallBest(x[1]));
+      res[x[0]] = { d: d, s: scores(inst, d.C) };
+      $(root, '[data-cap="' + x[0] + '"]').textContent = x[2];
+      gantt(root.querySelectorAll("svg")[i], d.ops, { rows: inst.routes.length, view: "job", tmax: 14, dues: inst.due, rowH: 44 });
+    });
+    var A = res.a, B = res.b;
+    function cell(v, w) { return "<td" + (w ? ' class="is-best"' : "") + ">" + v + "</td>"; }
+    var h = "<thead><tr><th></th><th>Schedule A</th><th>Schedule B</th></tr></thead><tbody>";
+    inst.routes.forEach(function (r, j) {
+      function c(x) { var late = Math.max(0, x.d.C[j] - inst.due[j]); return x.d.C[j] + (late ? ' <span class="gpt-neg">(' + late + " late)</span>" : " (on time)"); }
+      h += "<tr><td>" + J(j) + " finishes (due " + inst.due[j] + ")</td><td>" + c(A) + "</td><td>" + c(B) + "</td></tr>";
+    });
+    [["Makespan (last finish)", "makespan"], ["Total flowtime", "flow"], ["Total tardiness", "tard"]].forEach(function (row) {
+      var a = A.s[row[1]], b = B.s[row[1]];
+      h += '<tr class="jss-sumrow"><td><b>' + row[0] + "</b></td>" + cell(a, a < b) + cell(b, b < a) + "</tr>";
+    });
+    $(root, "[data-table]").innerHTML = h + "</tbody>";
+  }
+
+  /* ============================================ Demo 3: combinatorial explosion */
+  function demoExplode(root) {
+    var nR, mR;
+    function update() {
+      if (!nR || !mR) return;
+      var n = nR.get(), m = mR.get(), lg = 0;
+      for (var i = 2; i <= n; i++) lg += Math.log10(i);
+      lg *= m;                                   // log10((n!)^m)
+      var count = lg < 15 ? Math.round(Math.pow(10, lg)).toLocaleString("en") : "about 10<sup>" + Math.floor(lg) + "</sup>";
+      $(root, "[data-count]").innerHTML = "(" + n + "!)<sup>" + m + "</sup> = <b>" + count + "</b> possible combinations";
+      var secs = lg - 9;                         // log10 seconds at a billion schedules per second
+      var marks = [[0, "1 second"], [Math.log10(3.156e7), "1 year"], [Math.log10(4.35e17), "age of the universe"]];
+      var top = Math.max(20, secs + 2), pos = function (v) { return Math.max(0, Math.min(100, (v + 9) / (top + 9) * 100)); };
+      var sc = '<div class="jss-scale__track"><div class="jss-scale__fill" style="width:' + pos(secs) + '%"></div>';
+      marks.forEach(function (mk) { sc += '<span class="jss-scale__mark" style="left:' + pos(mk[0]) + '%"><i></i>' + mk[1] + "</span>"; });
+      $(root, "[data-scale]").innerHTML = sc + "</div>";
+      var t, YEAR = Math.log10(3.156e7), UNIVERSE = Math.log10(4.35e17);
+      if (secs < 0) t = "less than a second";
+      else if (secs < Math.log10(3600)) t = fmt(Math.pow(10, secs), 0) + " seconds";
+      else if (secs < Math.log10(86400 * 2)) t = fmt(Math.pow(10, secs) / 3600, 1) + " hours";
+      else if (secs < YEAR + Math.log10(2)) t = fmt(Math.pow(10, secs) / 86400, 0) + " days";
+      else if (secs < YEAR + 6) t = Math.round(Math.pow(10, secs - YEAR)).toLocaleString("en") + " years";
+      else if (secs < UNIVERSE) t = "about 10<sup>" + Math.floor(secs - YEAR) + "</sup> years";
+      else if (secs < UNIVERSE + 3) t = Math.round(Math.pow(10, secs - UNIVERSE)).toLocaleString("en") + " times the age of the universe";
+      else t = "about 10<sup>" + Math.floor(secs - UNIVERSE) + "</sup> times the age of the universe";
+      $(root, "[data-time]").innerHTML = "Checking a <b>billion</b> combinations per second, trying them all would take <b>" + t + "</b>.";
+    }
+    nR = bindRange(root, "n", update);
+    mR = bindRange(root, "m", update);
+    update();
+    root.querySelectorAll("[data-preset]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var p = b.getAttribute("data-preset").split(","); nR.set(+p[0]); mR.set(+p[1]);
+      });
+    });
+  }
+
+  /* ========================== static shop simulation with a dispatching rule */
+  // All jobs are ready at time 0. Whenever a machine is free and has jobs
+  // waiting, the rule picks one. Records every decision for step-through.
+  function simulateStatic(inst, ruleName) {
+    var rule = RULES[ruleName].f, n = inst.routes.length, m = inst.machines;
+    var nxt = [], queue = [], busy = [], ends = [], C = [], ops = [], decisions = [], t = 0, done = 0, j, mm;
+    for (j = 0; j < n; j++) nxt.push(0);
+    for (mm = 0; mm < m; mm++) { queue.push([]); busy.push(null); ends.push(Infinity); }
+    for (j = 0; j < n; j++) queue[inst.routes[j][0][0]].push({ job: j, qt: 0 });
+    function winq(j) {
+      var k = nxt[j] + 1;
+      if (k >= inst.routes[j].length) return 0;
+      return sum(queue[inst.routes[j][k][0]].map(function (e) { return inst.routes[e.job][nxt[e.job]][1]; }));
+    }
+    function snapshot() {
+      return queue.map(function (q, i) { return { busy: busy[i], until: ends[i], waiting: q.map(function (e) { return e.job; }) }; });
+    }
+    while (done < n) {
+      for (mm = 0; mm < m; mm++) {
+        if (busy[mm] !== null || !queue[mm].length) continue;
+        var snap = snapshot();
+        var cands = queue[mm].map(function (e) {
+          var r = inst.routes[e.job], c = {
+            job: e.job, qt: e.qt, pt: r[nxt[e.job]][1], due: inst.due[e.job],
+            wkr: sum(r.slice(nxt[e.job]).map(function (o) { return o[1]; })), winq: winq(e.job)
+          };
+          c.prio = rule(c);
+          return c;
+        });
+        var best = cands.reduce(function (a, b) { return b.prio < a.prio || (b.prio === a.prio && b.job < a.job) ? b : a; });
+        queue[mm] = queue[mm].filter(function (e) { return e.job !== best.job; });
+        busy[mm] = best.job; ends[mm] = t + best.pt;
+        ops.push({ job: best.job, m: mm, s: t, e: t + best.pt });
+        decisions.push({ t: t, m: mm, cands: cands, chosen: best.job, snap: snap, nOps: ops.length });
+      }
+      t = Math.min.apply(null, ends);
+      for (mm = 0; mm < m; mm++) if (ends[mm] === t) {
+        j = busy[mm]; busy[mm] = null; ends[mm] = Infinity; nxt[j]++;
+        if (nxt[j] === inst.routes[j].length) { C[j] = t; done++; }
+        else queue[inst.routes[j][nxt[j]][0]].push({ job: j, qt: t });
+      }
+    }
+    return { ops: ops, decisions: decisions, C: C, s: scores(inst, C) };
+  }
+
+  /* ========================================== Demo 4: dispatching rules */
+  function demoRules(root) {
+    var inst = RULES_INST, ruleName = "SPT", sim, k = 0, timer = null;
+    renderInstance($(root, "[data-instance]"), inst, true);
+    var chips = $(root, "[data-rule-chips]");
+    RULE_NAMES.forEach(function (name) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "gpt-chip" + (name === ruleName ? " is-on" : ""); b.textContent = name;
+      b.addEventListener("click", function () {
+        ruleName = name;
+        chips.querySelectorAll("button").forEach(function (o) { o.classList.toggle("is-on", o === b); });
+        restart();
+      });
+      chips.appendChild(b);
+    });
+    // comparison table of every rule on this problem
+    var all = RULE_NAMES.map(function (name) { return { name: name, s: simulateStatic(inst, name).s }; });
+    var cols = [["makespan", "Makespan"], ["flow", "Total flowtime"], ["tard", "Total tardiness"]];
+    var h = "<thead><tr><th>Rule</th>" + cols.map(function (c) { return "<th>" + c[1] + "</th>"; }).join("") + "</tr></thead><tbody>";
+    all.forEach(function (r) {
+      h += "<tr><td><b>" + r.name + "</b></td>" + cols.map(function (c) {
+        var best = Math.min.apply(null, all.map(function (x) { return x.s[c[0]]; }));
+        return "<td" + (r.s[c[0]] === best ? ' class="is-best"' : "") + ">" + r.s[c[0]] + "</td>";
+      }).join("") + "</tr>";
+    });
+    $(root, "[data-compare]").innerHTML = h + "</tbody>";
+
+    var playBtn = $(root, '[data-act="play"]');
+    function stop() { clearInterval(timer); timer = null; playBtn.textContent = "Play"; }
+    function restart() { stop(); sim = simulateStatic(inst, ruleName); k = 0; show(); }
+    function show() {
+      var n = sim.decisions.length, d = sim.decisions[k - 1], done = k === n;
+      $(root, "[data-step]").textContent = k; $(root, "[data-steps]").textContent = n;
+      $(root, '[data-act="prev"]').disabled = k === 0;
+      $(root, '[data-act="next"]').disabled = done;
+      if (done) stop();
+      var nOps = d ? d.nOps : 0;
+      var ops = sim.ops.slice(0, nOps).map(function (o, i) { return { job: o.job, m: o.m, s: o.s, e: o.e, hl: i === nOps - 1 }; });
+      gantt($(root, "svg"), ops, { rows: inst.machines, view: "machine", tmax: 70, now: d && !done ? d.t : null, rowH: 34 });
+      var R = RULES[ruleName], ex, tab = "";
+      if (!d) ex = "<b>Start (t = 0):</b> every job waits at the first machine of its route. Rule: <b>" + ruleName +
+        "</b>. Press <b>Next decision</b>: each step, a free machine picks one waiting job.";
+      else {
+        var others = d.cands.length - 1;
+        ex = "<b>t = " + d.t + ":</b> " + M(d.m) + " is free and " + (others ? d.cands.length + " jobs are waiting" : "only one job is waiting") +
+          ". " + ruleName + " picks <b>" + J(d.chosen) + "</b>" + (others ? " (smallest priority value)" : "") + ", which runs until t = " +
+          (d.t + d.cands.filter(function (c) { return c.job === d.chosen; })[0].pt) + ".";
+        tab = "<thead><tr><th>Waiting job</th><th>PT</th><th>Due</th><th>Work left</th><th>WINQ</th><th>" + ruleName + " priority</th></tr></thead><tbody>" +
+          d.cands.map(function (c) {
+            return "<tr" + (c.job === d.chosen ? ' class="is-chosen"' : "") + "><td><b>" + J(c.job) + "</b>" + (c.job === d.chosen ? " ✓" : "") + "</td><td>" + c.pt +
+              "</td><td>" + c.due + "</td><td>" + c.wkr + "</td><td>" + c.winq + "</td><td>" + R.show(c) + "</td></tr>";
+          }).join("") + "</tbody>";
+      }
+      if (done) ex += '<br><span class="gpt-done">All jobs done.</span> Makespan ' + sim.s.makespan + ", total flowtime " + sim.s.flow +
+        ", total tardiness " + sim.s.tard + ".";
+      $(root, "[data-explain]").innerHTML = ex;
+      $(root, "[data-cands]").innerHTML = tab;
+      $(root, "[data-cands-wrap]").style.display = tab ? "" : "none";
+      // queues at the moment of this decision
+      var snap = d ? d.snap : null, q = "";
+      if (snap) {
+        q = snap.map(function (s, i) {
+          return '<div class="jss-q' + (i === d.m ? " is-on" : "") + '"><b>' + M(i) + "</b> " +
+            (s.busy !== null ? '<span class="jss-chip" style="--c:' + jobColor(s.busy) + '">' + J(s.busy) + "</span> busy until " + s.until
+              : '<span class="jss-idle">free</span>') +
+            (s.waiting.length ? ' · waiting: ' + s.waiting.map(function (j) { return '<span class="jss-chip jss-chip--wait" style="--c:' + jobColor(j) + '">' + J(j) + "</span>"; }).join(" ") : "") +
+            "</div>";
+        }).join("");
+      }
+      $(root, "[data-queues]").innerHTML = q;
+    }
+    $(root, '[data-act="prev"]').addEventListener("click", function () { stop(); k = Math.max(0, k - 1); show(); });
+    $(root, '[data-act="next"]').addEventListener("click", function () { stop(); k = Math.min(sim.decisions.length, k + 1); show(); });
+    $(root, '[data-act="end"]').addEventListener("click", function () { stop(); k = sim.decisions.length; show(); });
+    playBtn.addEventListener("click", function () {
+      if (timer) return stop();
+      if (k === sim.decisions.length) k = 0;
+      playBtn.textContent = "Pause";
+      timer = setInterval(function () { k++; show(); }, 900);
+    });
+    restart();
+  }
+
+  /* ================================ the dynamic job shop: shared definitions */
+  var DYN = { machines: 5, minOps: 2, maxPT: 9 };
+  // arrival rate that keeps machines busy `util` of the time:
+  // expected work per job = E[#ops] x E[PT]; spread over all machines
+  function arrivalRate(util) {
+    var eOps = (DYN.minOps + DYN.machines) / 2, ePT = (1 + DYN.maxPT) / 2;
+    return util * DYN.machines / (eOps * ePT);
+  }
+  function expo(r, rate) { return -Math.log(1 - r()) / rate; }
+  function newJob(r, id, t, allowance) {
+    var k = randInt(r, DYN.minOps, DYN.machines), ms = [], i;
+    for (i = 0; i < DYN.machines; i++) ms.push(i);
+    for (i = 0; i < k; i++) { var x = i + Math.floor(r() * (DYN.machines - i)), tmp = ms[i]; ms[i] = ms[x]; ms[x] = tmp; }
+    var route = ms.slice(0, k).map(function (m) { return [m, randInt(r, 1, DYN.maxPT)]; });
+    var work = sum(route.map(function (o) { return o[1]; }));
+    return { id: id, arr: t, route: route, nxt: 0, due: t + allowance * work, C: null };
+  }
+  function candidate(job, qt, queueWork) {
+    var r = job.route, k = job.nxt, next = k + 1 < r.length ? r[k + 1][0] : -1;
+    return {
+      job: job, qt: qt, pt: r[k][1], due: job.due,
+      wkr: sum(r.slice(k).map(function (o) { return o[1]; })), winq: next < 0 ? 0 : queueWork[next]
+    };
+  }
+  function pick(cands, rule) {
+    var best = null;
+    cands.forEach(function (c) {
+      c.prio = rule(c);
+      if (!best || c.prio < best.prio || (c.prio === best.prio && c.job.id < best.job.id)) best = c;
+    });
+    return best;
+  }
+
+  /* fast simulation of one run, for the comparison demo */
+  function simulateDynamic(ruleName, seed, util, allowance, warm, rec) {
+    var r = rng(seed), rule = RULES[ruleName].f, rate = arrivalRate(util), m = DYN.machines;
+    var queues = [], qwork = [], busy = [], ends = [], t = 0, nextArr = expo(r, rate), made = 0, total = warm + rec, done = 0, jobs = [];
+    for (var i = 0; i < m; i++) { queues.push([]); qwork.push(0); busy.push(null); ends.push(Infinity); }
+    function enqueue(job, now) { var mm = job.route[job.nxt][0]; queues[mm].push({ job: job, qt: now }); qwork[mm] += job.route[job.nxt][1]; }
+    function dispatch(mm, now) {
+      if (busy[mm] || !queues[mm].length) return;
+      var best = pick(queues[mm].map(function (e) { return candidate(e.job, e.qt, qwork); }), rule);
+      queues[mm] = queues[mm].filter(function (e) { return e.job !== best.job; });
+      qwork[mm] -= best.pt; busy[mm] = best.job; ends[mm] = now + best.pt;
+    }
+    while (done < total) {
+      var tm = Infinity, mm = -1;
+      for (i = 0; i < m; i++) if (ends[i] < tm) { tm = ends[i]; mm = i; }
+      if (made < total && nextArr <= tm) {
+        t = nextArr;
+        var job = newJob(r, made, t, allowance); jobs.push(job); made++;
+        nextArr = t + expo(r, rate);
+        enqueue(job, t); dispatch(job.route[0][0], t);
+      } else {
+        t = tm;
+        var jb = busy[mm]; busy[mm] = null; ends[mm] = Infinity; jb.nxt++;
+        if (jb.nxt === jb.route.length) { jb.C = t; done++; }
+        else { enqueue(jb, t); dispatch(jb.route[jb.nxt][0], t); }
+        dispatch(mm, t);
+      }
+    }
+    var R = jobs.slice(warm), F = R.map(function (j) { return j.C - j.arr; });
+    return {
+      meanFlow: sum(F) / R.length,
+      meanTard: sum(R.map(function (j) { return Math.max(0, j.C - j.due); })) / R.length,
+      maxFlow: Math.max.apply(null, F)
+    };
+  }
+
+  /* ============================================ Demo 5: live dynamic job shop */
+  function demoDynamic(root) {
+    var ALLOW = 3, DOWN = 25, WINDOW = 60;
+    var sel = $(root, "[data-rule]");
+    RULE_NAMES.forEach(function (n) { var o = document.createElement("option"); o.value = n; o.textContent = n; sel.appendChild(o); });
+    sel.value = "FIFO";
+    var util = bindRange(root, "util"), speed = bindRange(root, "speed");
+    var S, raf = null, lastFrame = 0, r = Math.random;
+
+    function reset() {
+      stop();
+      S = { t: 0, nextId: 0, jobs: [], machines: [], ops: [], downs: [], log: [], done: [], spark: [], nextSample: 0 };
+      for (var i = 0; i < DYN.machines; i++) S.machines.push({ queue: [], cur: null, end: Infinity, downUntil: -1, seg: null });
+      S.nextArr = expo(r, arrivalRate(util.get()));
+      render();
+    }
+    function queueWork() { return S.machines.map(function (mc) { return sum(mc.queue.map(function (e) { return e.job.route[e.job.nxt][1]; })); }); }
+    function enqueue(job) { S.machines[job.route[job.nxt][0]].queue.push({ job: job, qt: S.t }); }
+    function arrive(rush) {
+      var job = newJob(r, S.nextId++, S.t, rush ? 1.2 : ALLOW);
+      job.rush = !!rush;
+      S.jobs.push(job); enqueue(job);
+      return job;
+    }
+    // every free, working machine with a queue picks a job
+    function dispatchAll() {
+      var any = false;
+      S.machines.forEach(function (mc, i) {
+        if (mc.cur || !mc.queue.length || mc.downUntil > S.t) return;
+        var cands = mc.queue.map(function (e) { return candidate(e.job, e.qt, queueWork()); });
+        var best = pick(cands, RULES[sel.value].f);
+        mc.queue = mc.queue.filter(function (e) { return e.job !== best.job; });
+        mc.cur = best.job; mc.start = S.t; mc.end = S.t + best.pt;
+        mc.seg = { job: best.job.id, m: i, s: S.t, e: mc.end, rush: best.job.rush };
+        S.ops.push(mc.seg);
+        S.log.unshift({ t: S.t, m: i, rule: sel.value, chosen: best.job, cands: cands });
+        if (S.log.length > 6) S.log.pop();
+        any = true;
+      });
+      return any;
+    }
+    function nextEventTime() {
+      var tn = S.nextArr;
+      S.machines.forEach(function (mc) {
+        if (mc.cur && mc.downUntil <= S.t) tn = Math.min(tn, mc.end);
+        if (mc.downUntil > S.t) tn = Math.min(tn, mc.downUntil);
+      });
+      return tn;
+    }
+    // advance the simulation up to time `target`, or to the next decision if stopAtDecision
+    function advance(target, stopAtDecision) {
+      for (var guard = 0; guard < 10000; guard++) {
+        var tn = nextEventTime();
+        if (tn > target) { S.t = target; break; }
+        S.t = tn;
+        S.machines.forEach(function (mc, i) {
+          if (mc.downUntil === S.t) {                 // repaired: resume the interrupted job
+            if (mc.cur) { mc.seg = { job: mc.cur.id, m: i, s: S.t, e: mc.end, rush: mc.cur.rush }; S.ops.push(mc.seg); }
+          }
+          if (mc.cur && mc.end === S.t && mc.downUntil <= S.t) {   // operation finished
+            var job = mc.cur; mc.cur = null; mc.end = Infinity; job.nxt++;
+            if (job.nxt === job.route.length) { job.C = S.t; S.done.push(job); }
+            else enqueue(job);
+          }
+        });
+        if (S.nextArr === S.t) { arrive(false); S.nextArr = S.t + expo(r, arrivalRate(util.get())); }
+        if (dispatchAll() && stopAtDecision) break;
+      }
+      while (S.nextSample <= S.t) {
+        S.spark.push([S.nextSample, inSystem()]);
+        if (S.spark.length > 400) S.spark.shift();
+        S.nextSample += 1;
+      }
+      if (S.ops.length > 600) S.ops = S.ops.filter(function (o) { return o.e > S.t - WINDOW; });
+    }
+    function inSystem() { return S.jobs.length - S.done.length; }
+    function breakMachine() {
+      var up = S.machines.map(function (mc, i) { return i; }).filter(function (i) { return S.machines[i].downUntil <= S.t; });
+      if (!up.length) return;
+      var i = up[Math.floor(r() * up.length)], mc = S.machines[i];
+      mc.downUntil = S.t + DOWN;
+      S.downs.push({ m: i, s: S.t, e: S.t + DOWN });
+      if (mc.cur) { mc.seg.e = S.t; mc.end += DOWN; }   // the job is paused and resumes after repair
+      S.log.unshift({ t: S.t, m: i, broken: true, paused: mc.cur ? mc.cur.id : null });
+      if (S.log.length > 6) S.log.pop();
+      render();
+    }
+    function rush() {
+      var job = arrive(true);
+      S.log.unshift({ t: S.t, rush: job });
+      if (S.log.length > 6) S.log.pop();
+      dispatchAll(); render();
+    }
+
+    function chip(job, extra) {
+      return '<span class="jss-chip' + (job.rush ? " is-rush" : "") + (extra || "") + '" style="--c:' + jobColor(job.id) + '">' +
+        (job.rush ? "⚡" : "") + J(job.id) + "</span>";
+    }
+    function render() {
+      // shop floor
+      var h = "";
+      S.machines.forEach(function (mc, i) {
+        var down = mc.downUntil > S.t, st = down ? "down" : mc.cur ? "busy" : "idle";
+        var prog = mc.cur ? Math.min(1, Math.max(0, (S.t - mc.start) / (mc.end - mc.start))) : 0;
+        h += '<div class="jss-machine is-' + st + '"><div class="jss-machine__head"><b>' + M(i) + '</b><span class="jss-pill">' +
+          (down ? "broken, fixed at " + fmt(mc.downUntil, 0) : st) + "</span></div>" +
+          '<div class="jss-machine__cur">' + (mc.cur ? chip(mc.cur) + '<span class="jss-prog"><i style="width:' + (prog * 100).toFixed(0) + '%"></i></span>' : '<span class="jss-idle">—</span>') + "</div>" +
+          '<div class="jss-machine__queue">' + (mc.queue.length ? mc.queue.slice(0, 10).map(function (e) { return chip(e.job, " jss-chip--wait"); }).join("") +
+            (mc.queue.length > 10 ? '<span class="jss-more">+' + (mc.queue.length - 10) + "</span>" : "") : '<span class="jss-idle">empty queue</span>') + "</div></div>";
+      });
+      $(root, "[data-shop]").innerHTML = h;
+      // KPIs over finished jobs
+      var D = S.done, n = D.length;
+      var mf = n ? sum(D.map(function (j) { return j.C - j.arr; })) / n : 0;
+      var mt = n ? sum(D.map(function (j) { return Math.max(0, j.C - j.due); })) / n : 0;
+      var pl = n ? D.filter(function (j) { return j.C > j.due + 1e-9; }).length / n : 0;
+      $(root, "[data-kpis]").innerHTML = [["Time", fmt(S.t, 0)], ["Jobs in shop", inSystem()], ["Finished", n],
+        ["Mean flowtime", n ? fmt(mf, 1) : "–"], ["Mean tardiness", n ? fmt(mt, 1) : "–"], ["Late jobs", n ? Math.round(pl * 100) + "%" : "–"]]
+        .map(function (k) { return '<div class="jss-kpi"><span>' + k[0] + "</span><b>" + k[1] + "</b></div>"; }).join("");
+      // sparkline
+      var sv = $(root, "[data-spark]"); clear(sv);
+      sv.setAttribute("viewBox", "0 0 300 80");
+      if (S.spark.length > 1) {
+        var ymax = Math.max(5, Math.max.apply(null, S.spark.map(function (p) { return p[1]; })));
+        var t0 = S.spark[0][0], t1 = Math.max(t0 + 1, S.spark[S.spark.length - 1][0]);
+        var d = S.spark.map(function (p, i) { return (i ? "L" : "M") + (4 + (p[0] - t0) / (t1 - t0) * 292).toFixed(1) + "," + (76 - p[1] / ymax * 68).toFixed(1); }).join("");
+        sv.appendChild(svgEl("path", { d: d, "class": "jss-spark__line" }));
+        sv.appendChild(svgEl("text", { x: 4, y: 10, "class": "jss-axis" }, "max " + ymax));
+      }
+      // rolling Gantt
+      var tmin = Math.max(0, S.t - WINDOW), ops = S.ops.filter(function (o) { return o.e > tmin; }).map(function (o) {
+        return { job: o.job, m: o.m, s: o.s, e: Math.min(o.e, S.t), rush: o.rush };
+      });
+      gantt($(root, "[data-gantt]"), ops, { rows: DYN.machines, view: "machine", tmin: tmin, tmax: tmin + WINDOW, now: S.t, downs: S.downs, rowH: 24 });
+      // decision log
+      $(root, "[data-log]").innerHTML = S.log.map(function (e) {
+        if (e.broken) return '<li class="is-alert">t = ' + fmt(e.t) + ": <b>" + M(e.m) + " broke down</b> for " + DOWN + " time units." +
+          (e.paused !== null ? " Its current job, " + J(e.paused) + ", is paused and resumes after the repair." : " Jobs arriving there must wait.") + "</li>";
+        if (e.rush) return '<li class="is-alert">t = ' + fmt(e.t) + ": <b>rush job " + J(e.rush.id) + "</b> arrived, due at " + fmt(e.rush.due) + ".</li>";
+        var R = RULES[e.rule];
+        return "<li>t = " + fmt(e.t) + ": " + M(e.m) + " is free. " + (e.cands.length > 1
+          ? "Waiting: " + e.cands.map(function (c) { return J(c.job.id) + " (" + R.show(c) + ")"; }).join(", ") + ". " + e.rule + " picks <b>" + J(e.chosen.id) + "</b>."
+          : "Only " + J(e.chosen.id) + " is waiting, so it starts.") + "</li>";
+      }).join("") || "<li>No decisions yet. Press <b>Run</b> or <b>Next decision</b>.</li>";
+    }
+    function frame(ts) {
+      if (!lastFrame) lastFrame = ts;
+      var dt = Math.min(0.25, (ts - lastFrame) / 1000); lastFrame = ts;
+      advance(S.t + dt * speed.get(), false);
+      render();
+      raf = requestAnimationFrame(frame);
+    }
+    function run() { if (raf) return; lastFrame = 0; raf = requestAnimationFrame(frame); $(root, '[data-act="run"]').textContent = "Pause"; }
+    function stop() { if (raf) cancelAnimationFrame(raf); raf = null; $(root, '[data-act="run"]').textContent = "Run"; }
+    $(root, '[data-act="run"]').addEventListener("click", function () { raf ? stop() : run(); });
+    $(root, '[data-act="step"]').addEventListener("click", function () { stop(); advance(Infinity, true); render(); });
+    $(root, '[data-act="reset"]').addEventListener("click", reset);
+    $(root, '[data-act="break"]').addEventListener("click", breakMachine);
+    $(root, '[data-act="rush"]').addEventListener("click", rush);
+    reset();
+  }
+
+  /* ============================================ Demo 6: compare rules */
+  function demoCompare(root) {
+    var util = bindRange(root, "util"), due = bindRange(root, "due"), RUNS = 10, WARM = 500, REC = 2000, busy = false;
+    var MEASURES = [["meanFlow", "Mean flowtime", "average time a job spends in the shop"],
+                    ["meanTard", "Mean tardiness", "average lateness, counting on-time jobs as 0"],
+                    ["maxFlow", "Maximum flowtime", "the longest time any job spent in the shop"]];
+    root.querySelectorAll("[data-preset]").forEach(function (b) {
+      b.addEventListener("click", function () { var p = b.getAttribute("data-preset").split(","); util.set(+p[0]); due.set(+p[1]); run(); });
+    });
+    function run() {
+      if (busy) return;
+      busy = true;
+      var u = util.get(), a = due.get(), res = {}, jobs = [];
+      RULE_NAMES.forEach(function (n) { res[n] = []; for (var s = 1; s <= RUNS; s++) jobs.push([n, s]); });
+      var i = 0, prog = $(root, "[data-progress]");
+      (function chunk() {
+        var t0 = performance.now();
+        while (i < jobs.length && performance.now() - t0 < 40) {
+          res[jobs[i][0]].push(simulateDynamic(jobs[i][0], 1000 + jobs[i][1], u, a, WARM, REC)); i++;
+        }
+        prog.textContent = "Simulating… " + Math.round(i / jobs.length * 100) + "%";
+        if (i < jobs.length) return setTimeout(chunk, 0);
+        busy = false;
+        prog.textContent = "Done: " + RUNS + " runs × " + (WARM + REC).toLocaleString("en") + " jobs per rule, utilisation " + u + ", allowance " + a + ".";
+        draw(res, u, a);
+      })();
+    }
+    function draw(res, u, a) {
+      var avg = {};
+      RULE_NAMES.forEach(function (n) {
+        avg[n] = {};
+        MEASURES.forEach(function (ms) { avg[n][ms[0]] = sum(res[n].map(function (x) { return x[ms[0]]; })) / res[n].length; });
+      });
+      var h = "", wins = {};
+      MEASURES.forEach(function (ms) {
+        var vals = RULE_NAMES.map(function (n) { return avg[n][ms[0]]; }), mx = Math.max.apply(null, vals), mn = Math.min.apply(null, vals);
+        var best = RULE_NAMES.filter(function (n) { return avg[n][ms[0]] === mn; })[0];
+        wins[ms[0]] = best;
+        h += '<div class="jss-barset"><p><b>' + ms[1] + "</b> <span class=\"gpt-note\">(" + ms[2] + "; lower is better)</span></p>";
+        RULE_NAMES.forEach(function (n) {
+          var v = avg[n][ms[0]];
+          h += '<div class="jss-barrow' + (n === best ? " is-best" : "") + '"><span>' + n + '</span><span class="jss-barrow__track"><i style="width:' +
+            Math.max(0.5, v / mx * 100).toFixed(1) + '%"></i></span><b>' + fmt(v, 1) + (n === best ? " ★" : "") + "</b></div>";
+        });
+        h += "</div>";
+      });
+      $(root, "[data-bars]").innerHTML = h;
+      $(root, "[data-verdict]").innerHTML = "In this scenario, <b>" + wins.meanFlow + "</b> is best for mean flowtime, <b>" + wins.meanTard +
+        "</b> for mean tardiness and <b>" + wins.maxFlow + "</b> for maximum flowtime." +
+        (wins.meanFlow === wins.meanTard && wins.meanTard === wins.maxFlow ? "" : " <b>No single rule wins on every measure.</b>") +
+        " Try the other scenario.";
+    }
+    $(root, '[data-act="run"]').addEventListener("click", run);
+    run();
+  }
+
+  /* ============================================================ boot */
+  function boot() {
+    document.querySelectorAll("[data-instance]").forEach(function (el) {
+      if (el.closest("[data-demo]")) return;        // demos render their own
+      renderInstance(el, el.getAttribute("data-instance") === "rules" ? RULES_INST : SMALL, false);
+    });
+    var map = { build: demoBuild, objectives: demoObjectives, explode: demoExplode, rules: demoRules, dynamic: demoDynamic, compare: demoCompare };
+    document.querySelectorAll("[data-demo]").forEach(function (el) {
+      var f = map[el.getAttribute("data-demo")];
+      if (f) { try { f(el); } catch (e) { console.error("JSS tutorial demo failed:", e); } }
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
+})();

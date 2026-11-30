@@ -119,6 +119,15 @@ author_profile: true
   </article>
   <article class="repo-card repo-card--featured">
     <div class="repo-card__head">
+      <i class="fas fa-industry" aria-hidden="true"></i>
+      <a class="repo-card__name" href="/tutorials/jss-tutorial/">Job Shop Scheduling: An Interactive Tutorial</a>
+      <span class="repo-card__lang repo-card__lang--video">Interactive</span>
+    </div>
+    <p>A hands-on introduction for newcomers: build schedules on a Gantt chart, step through dispatching rules, and run a live dynamic job shop with arriving jobs and machine breakdowns.</p>
+    <div class="repo-card__foot"><span class="repo-card__badges"></span><span class="repo-card__links"><a href="/tutorials/jss-tutorial/">Start the tutorial</a></span></div>
+  </article>
+  <article class="repo-card repo-card--featured">
+    <div class="repo-card__head">
       <i class="fab fa-github" aria-hidden="true"></i>
       <a class="repo-card__name" href="https://github.com/meiyi1986/tutorials">tutorials</a>
       <span class="repo-card__lang repo-card__lang--jupyter-notebook">Jupyter Notebook</span>
