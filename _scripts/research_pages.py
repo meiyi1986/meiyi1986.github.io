@@ -533,6 +533,7 @@ theme(
 <li><b>Readable</b> — experts can inspect and trust the evolved rule.</li>
 <li><b>Trained in simulation</b> — learned offline on many scenarios, reused online.</li>
 </ul>
+<p class="gpt-callout"><i class="fas fa-graduation-cap" aria-hidden="true"></i> <b>New to genetic programming?</b> Try the <a href="/tutorials/gp-tutorial/">interactive GP tutorial</a>: build program trees, watch crossover and mutation step by step, and run GP in your browser.</p>
 </div>
 </div>
 {fig(fig_gphh(), '<b>Figure 3.</b> A GP hyper-heuristic learns the rule offline in simulation; after a number of generations the best rule is deployed online.')}

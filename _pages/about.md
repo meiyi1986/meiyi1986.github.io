@@ -30,6 +30,7 @@ redirect_from:
     <h2>Recent Updates</h2>
   </div>
   <ul class="clean-list">
+    <li><time>2026</time><span>New: <a href="/tutorials/gp-tutorial/"><strong>Genetic Programming: An Interactive Tutorial</strong></a>, a hands-on introduction for newcomers. Sample program trees, step through crossover and mutation, and run GP live in your browser, with Python code for every demo.</span></li>
     <li><time>2026</time><span>Meng Xu's paper "<a href="https://doi.org/10.1109/MCI.2024.3363970">Genetic Programming and Reinforcement Learning on Learning Heuristics for Dynamic Scheduling: A Preliminary Comparison</a>" won the <strong class="accolade">IEEE Computational Intelligence Magazine Outstanding Paper Award</strong>.</span></li>
     <li><time>2026</time><span>Saining Liu's paper "<a href="https://link.springer.com/chapter/10.1007/978-3-032-23604-3_7">Adaptive Curriculum Learning in Genetic Programming–Guided Local Search for Large-Scale Vehicle Routing Problems</a>" won the <strong class="accolade">Best Student Paper Award</strong> at <i><a href="https://www.evostar.org/2026/">EvoStar 2026</a></i>.</span></li>
     <li><time>2026</time><span>Recognised as an <strong class="accolade">Outstanding Associate Editor</strong> of <i>IEEE Transactions on Evolutionary Computation</i> for the third consecutive year (2024–2026).</span></li>
@@ -62,7 +63,7 @@ redirect_from:
         <h3><a href="/research/genetic-programming/">Genetic Programming for Real-time Optimisation and Decision-Making</a></h3>
         <p>Evolving compact, interpretable decision rules with genetic programming that react instantly to dynamic events in factories, vehicle fleets, cloud data centres and traffic networks.</p>
         <p class="research-list__contrib"><b>Contributions:</b> GP hyper-heuristics for dynamic scheduling and routing; the first book on the topic; EuroGP and GECCO Best Paper Awards; HUMIES Silver Award.</p>
-        <p class="research-list__meta"><a class="text-link" href="/research/genetic-programming/">Explore this theme <i class="fas fa-arrow-right" aria-hidden="true"></i></a><span>167 papers</span></p>
+        <p class="research-list__meta"><a class="text-link" href="/research/genetic-programming/">Explore this theme <i class="fas fa-arrow-right" aria-hidden="true"></i></a><span>172 papers</span></p>
       </div>
     </article>
     <article>
@@ -71,7 +72,7 @@ redirect_from:
         <h3><a href="/research/machine-learning-optimisation/">Machine Learning and Automated Algorithm Design for Optimisation</a></h3>
         <p>Using machine learning to make optimisers smarter — learning which operator to apply, where to search, and even how to design the algorithm itself.</p>
         <p class="research-list__contrib"><b>Contributions:</b> Adaptive operator selection; learned and neural neighbourhood search for routing; GP-designed algorithm components; IEEE CIM Outstanding Paper Award; EvoStar 2026 Best Student Paper.</p>
-        <p class="research-list__meta"><a class="text-link" href="/research/machine-learning-optimisation/">Explore this theme <i class="fas fa-arrow-right" aria-hidden="true"></i></a><span>112 papers</span></p>
+        <p class="research-list__meta"><a class="text-link" href="/research/machine-learning-optimisation/">Explore this theme <i class="fas fa-arrow-right" aria-hidden="true"></i></a><span>116 papers</span></p>
       </div>
     </article>
     <article>
@@ -80,7 +81,7 @@ redirect_from:
         <h3><a href="/research/explainable-ai/">Explainable AI</a></h3>
         <p>Making AI decisions understandable — by evolving models that are interpretable by design, and by explaining the decisions of black-box models.</p>
         <p class="research-list__contrib"><b>Contributions:</b> Survey on explainable AI by GP; local and counterfactual explanations for evolved policies; interpretability-aware GP; GECCO 2022 Best Paper Award; ITNAC 2025 Best Student Paper.</p>
-        <p class="research-list__meta"><a class="text-link" href="/research/explainable-ai/">Explore this theme <i class="fas fa-arrow-right" aria-hidden="true"></i></a><span>18 papers</span></p>
+        <p class="research-list__meta"><a class="text-link" href="/research/explainable-ai/">Explore this theme <i class="fas fa-arrow-right" aria-hidden="true"></i></a><span>19 papers</span></p>
       </div>
     </article>
     <article>
@@ -89,7 +90,7 @@ redirect_from:
         <h3><a href="/research/transfer-multitask-lifelong-learning/">Transfer, Multitask, and Lifelong Machine Learning</a></h3>
         <p>Reusing knowledge across related problems so that learning is faster and generalises better — from one task to another, across tasks at once, and over a lifetime of tasks.</p>
         <p class="research-list__contrib"><b>Contributions:</b> Knowledge-transfer and multitask GP; lifelong learning for optimiser generation and neural routing solvers (IJCAI 2025, ICLR 2026); EuroGP 2022 Best Paper Award.</p>
-        <p class="research-list__meta"><a class="text-link" href="/research/transfer-multitask-lifelong-learning/">Explore this theme <i class="fas fa-arrow-right" aria-hidden="true"></i></a><span>34 papers</span></p>
+        <p class="research-list__meta"><a class="text-link" href="/research/transfer-multitask-lifelong-learning/">Explore this theme <i class="fas fa-arrow-right" aria-hidden="true"></i></a><span>36 papers</span></p>
       </div>
     </article>
   </div>
