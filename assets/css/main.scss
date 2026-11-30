@@ -2206,19 +2206,20 @@ a.tool-card {
    ====================================================================== */
 .jss-terms .gpt-card p { font-size: 0.86rem; }
 
-.jss-instance { margin: 0.6rem 0 1rem; }
-.jss-legend { margin: 0 0 0.4rem; color: $mx-muted; font-size: 0.8rem; }
-.jss-routes { display: grid; gap: 0.35rem; }
+.jss-instance { margin: 0.4rem 0 0.7rem; }
+.jss-legend { margin: 0 0 0.3rem; color: $mx-muted; font-size: 0.74rem; line-height: 1.5; }
+.jss-scale-bar { display: inline-block; height: 0.55rem; border-radius: 2px; background: $mx-muted; vertical-align: middle; }
+.jss-routes { display: grid; gap: 0.22rem; }
 .jss-route {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  font-size: 0.84rem;
+  gap: 0.4rem;
+  font-size: 0.74rem;
 }
 .jss-job {
-  flex: 0 0 2.6rem;
-  padding: 0.25rem 0;
-  border-radius: 6px;
+  flex: 0 0 2.1rem;
+  padding: 0.08rem 0;
+  border-radius: 5px;
   background: var(--c);
   color: #fff;
   font-weight: 800;
@@ -2226,22 +2227,23 @@ a.tool-card {
 
   &--blank { background: none; }
 }
-.jss-track { position: relative; display: flex; flex: 1 1 auto; min-width: 0; }
+.jss-track { position: relative; display: flex; flex: 1 1 auto; align-items: center; min-width: 0; }
+.jss-arr { flex: 0 0 0.9rem; color: $mx-muted; font-size: 0.72rem; line-height: 1; text-align: center; }
 .jss-op {
   display: flex;
+  flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  height: 1.9rem;
+  height: 1.2rem;
   overflow: hidden;
-  border: 1px solid #fff;
-  border-radius: 5px;
+  border-radius: 3px;
   background-color: var(--c);
   color: #fff;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.jss-op__lab { padding: 0 0.3rem; border-radius: 4px; background: rgba(0, 0, 0, 0.32); font-size: 0.78rem; &:empty { display: none; } }
+.jss-op__lab { padding: 0 0.2rem; border-radius: 3px; background: rgba(0, 0, 0, 0.32); font-size: 0.64rem; line-height: 1.3; &:empty { display: none; } }
 
 /* machine fill patterns (white marks over the job colour) */
 .jss-pat-1 { background-image: repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.55) 0 3px, transparent 3px 8px); }
@@ -2260,13 +2262,7 @@ a.tool-card {
   background-color: #5f6f6c;
   vertical-align: -0.15rem;
 }
-.jss-ruler {
-  height: 1.1rem;
-  border-top: 1px solid $mx-line-strong;
-
-  span { position: absolute; top: 0.1rem; transform: translateX(-50%); color: $mx-muted; font-size: 0.68rem; }
-}
-.jss-due { flex: 0 0 4.2rem; color: $mx-red-dark; font-size: 0.8rem; font-weight: 700; }
+.jss-due { flex: 0 0 3.6rem; color: $mx-red-dark; font-size: 0.72rem; font-weight: 700; }
 .jss-mach { white-space: nowrap; }
 
 .jss-gantt {
@@ -2296,30 +2292,31 @@ a.tool-card {
 /* Demo 1: possible actions and the actions so far */
 .jss-acts {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0.45rem;
-  margin-bottom: 0.8rem;
-
-  @include breakpoint($medium-wide) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.35rem;
+  margin-bottom: 0.6rem;
 }
 .jss-act {
   display: grid;
-  gap: 0.15rem;
-  padding: 0.5rem 0.65rem;
+  gap: 0.05rem;
+  padding: 0.3rem 0.5rem;
   border: 2px solid var(--c);
-  border-left-width: 6px;
-  border-radius: 8px;
+  border-left-width: 5px;
+  border-radius: 7px;
   background: #fff;
   color: $mx-text;
   font: inherit;
-  font-size: 0.84rem;
+  font-size: 0.74rem;
+  line-height: 1.4;
   text-align: left;
   cursor: pointer;
 
   &:hover:not(:disabled) { background: #fffaf0; box-shadow: $mx-shadow-soft; }
   &:disabled { opacity: 0.5; cursor: default; }
-  &__job { color: var(--c); font-size: 0.95rem; font-weight: 800; }
-  &__when { color: $mx-muted; font-size: 0.8rem; b { color: $mx-ink; } }
+  &__job { color: var(--c); font-size: 0.82rem; font-weight: 800; }
+  &__what { color: $mx-text; font-size: 0.74rem; font-weight: 400; }
+  &__when { color: $mx-muted; font-size: 0.72rem; b { color: $mx-ink; } }
+  .jss-sw { width: 0.8rem; height: 0.8rem; }
 }
 .jss-actions {
   margin: 0.2rem 0 0;
@@ -2331,17 +2328,19 @@ a.tool-card {
 }
 
 /* Demo 5: recent arrivals */
-.jss-arrivals { display: grid; gap: 0.4rem; margin-bottom: 0.6rem; }
+.jss-arrivals { display: grid; gap: 0.25rem; margin-bottom: 0.5rem; }
 .jss-arrival {
-  padding: 0.35rem 0.55rem 0.45rem;
+  padding: 0.2rem 0.45rem 0.3rem;
   border: 1px solid $mx-line;
-  border-radius: 6px;
+  border-radius: 5px;
   background: #fff;
-  font-size: 0.8rem;
+  font-size: 0.72rem;
+  line-height: 1.45;
 
   &.is-rush { border-color: $mx-red; background: #fdf1ef; }
-  &__head { margin-bottom: 0.3rem; }
-  .jss-op { height: 1.5rem; }
+  &__head { margin-bottom: 0.15rem; }
+  .jss-chip { font-size: 0.66rem; padding: 0 0.3rem; }
+  .jss-sw { width: 0.8rem; height: 0.8rem; }
   .jss-op.is-done { opacity: 0.35; }
   .jss-op.is-cur { box-shadow: inset 0 0 0 2px #1d2a2f; }
   &__route { margin-top: 0.3rem; color: $mx-text; }

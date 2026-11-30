@@ -97,30 +97,42 @@
   /* --------------------------------------------------------- instances */
   // Each job is a row; each operation is a block whose length is proportional
   // to its processing time. Colour = job, symbol = machine.
+  var ARROW_REM = 0.9;   // width of the arrow between two operations
+  // one operation block; its width is proportional to the processing time.
+  // Widths leave room for the arrows, so blocks are comparable across rows.
+  function opBlock(job, m, p, frac, maxOps, extraClass, title) {
+    return '<span class="jss-op jss-pat-' + m + (extraClass || "") + '" style="--c:' + jobColor(job) + ";width:calc((100% - " +
+      ((maxOps - 1) * ARROW_REM) + "rem) * " + frac + ')" title="' + title + '" data-full="' + M(m) + " · " + p + '" data-mid="' + M(m) + " " + p +
+      '" data-short="' + p + '"><span class="jss-op__lab"></span></span>';
+  }
+  function routeBlocks(job, route, maxT, maxOps, classOf) {
+    return route.map(function (op, k) {
+      return (k ? '<span class="jss-arr" aria-hidden="true">→</span>' : "") +
+        opBlock(job, op[0], op[1], op[1] / maxT, maxOps, classOf ? classOf(k) : "", "operation " + (k + 1) + ": " + M(op[0]) + " for " + op[1]);
+    }).join("");
+  }
+  /* --------------------------------------------------------- instances */
+  // Each job is a row; each operation is a block whose length is proportional
+  // to its processing time. Colour = job, fill pattern = machine.
   function renderInstance(el, inst, withDue) {
     var totals = inst.routes.map(function (r) { return sum(r.map(function (o) { return o[1]; })); });
-    var maxT = Math.max.apply(null, totals), step = maxT <= 12 ? 1 : 5;
-    var legend = [];
+    var maxT = Math.max.apply(null, totals), maxOps = Math.max.apply(null, inst.routes.map(function (r) { return r.length; }));
+    var unit = maxT >= 20 ? 5 : 2, legend = [];
     for (var m = 0; m < inst.machines; m++) legend.push(MS(m));
     var h = '<p class="jss-legend">Colour = job · Fill pattern = machine: ' + legend.join(" ") +
-      " · Block length = processing time</p><div class=\"jss-routes\">";
+      ' · Block length = processing time (<span class="jss-scale-bar" data-unit="' + unit + '"></span> = ' + unit + ' time units)</p><div class="jss-routes">';
     inst.routes.forEach(function (route, j) {
-      h += '<div class="jss-route"><span class="jss-job" style="--c:' + jobColor(j) + '">' + J(j) + '</span><div class="jss-track">';
-      route.forEach(function (op, k) {
-        h += '<span class="jss-op jss-pat-' + op[0] + '" style="--c:' + jobColor(j) + ";width:" + (op[1] / maxT * 100) + '%" title="' + J(j) + ", operation " + (k + 1) +
-          ": " + M(op[0]) + " for " + op[1] + '" data-full="' + M(op[0]) + " · " + op[1] + '" data-mid="' + M(op[0]) +
-          '" data-short=""><span class="jss-op__lab"></span></span>';
-      });
-      h += "</div>" + (withDue ? '<span class="jss-due">due ' + inst.due[j] + "</span>" : "") + "</div>";
+      h += '<div class="jss-route"><span class="jss-job" style="--c:' + jobColor(j) + '">' + J(j) + '</span><div class="jss-track">' +
+        routeBlocks(j, route, maxT, maxOps) + "</div>" + (withDue ? '<span class="jss-due">due ' + inst.due[j] + "</span>" : "") + "</div>";
     });
-    h += '<div class="jss-route jss-route--ruler"><span class="jss-job jss-job--blank"></span><div class="jss-track jss-ruler">';
-    for (var t = 0; t <= maxT; t += step) h += '<span style="left:' + (t / maxT * 100) + '%">' + t + "</span>";
-    h += "</div>" + (withDue ? '<span class="jss-due"></span>' : "") + "</div></div>";
-    el.innerHTML = h;
+    el.innerHTML = h + "</div>";
     fitLabels(el);
   }
   // use the longest label that fits inside each block
   function fitLabels(el) {
+    // the scale bar matches the real block scale: measure one block
+    var first = el.querySelector(".jss-op"), bar = el.querySelector(".jss-scale-bar");
+    if (first && bar) bar.style.width = (first.getBoundingClientRect().width / +first.getAttribute("data-short") * +bar.getAttribute("data-unit")) + "px";
     el.querySelectorAll(".jss-op").forEach(function (b) {
       var lab = b.querySelector(".jss-op__lab"), opts = ["data-full", "data-mid", "data-short"];
       for (var i = 0; i < opts.length; i++) {
@@ -256,10 +268,10 @@
       jobsEl.querySelectorAll("button").forEach(function (b, j) {
         var k = d.nxt[j], route = inst.routes[j];
         b.disabled = k >= route.length;
-        if (k >= route.length) { b.innerHTML = '<span class="jss-act__job">' + J(j) + '</span><span class="jss-act__what">all operations done ✓</span>'; return; }
+        if (k >= route.length) { b.innerHTML = '<span class="jss-act__job">' + J(j) + ' <span class="jss-act__what">done ✓</span></span>'; return; }
         var op = route[k], start = Math.max(d.C[j], mFree[op[0]]);
-        b.innerHTML = '<span class="jss-act__job">' + J(j) + '</span><span class="jss-act__what">operation ' + (k + 1) + ' on <b class="jss-mach">' +
-          MS(op[0]) + "</b> for " + op[1] + '</span><span class="jss-act__when">would start at <b>t = ' + start + "</b>, end at " + (start + op[1]) + "</span>";
+        b.innerHTML = '<span class="jss-act__job">' + J(j) + ' <span class="jss-act__what">op ' + (k + 1) + ": <b>" + MS(op[0]) + "</b> · " + op[1] +
+          '</span></span><span class="jss-act__when">would run <b>t = ' + start + "–" + (start + op[1]) + "</b></span>";
       });
       var tmax = Math.max(20, d.ops.length ? Math.max.apply(null, d.ops.map(function (o) { return o.e; })) : 0);
       var ops = d.ops.map(function (o, i) { return { job: o.job, m: o.m, s: o.s, e: o.e, hl: i === d.ops.length - 1 }; });
@@ -761,20 +773,15 @@
         if (job.C !== null) {
           var late = job.C - job.due;
           status = "finished at t = " + fmt(job.C) + (late > 1e-9 ? ' <span class="gpt-neg">(' + fmt(late) + " late)</span>" : " (on time)");
-        } else if (mi >= 0) status = "operation " + (job.nxt + 1) + " of " + job.route.length + " running on " + MS(mi) +
+        } else if (mi >= 0) status = "op " + (job.nxt + 1) + "/" + job.route.length + " running on " + MS(mi) +
           (S.machines[mi].downUntil > S.t ? " (paused: machine broken)" : "");
-        else status = "operation " + (job.nxt + 1) + " of " + job.route.length + " waiting in the queue of " + MS(job.route[job.nxt][0]);
-        var blocks = job.route.map(function (o, k) {
-          var st = job.C !== null || k < job.nxt ? " is-done" : k === job.nxt ? " is-cur" : "";
-          return '<span class="jss-op jss-pat-' + o[0] + st + '" style="--c:' + jobColor(job.id) + ";width:" + (o[1] / MAX_WORK * 100) + '%" title="operation ' + (k + 1) +
-            ": " + M(o[0]) + " for " + o[1] + '" data-full="' + M(o[0]) + " · " + o[1] + '" data-mid="' + M(o[0]) + '" data-short=""><span class="jss-op__lab"></span></span>';
-        }).join("");
-        return '<div class="jss-arrival' + (job.rush ? " is-rush" : "") + '"><div class="jss-arrival__head">' + chip(job) + " arrived at t = " + fmt(job.arr) +
-          " · " + job.route.length + " operations, total work " + work + " · <b>due at " + fmt(job.due) + "</b> · " + status + "</div>" +
-          '<div class="jss-track">' + blocks + '</div><div class="jss-arrival__route">Route: ' + job.route.map(function (o, k) {
-            var st = job.C !== null || k < job.nxt ? "is-done" : k === job.nxt ? "is-cur" : "";
-            return '<span class="' + st + '">' + MS(o[0]) + " for " + o[1] + "</span>";
-          }).join(" → ") + "</div></div>";
+        else status = "op " + (job.nxt + 1) + "/" + job.route.length + " waiting at " + MS(job.route[job.nxt][0]);
+        var blocks = routeBlocks(job.id, job.route, MAX_WORK, DYN.machines, function (k) {
+          return job.C !== null || k < job.nxt ? " is-done" : k === job.nxt ? " is-cur" : "";
+        });
+        return '<div class="jss-arrival' + (job.rush ? " is-rush" : "") + '"><div class="jss-arrival__head">' + chip(job) + " arrived t = " + fmt(job.arr) +
+          " · <b>due " + fmt(job.due) + "</b> · work " + work + " · " + status + "</div>" +
+          '<div class="jss-track">' + blocks + "</div></div>";
       }).join("") || '<p class="jss-idle">No jobs have arrived yet.</p>';
     }
     function chip(job, extra) {
