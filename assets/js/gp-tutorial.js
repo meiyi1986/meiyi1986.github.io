@@ -424,14 +424,15 @@
       var n = getPop(), pm = getMut() / 100, next = [];
       var elite = pop.reduce(function (a, b) { return score(b) < score(a) ? b : a; });
       next.push(elite);
+      // each new child is made by exactly one operator, so the rates are per child:
+      // mutation with probability pm, crossover 0.8, otherwise reproduction
       while (next.length < n) {
         var r = rand();
         if (r < pm) {
           next.push(evalInd(mutate(tournament().tree, MAXD).child));
         } else if (r < pm + 0.8) {
-          var c = crossover(tournament().tree, tournament().tree, MAXD);
-          next.push(evalInd(c.c1));
-          if (next.length < n) next.push(evalInd(c.c2));
+          // one-offspring crossover: keep the first child of the swap
+          next.push(evalInd(crossover(tournament().tree, tournament().tree, MAXD).c1));
         } else {
           next.push(tournament()); // reproduction: copy unchanged
         }

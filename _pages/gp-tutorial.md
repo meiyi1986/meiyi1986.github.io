@@ -39,7 +39,7 @@ redirect_from:
   <div class="gpt-cycle__step"><span>4</span><b>Replace</b><small>The children form the next generation. Repeat!</small></div>
 </div>
 
-<p>No single step is clever. The power comes from <b>selection accumulating small improvements</b> over many generations. Try it: the demo below evolves random letters into a target phrase. Guessing the phrase at random would take longer than the age of the universe; evolution usually needs only a few hundred generations.</p>
+<p>No single step is clever. The power comes from <b>selection accumulating small improvements</b> over many generations. Try it: the demo below evolves random letters into a target phrase. Guessing the phrase at random would take longer than the age of the universe; evolution usually needs only a few dozen generations.</p>
 
 <div class="gpt-demo" data-demo="phrase">
   <div class="gpt-demo__title"><i class="fas fa-flask" aria-hidden="true"></i> Demo 1 · Evolve a phrase</div>
@@ -157,7 +157,7 @@ redirect_from:
   <li>Create a random population with ramped half-and-half.</li>
   <li>Measure every program's error on the 21 data points.</li>
   <li>Choose parents by <b>tournament selection</b>: pick a few programs at random and keep the best.</li>
-  <li>Make children: 80% by crossover, the mutation rate by mutation, the rest copied unchanged. The best program always survives (<b>elitism</b>).</li>
+  <li>Make each child with one operator: crossover (80% of children), mutation (the mutation rate), or copying a parent unchanged (the rest). The best program always survives (<b>elitism</b>).</li>
   <li>Repeat until the formula is found or the generations run out.</li>
 </ol>
 
@@ -202,7 +202,7 @@ redirect_from:
   <b>Try this:</b>
   <ul>
     <li>Press <b>Run</b> on <b>Koza's quartic</b> <code>x⁴ + x³ + x² + x</code>, the classic benchmark from John Koza's 1992 book. It is usually found within 5–15 generations. Press <i>New random population</i> and run again: every run takes a <i>different</i> path, because GP is stochastic.</li>
-    <li>Try <code>x² + x</code>: often solved in just one or two generations. Then try a <b>population of 50</b> and see how much harder the search becomes.</li>
+    <li>Try <code>x² + x</code>: it is so simple that a perfect program is sometimes already in the random first generation. Then try a <b>population of 50</b> and see how much harder the search becomes.</li>
     <li>Try <code>sin(x)</code>. With only <code>+ − × ÷</code> GP cannot write sin exactly, but it finds a good <i>approximation</i>, much like a Taylor series.</li>
     <li>Set the <b>tournament size to 1</b> again: without selection pressure, the error barely improves.</li>
   </ul>
