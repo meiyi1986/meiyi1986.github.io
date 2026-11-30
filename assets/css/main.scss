@@ -2330,6 +2330,25 @@ a.tool-card {
   li { margin-bottom: 0.2rem; break-inside: avoid; }
 }
 
+/* Demo 5: recent arrivals */
+.jss-arrivals { display: grid; gap: 0.4rem; margin-bottom: 0.6rem; }
+.jss-arrival {
+  padding: 0.35rem 0.55rem 0.45rem;
+  border: 1px solid $mx-line;
+  border-radius: 6px;
+  background: #fff;
+  font-size: 0.8rem;
+
+  &.is-rush { border-color: $mx-red; background: #fdf1ef; }
+  &__head { margin-bottom: 0.3rem; }
+  .jss-op { height: 1.5rem; }
+  .jss-op.is-done { opacity: 0.35; }
+  .jss-op.is-cur { box-shadow: inset 0 0 0 2px #1d2a2f; }
+  &__route { margin-top: 0.3rem; color: $mx-text; }
+  &__route .is-done { color: $mx-muted; text-decoration: line-through; }
+  &__route .is-cur { font-weight: 800; text-decoration: underline; }
+}
+
 /* candidate pool */
 .jss-poolhead { margin: 0.6rem 0 0.2rem; color: $mx-ink; font-weight: 800; i { color: $mx-amber; margin-right: 0.3rem; } }
 .jss-poolbox { margin: 0.4rem 0 0.6rem; padding: 0.3rem 0.7rem 0.5rem; border: 1px dashed $mx-amber; border-radius: 8px; background: #fffaf0; }

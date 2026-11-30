@@ -694,7 +694,7 @@
       });
       if (S.nextArr === S.t) {
         var nj = arrive(false); S.nextArr = S.t + expo(r, arrivalRate(util.get()));
-        S.events.push(J(nj.id) + " arrived and joins the queue of " + M(nj.route[0][0]));
+        S.events.push(J(nj.id) + " arrived (" + routeText(nj) + ") and joins the queue of " + M(nj.route[0][0]));
       }
     }
     // run mode: advance the clock to `target`, making every decision as it comes
@@ -742,11 +742,41 @@
     }
     function rush() {
       var job = arrive(true);
+      S.events = ["rush job " + J(job.id) + " arrived (" + routeText(job) + ") and joins the queue of " + M(job.route[0][0])];
       S.log.unshift({ t: S.t, rush: job });
       if (S.log.length > 6) S.log.pop();
       render();
     }
 
+    // a job's route in words, e.g. "M3 for 4 → M1 for 2, due at 45.6"
+    function routeText(job) {
+      return job.route.map(function (o) { return M(o[0]) + " for " + o[1]; }).join(" → ") + ", due at " + fmt(job.due);
+    }
+    // recent arrivals: full route as blocks (length = processing time, pattern = machine) and progress
+    var MAX_WORK = DYN.machines * DYN.maxPT;
+    function arrivals() {
+      return S.jobs.slice(-5).reverse().map(function (job) {
+        var mi = S.machines.map(function (mc) { return mc.cur; }).indexOf(job), work = sum(job.route.map(function (o) { return o[1]; }));
+        var status;
+        if (job.C !== null) {
+          var late = job.C - job.due;
+          status = "finished at t = " + fmt(job.C) + (late > 1e-9 ? ' <span class="gpt-neg">(' + fmt(late) + " late)</span>" : " (on time)");
+        } else if (mi >= 0) status = "operation " + (job.nxt + 1) + " of " + job.route.length + " running on " + MS(mi) +
+          (S.machines[mi].downUntil > S.t ? " (paused: machine broken)" : "");
+        else status = "operation " + (job.nxt + 1) + " of " + job.route.length + " waiting in the queue of " + MS(job.route[job.nxt][0]);
+        var blocks = job.route.map(function (o, k) {
+          var st = job.C !== null || k < job.nxt ? " is-done" : k === job.nxt ? " is-cur" : "";
+          return '<span class="jss-op jss-pat-' + o[0] + st + '" style="--c:' + jobColor(job.id) + ";width:" + (o[1] / MAX_WORK * 100) + '%" title="operation ' + (k + 1) +
+            ": " + M(o[0]) + " for " + o[1] + '" data-full="' + M(o[0]) + " · " + o[1] + '" data-mid="' + M(o[0]) + '" data-short=""><span class="jss-op__lab"></span></span>';
+        }).join("");
+        return '<div class="jss-arrival' + (job.rush ? " is-rush" : "") + '"><div class="jss-arrival__head">' + chip(job) + " arrived at t = " + fmt(job.arr) +
+          " · " + job.route.length + " operations, total work " + work + " · <b>due at " + fmt(job.due) + "</b> · " + status + "</div>" +
+          '<div class="jss-track">' + blocks + '</div><div class="jss-arrival__route">Route: ' + job.route.map(function (o, k) {
+            var st = job.C !== null || k < job.nxt ? "is-done" : k === job.nxt ? "is-cur" : "";
+            return '<span class="' + st + '">' + MS(o[0]) + " for " + o[1] + "</span>";
+          }).join(" → ") + "</div></div>";
+      }).join("") || '<p class="jss-idle">No jobs have arrived yet.</p>';
+    }
     function chip(job, extra) {
       return '<span class="jss-chip' + (job.rush ? " is-rush" : "") + (extra || "") + '" style="--c:' + jobColor(job.id) + '">' +
         (job.rush ? "⚡" : "") + J(job.id) + "</span>";
@@ -787,6 +817,9 @@
         return { job: o.job, m: o.m, s: o.s, e: Math.min(o.e, S.t), rush: o.rush };
       });
       gantt($(root, "[data-gantt]"), ops, { rows: DYN.machines, view: "machine", tmin: tmin, tmax: tmin + WINDOW, now: S.t, downs: S.downs, rowH: 24 });
+      var arrEl = $(root, "[data-arrivals]");
+      arrEl.innerHTML = arrivals();
+      fitLabels(arrEl);
       // candidate pool: right now, and at the latest decision
       var R = RULES[sel.value], nowPool = currentPool();
       var blocked = S.machines.filter(function (mc) { return mc.queue.length && (mc.cur || mc.downUntil > S.t); }).length;
@@ -824,7 +857,7 @@
       $(root, "[data-log]").innerHTML = S.log.map(function (e) {
         if (e.broken) return '<li class="is-alert">t = ' + fmt(e.t) + ": <b>" + MS(e.m) + " broke down</b> for " + DOWN + " time units." +
           (e.paused !== null ? " Its current job, " + J(e.paused) + ", is paused and resumes after the repair." : " Its queue stays out of the pool until it is repaired.") + "</li>";
-        if (e.rush) return '<li class="is-alert">t = ' + fmt(e.t) + ": <b>rush job " + J(e.rush.id) + "</b> arrived, due at " + fmt(e.rush.due) + ".</li>";
+        if (e.rush) return '<li class="is-alert">t = ' + fmt(e.t) + ": <b>rush job " + J(e.rush.id) + "</b> arrived: " + routeText(e.rush) + ".</li>";
         return "<li>t = " + fmt(e.t) + ": pool = {" + e.pool.map(function (c) { return J(c.job.id) + " at " + M(c.m) + " (" + RULES[e.rule].show(c) + ")"; }).join(", ") +
           "} → " + e.rule + " picks <b>" + J(e.chosen.id) + " on " + MS(e.m) + "</b>." + (e.leaving.length ? " " + e.leaving.map(function (c) { return J(c.job.id); }).join(", ") +
           " leave" + (e.leaving.length > 1 ? "" : "s") + " the pool (machine busy)." : "") + "</li>";

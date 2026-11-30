@@ -223,6 +223,8 @@ redirect_from:
       <svg class="jss-spark" data-spark role="img" aria-label="Jobs in the shop over time"></svg></div>
     </div>
   </div>
+  <p class="jss-poolhead"><i class="fas fa-truck-loading" aria-hidden="true"></i> Recently arrived jobs <span class="gpt-note">(newest first; block length = processing time, pattern = machine, faded = done, outlined = current operation)</span></p>
+  <div class="jss-arrivals" data-arrivals></div>
   <div class="jss-poolbox">
     <p class="jss-poolhead"><i class="fas fa-layer-group" aria-hidden="true"></i> Candidate pool</p>
     <p class="gpt-note" data-poolnow></p>
