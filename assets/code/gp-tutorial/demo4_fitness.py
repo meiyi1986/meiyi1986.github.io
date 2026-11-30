@@ -10,7 +10,8 @@ hidden formula is x^2 + x, and we only see 21 sample points between -1 and 1.
 
 The fitness of a program is its root mean squared error (RMSE) on the data:
 run the program on every input, square each error, average them, and take the
-square root. Lower is better, and 0 means a perfect fit.
+square root. Lower is better, and 0 means a perfect fit. Each data point
+(an input x and its target output y) is called a fitness case.
 
 Run it with Python 3.8 or newer (no extra packages needed):
 
@@ -74,8 +75,20 @@ if __name__ == "__main__":
                    else "poor fit: large errors")
         print(f"{name:<12}{error:8.3f}   {verdict}")
 
-    # The individual errors behind one fitness value (the red bars in the demo)
-    print("\nErrors of 'x * x + 1' at each data point:")
-    for x, y in DATA[::4]:
-        prediction = evaluate(CANDIDATES["x * x + 1"], x)
-        print(f"  x = {x:5.2f}   target {y:6.3f}   program {prediction:6.3f}   error {prediction - y:+.3f}")
+    # The fitness cases behind one fitness value: the table under the chart
+    # in the browser demo. Change NAME to see the table for another candidate.
+    NAME = "x * x + 1"
+    tree = CANDIDATES[NAME]
+    print(f"\nFitness cases for the program '{NAME}'")
+    print("Each fitness case is an input x and the output y the program should produce.\n")
+    print(f"{'#':>3} {'input x':>8} {'target y':>9} {'output':>8} {'error':>8} {'squared':>8}")
+    sse = 0.0
+    for i, (x, y) in enumerate(DATA, start=1):
+        output = evaluate(tree, x)
+        error = output - y
+        sse += error ** 2
+        print(f"{i:>3} {x:>8.2f} {y:>9.4f} {output:>8.4f} {error:>+8.4f} {error ** 2:>8.4f}")
+    mse = sse / len(DATA)
+    print(f"\nSum of squared errors over the {len(DATA)} fitness cases = {sse:.4f}")
+    print(f"Mean squared error = {sse:.4f} / {len(DATA)} = {mse:.4f}")
+    print(f"RMSE (the fitness)  = sqrt({mse:.4f}) = {math.sqrt(mse):.3f}")

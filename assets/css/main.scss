@@ -1877,6 +1877,108 @@ a.tool-card {
   line.gpt-hl-a { stroke: #c26a12; }
   line.gpt-hl-b { stroke: #2c5aa0; }
   line.gpt-hl-m { stroke: #2e8b57; }
+
+  .gpt-node--hole circle { fill: #fff; stroke: #b9c6c2; stroke-dasharray: 4 3; }
+  .gpt-node--hole text { fill: $mx-muted; }
+  .gpt-node--hole.is-next circle { stroke: $mx-amber; stroke-width: 3; fill: #fff8e8; }
+  .gpt-node--hole.is-next text { fill: #a15c00; }
+}
+
+.gpt-chart .gpt-err.is-hot { stroke-width: 4; opacity: 1; }
+
+/* Demo 2: function and terminal sets */
+.gpt-sets {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.7rem;
+  margin-bottom: 0.9rem;
+
+  @include breakpoint($medium) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.gpt-set {
+  padding: 0.6rem 0.75rem;
+  border: 1px solid $mx-line;
+  border-radius: 8px;
+  background: #fff;
+  font-size: 0.88rem;
+
+  > div { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.45rem 0 0.3rem; }
+  small { color: $mx-muted; }
+}
+
+.gpt-sym {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.2rem;
+  height: 2.2rem;
+  padding: 0 0.45rem;
+  border: 2px solid $mx-teal;
+  border-radius: 999px;
+  background: #e8f2f0;
+  color: $mx-teal-dark;
+  font-weight: 800;
+  transition: transform 0.15s, box-shadow 0.15s;
+
+  &--fn { background: $mx-teal; color: #fff; }
+  &.is-on { border-color: #c26a12; background: #f6b26b; color: #1d2a2f; transform: scale(1.15); box-shadow: 0 0 0 3px rgba(#f6b26b, 0.35); }
+}
+
+/* Demos 2 and 3: step-by-step explanations */
+.gpt-explain--box {
+  margin: 0 0 0.6rem;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid $mx-line;
+  border-left: 4px solid $mx-amber;
+  border-radius: 0 8px 8px 0;
+  background: #fff;
+  line-height: 1.55;
+}
+
+.gpt-done { color: #1e6b3a; font-weight: 800; }
+
+.gpt-steplist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0 0 0.6rem;
+  padding: 0;
+  list-style: none;
+  counter-reset: gptstep;
+  font-size: 0.8rem;
+
+  li {
+    counter-increment: gptstep;
+    margin: 0;
+    padding: 0.25rem 0.6rem;
+    border: 1px solid $mx-line-strong;
+    border-radius: 999px;
+    background: #fff;
+    color: $mx-muted;
+
+    &::before { content: counter(gptstep) ". "; font-weight: 800; }
+    &.is-done { border-color: $mx-teal; color: $mx-teal-dark; }
+    &.is-on { border-color: $mx-amber; background: $mx-amber; color: #fff; font-weight: 700; }
+  }
+}
+
+/* Demo 4: fitness cases */
+.gpt-cases {
+  max-height: 22rem;
+  overflow: auto;
+  border: 1px solid $mx-line;
+  border-radius: 8px;
+  background: #fff;
+
+  table { width: 100%; margin: 0; border-collapse: collapse; font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+  th, td { padding: 0.3rem 0.6rem; border-bottom: 1px solid $mx-line; text-align: right; white-space: nowrap; }
+  th { position: sticky; top: 0; background: #f1f7f5; color: $mx-ink; font-weight: 800; }
+  tbody tr:hover { background: #fff3dc; }
+  td.gpt-neg { color: $mx-red-dark; }
+  tfoot td { background: #fafbfa; font-weight: 700; }
+  tfoot td[colspan] { text-align: right; color: $mx-text; }
+  tr.gpt-total td { background: #e3f3e8; color: #1e6b3a; font-size: 0.9rem; }
 }
 
 .gpt-tag-a { color: #c26a12; }

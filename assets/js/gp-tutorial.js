@@ -67,7 +67,7 @@
     if (n.t === "f") { nodes(n.k[0], out); nodes(n.k[1], out); }
     return out;
   }
-  function label(n) { return n.t === "x" ? "x" : n.t === "c" ? fmt(n.v) : FUNCS[n.op].label; }
+  function label(n) { return n.t === "x" ? "x" : n.t === "c" ? fmt(n.v) : n.t === "?" ? "?" : FUNCS[n.op].label; }
   function toStr(n, top) {
     if (n.t !== "f") return label(n);
     var s = toStr(n.k[0]) + " " + FUNCS[n.op].label + " " + toStr(n.k[1]);
@@ -140,11 +140,12 @@
       });
     });
     laid.forEach(function (n) {
-      var cls = "gpt-node gpt-node--" + (n.t === "f" ? "fn" : "term") + (n.hl ? " gpt-hl-" + n.hl : "");
+      var cls = "gpt-node gpt-node--" + (n.t === "f" ? "fn" : n.t === "?" ? "hole" : "term") +
+        (n.hl ? " gpt-hl-" + n.hl : "") + (n.next ? " is-next" : "");
       var g = svgEl("g", { "class": cls });
       g.appendChild(svgEl("circle", { cx: X(n), cy: Y(n), r: 17 }));
       g.appendChild(svgEl("text", { x: X(n), y: Y(n) + 5, "text-anchor": "middle" }, label(n)));
-      if (opts.values) {
+      if (opts.values && n.t !== "?") {
         g.appendChild(svgEl("text", { x: X(n), y: Y(n) + 33, "text-anchor": "middle", "class": "gpt-val" },
           "= " + fmt(evaluate(n, opts.x), 2)));
       }
@@ -258,73 +259,201 @@
     reset();
   }
 
-  /* ==================================================== Demo 2: tree explorer */
-  function demoTree(root) {
-    var tree, getDepth = bindRange(root, "depth", function () { if (tree) newTree(); });
-    var getX = bindRange(root, "x", function () { if (tree) render(); });
-    var method = "grow";
-    function newTree() {
-      do { tree = grow(getDepth(), method === "full"); } while (method === "grow" && depth(tree) < 2 && getDepth() >= 2);
-      render();
+  /* ---------------------------------------------- step-through helper */
+  function stepper(root, onStep, base) {
+    base = base || 0;
+    var k = 0, n = 0, timer = null;
+    var playBtn = $(root, '[data-act="play"]');
+    function go(i) { k = Math.max(0, Math.min(n, i)); onStep(k); update(); }
+    function update() {
+      $(root, "[data-step]").textContent = k + base;
+      $(root, "[data-steps]").textContent = n + base;
+      $(root, '[data-act="prev"]').disabled = k === 0;
+      $(root, '[data-act="next"]').disabled = k === n;
+      if (k === n) stop();
     }
-    function render() {
-      drawTree($(root, "svg"), tree, { values: true, x: getX() });
-      $(root, "[data-formula]").textContent = toStr(tree, true);
-      $(root, "[data-result]").textContent = fmt(evaluate(tree, getX()), 3);
-      $(root, '[data-stat="size"]').textContent = size(tree);
-      $(root, '[data-stat="depth"]').textContent = depth(tree);
+    function stop() { clearInterval(timer); timer = null; if (playBtn) playBtn.textContent = "Play"; }
+    $(root, '[data-act="prev"]').addEventListener("click", function () { stop(); go(k - 1); });
+    $(root, '[data-act="next"]').addEventListener("click", function () { stop(); go(k + 1); });
+    $(root, '[data-act="end"]').addEventListener("click", function () { stop(); go(n); });
+    if (playBtn) playBtn.addEventListener("click", function () {
+      if (timer) return stop();
+      if (k === n) go(0);
+      playBtn.textContent = "Pause";
+      timer = setInterval(function () { go(k + 1); }, 1100);
+    });
+    return { reset: function (total) { stop(); n = total; go(0); }, redraw: function () { onStep(k); } };
+  }
+  function where(parent, side) {
+    return parent ? "the <b>" + (side ? "right" : "left") + "</b> input of the <b>" + label(parent) + "</b> node" : "the <b>root</b>";
+  }
+
+  /* ============================================ Demo 2: sampling a random tree */
+  function demoTree(root) {
+    var method = "grow", tree, log = [], maxD;
+    var getDepth = bindRange(root, "depth", function () { if (tree) sample(); });
+    var getX = bindRange(root, "x", function () { if (tree) steps.redraw(); });
+    var steps = stepper(root, show);
+
+    /* Grow or full, recording every decision so it can be replayed step by step.
+       Slots are filled depth first, left to right (the order of the recursion). */
+    function sample() {
+      log = []; maxD = getDepth();
+      var full = method === "full";
+      function make(d, parent, side) {
+        var st = { d: d, parent: parent, side: side }, fn;
+        if (d === maxD) { fn = false; st.why = "limit"; }
+        else if (full) { fn = true; st.why = "full"; }
+        else if (d === 0) { fn = true; st.why = "root"; }
+        else { st.r = rand(); fn = st.r >= 0.35; st.why = "grow"; }
+        var n;
+        if (fn) n = { t: "f", op: pick(FUNC_KEYS), k: [null, null] };
+        else { st.rx = rand(); n = st.rx < 0.6 ? { t: "x" } : { t: "c", v: pick(CONSTS) }; }
+        n._s = log.length; st.node = n; log.push(st);
+        if (fn) { n.k[0] = make(d + 1, n, 0); n.k[1] = make(d + 1, n, 1); }
+        return n;
+      }
+      tree = make(0, null, 0);
+      steps.reset(log.length);
+    }
+    // the tree as it looks after k decisions: undecided slots are "?"
+    function view(n, k) {
+      if (n._s >= k) return { t: "?", next: n._s === k };
+      var v = n.t === "f" ? { t: "f", op: n.op, k: [view(n.k[0], k), view(n.k[1], k)] } : copy(n);
+      if (n._s === k - 1) v.hl = "a";
+      return v;
+    }
+    function explain(st) {
+      var n = st.node, h = "Fill the slot at depth " + st.d + ", " + where(st.parent, st.side) + ". ";
+      if (st.why === "limit") h += "This slot is at the maximum depth (" + maxD + "), so it <b>must be a terminal</b>. ";
+      else if (st.why === "full") h += "<b>Full</b> method: every slot above the maximum depth is a <b>function</b>. ";
+      else if (st.why === "root") h += "The root is always a <b>function</b>, so the program is more than a single leaf. ";
+      else h += "<b>Grow</b> method: draw a random number r = <b>" + fmt(st.r, 2) + "</b>. If r &lt; 0.35 choose a terminal, otherwise a function: " +
+        (st.r < 0.35 ? "<b>terminal</b>. " : "<b>function</b>. ");
+      if (n.t === "f") h += "Pick one of the 4 functions at random: <b>" + label(n) + "</b>. It takes two inputs, so two new empty slots (?) appear below it.";
+      else h += "Pick a terminal: <code>x</code> with probability 0.6, otherwise a random constant (r = " + fmt(st.rx, 2) + "): <b>" + label(n) +
+        "</b>. A terminal is a leaf, so this branch is finished.";
+      return h;
+    }
+    function show(k) {
+      var done = k === log.length, x = getX();
+      var shown = done ? tree : view(tree, k);
+      drawTree($(root, "svg"), shown, { values: done, x: x });
+      $(root, "[data-formula]").textContent = toStr(shown, true);
+      $(root, "[data-result]").textContent = done ? fmt(evaluate(tree, x), 3) : "not finished";
+      $(root, '[data-stat="size"]').textContent = size(shown);
+      $(root, '[data-stat="depth"]').textContent = depth(shown);
+      $(root, "[data-sizes]").style.display = done ? "" : "none";
+      var last = k > 0 ? log[k - 1] : null;
+      root.querySelectorAll("[data-sym]").forEach(function (c) {
+        c.classList.toggle("is-on", !!last && c.getAttribute("data-sym") === (last.node.t === "f" ? last.node.op : label(last.node)));
+      });
+      var h;
+      if (k === 0) h = "<b>Start:</b> the tree is a single empty slot (?) for the root. Method: <b>" + method + "</b>, maximum depth <b>" + maxD +
+        "</b>. GP fills the slots one at a time, <b>depth first, left to right</b>. Press <b>Next step</b>.";
+      else h = "<b>Step " + k + ".</b> " + explain(last);
+      if (done) h += '<br><span class="gpt-done">Done: every slot is filled.</span> The program has ' + size(tree) + " nodes and depth " + depth(tree) +
+        ". The grey numbers show what each node computes for x = " + fmt(x) + ", flowing up from the leaves to the root (the output).";
+      else if (k > 0) h += " <i>Next: the dashed slot.</i>";
+      $(root, "[data-explain]").innerHTML = h;
     }
     root.querySelectorAll("[data-method]").forEach(function (b) {
       b.addEventListener("click", function () {
         method = b.getAttribute("data-method");
         root.querySelectorAll("[data-method]").forEach(function (o) { o.classList.toggle("is-on", o === b); });
-        newTree();
+        sample();
       });
     });
-    $(root, '[data-act="new"]').addEventListener("click", newTree);
-    newTree();
+    $(root, '[data-act="new"]').addEventListener("click", sample);
+    sample();
   }
 
-  /* =============================================== Demo 3: genetic operators */
+  /* ============================== Demo 3: crossover and mutation, step by step */
   function demoOps(root) {
-    var p1, p2, mode = "x";
+    var p1, p2, mode = "x", plan, MAXD = 7;
+    var steps = stepper(root, show, 1);
+    var TITLES = {
+      x: ["Select two parents", "Choose a crossover point in parent 1", "Choose a crossover point in parent 2", "Swap the two subtrees", "Check the depth limit"],
+      m: ["Select a parent", "Choose a mutation point", "Grow a new random subtree", "Replace the old subtree", "Check the depth limit"]
+    };
     function parents() {
       p1 = grow(3, false); p2 = grow(3, false);
       while (depth(p1) < 2) p1 = grow(3, false);
       while (depth(p2) < 2) p2 = grow(3, false);
     }
-    function crossoverShow() {
-      mode = "x";
-      var r = crossover(p1, p2, 7, true);
-      var a = copy(p1), b = copy(p2);
-      // highlight the chosen subtrees in copies of the parents
-      var na = nodes(a)[r.idx1], nb = nodes(b)[r.idx2];
-      if (na) mark(na, "a"); if (nb) mark(nb, "b");
-      draw(a, b, r.c1, r.c2, "Parent 1", "Parent 2", "Child 1", "Child 2");
-      $(root, "[data-explain]").innerHTML = 'Crossover picked the <b class="gpt-tag-a">orange</b> subtree in parent 1 and the <b class="gpt-tag-b">blue</b> subtree in parent 2, then <b>swapped</b> them. Each child keeps most of one parent and borrows a building block from the other.';
+    // like randomNode(), but also reports whether a function node was chosen
+    function choose(tree) {
+      var all = nodes(tree), inner = all.filter(function (n) { return n.t === "f"; });
+      var i = inner.length && rand() < 0.9 ? all.indexOf(pick(inner)) : all.indexOf(pick(all.filter(function (n) { return n.t !== "f"; })));
+      var d = 0; (function find(n, dd) { if (n === all[i]) d = dd; if (n.t === "f") { find(n.k[0], dd + 1); find(n.k[1], dd + 1); } })(tree, 0);
+      return { i: i, d: d };
     }
-    function mutationShow() {
-      mode = "m";
-      var r = mutate(p1, 7, true);
-      var a = copy(p1), na = nodes(a)[r.idx];
-      if (na) mark(na, "a");
-      draw(a, null, r.child, null, "Parent", "", "Child", "");
-      $(root, "[data-explain]").innerHTML = 'Mutation picked the <b class="gpt-tag-a">orange</b> subtree and replaced it with a brand-new <b class="gpt-tag-m">green</b> random subtree. It brings in fresh material that no parent had.';
+    function hlAt(tree, i, tag) { var c = copy(tree); mark(nodes(c)[i], tag); return c; }
+    function swapIn(tree, i, sub, tag) { var c = copy(tree), s = copy(sub); mark(s, tag); return replace(c, nodes(c)[i], s); }
+    function planIt() {
+      plan = { tries: 0 };
+      for (var t = 0; t < 10; t++) {
+        plan.tries++;
+        if (mode === "x") {
+          var a = choose(p1), b = choose(p2);
+          var c1 = swapIn(p1, a.i, nodes(p2)[b.i], "b"), c2 = swapIn(p2, b.i, nodes(p1)[a.i], "a");
+          plan.a = a; plan.b = b; plan.c1 = c1; plan.c2 = c2;
+          if (depth(c1) <= MAXD && depth(c2) <= MAXD) break;
+        } else {
+          var m = choose(p1), md = 1 + randInt(3), sub = grow(md, false);
+          plan.a = m; plan.md = md; plan.sub = sub; plan.c1 = swapIn(p1, m.i, sub, "m");
+          if (depth(plan.c1) <= MAXD) break;
+        }
+      }
+      $(root, "[data-steplist]").innerHTML = TITLES[mode].map(function (t) { return "<li>" + t + "</li>"; }).join("");
+      root.querySelectorAll("[data-mode]").forEach(function (o) { o.classList.toggle("is-on", o.getAttribute("data-mode") === mode); });
+      steps.reset(4);
     }
-    function draw(a, b, c1, c2, la, lb, lc1, lc2) {
-      var cells = root.querySelectorAll("[data-cell]");
-      [[a, la], [b, lb], [c1, lc1], [c2, lc2]].forEach(function (pair, i) {
-        var cell = cells[i];
-        cell.style.display = pair[0] ? "" : "none";
-        if (!pair[0]) return;
-        cell.querySelector("figcaption").textContent = pair[1] + ":  " + toStr(pair[0], true);
-        drawTree(cell.querySelector("svg"), pair[0]);
-      });
+    function pointText(tree, c, which, color) {
+      var n = nodes(tree)[c.i];
+      return "GP picks a <b>function</b> node 90% of the time and a <b>leaf</b> 10% of the time, so that usually a meaningful piece moves. In " + which +
+        " it picked the <b class=\"gpt-tag-" + color + "\">" + label(n) + "</b> node (" + (n.t === "f" ? "a function" : "a leaf") + ", at depth " + c.d +
+        "). Its subtree <code>" + toStr(n, true) + "</code> is highlighted.";
     }
-    $(root, '[data-act="x"]').addEventListener("click", crossoverShow);
-    $(root, '[data-act="m"]').addEventListener("click", mutationShow);
-    $(root, '[data-act="new"]').addEventListener("click", function () { parents(); mode === "x" ? crossoverShow() : mutationShow(); });
-    parents(); crossoverShow();
+    function show(k) {
+      var cells = root.querySelectorAll("[data-cell]"), X = mode === "x";
+      root.querySelectorAll("[data-steplist] li").forEach(function (li, i) { li.className = i < k ? "is-done" : i === k ? "is-on" : ""; });
+      var a = k >= 1 ? hlAt(p1, plan.a.i, "a") : p1;
+      var b = X ? (k >= 2 ? hlAt(p2, plan.b.i, "b") : p2) : (k >= 2 ? (function () { var s = copy(plan.sub); mark(s, "m"); return s; })() : null);
+      var lb = X ? "Parent 2" : "New random subtree";
+      fill(cells[0], a, X ? "Parent 1" : "Parent");
+      fill(cells[1], b, lb);
+      fill(cells[2], k >= 3 ? plan.c1 : null, X ? "Child 1" : "Child");
+      fill(cells[3], X && k >= 3 ? plan.c2 : null, "Child 2");
+      var h = "<b>Step " + (k + 1) + ": " + TITLES[mode][k] + ".</b> ";
+      if (k === 0) h += X ? "In a real GP run, both parents come from <b>tournament selection</b>. Here they are two random programs."
+                          : "In a real GP run, the parent comes from <b>tournament selection</b>. Here it is a random program.";
+      else if (k === 1) h += pointText(p1, plan.a, X ? "parent 1" : "the parent", "a") + (X ? "" : " This subtree will be thrown away.");
+      else if (k === 2 && X) h += pointText(p2, plan.b, "parent 2", "b");
+      else if (k === 2) h += "Create a brand-new random tree with the <b>grow</b> method (maximum depth " + plan.md + "), from the same function and terminal sets: <code class=\"gpt-tag-m\">" + toStr(plan.sub, true) + "</code>.";
+      else if (k === 3 && X) h += "<b>Child 1</b> is parent 1 with its <b class=\"gpt-tag-a\">orange</b> subtree replaced by the <b class=\"gpt-tag-b\">blue</b> one. <b>Child 2</b> is parent 2 with the blue subtree replaced by the orange one. Each child keeps most of one parent and borrows a building block from the other.";
+      else if (k === 3) h += "The child is the parent with the <b class=\"gpt-tag-a\">orange</b> subtree replaced by the new <b class=\"gpt-tag-m\">green</b> one: fresh genetic material that neither parent had.";
+      else {
+        var ds = X ? "The children have depth " + depth(plan.c1) + " and " + depth(plan.c2) : "The child has depth " + depth(plan.c1);
+        h += "Programs can grow very large, so GP rejects any child deeper than " + MAXD + ". " + ds + ", within the limit, so " + (X ? "both are" : "it is") + " <b>accepted</b>." +
+          (plan.tries > 1 ? " (" + (plan.tries - 1) + " earlier attempt(s) were too deep and were redone with new random points.)" : "") +
+          (X ? " Sizes: parents " + size(p1) + " and " + size(p2) + " nodes, children " + size(plan.c1) + " and " + size(plan.c2) + ": children can be bigger or smaller than their parents."
+             : " Size: parent " + size(p1) + " nodes, child " + size(plan.c1) + ".");
+      }
+      $(root, "[data-explain]").innerHTML = h;
+    }
+    function fill(cell, tree, cap) {
+      cell.style.display = tree ? "" : "none";
+      if (!tree) return;
+      cell.querySelector("figcaption").textContent = cap + ":  " + toStr(tree, true);
+      drawTree(cell.querySelector("svg"), tree);
+    }
+    root.querySelectorAll("[data-mode]").forEach(function (b) {
+      b.addEventListener("click", function () { mode = b.getAttribute("data-mode"); planIt(); });
+    });
+    $(root, '[data-act="new"]').addEventListener("click", function () { parents(); planIt(); });
+    $(root, '[data-act="again"]').addEventListener("click", planIt);
+    parents(); planIt();
   }
 
   /* ================================================== Targets for regression */
@@ -379,6 +508,26 @@
         var X = L + (p[0] - t.lo) / (t.hi - t.lo) * (W - L - R);
         var y1 = T + (1 - (p[1] + 1) / 3.5) * (H - T - B), y2 = T + (1 - (Math.max(-1, Math.min(2.5, evaluate(c.tree, p[0]))) + 1) / 3.5) * (H - T - B);
         svg.insertBefore(svgEl("line", { x1: X, x2: X, y1: y1, y2: y2, "class": "gpt-err" }), svg.firstChild);
+      });
+      // the fitness cases, one row each, and the RMSE calculation underneath
+      var errLines = svg.querySelectorAll(".gpt-err"), sse = 0;
+      var rows = data.map(function (p, j) {
+        var out = evaluate(c.tree, p[0]), err = out - p[1], sq = err * err;
+        sse += sq;
+        return "<tr data-i=\"" + j + "\"><td>" + (j + 1) + "</td><td>" + fmt(p[0], 2) + "</td><td>" + fmt(p[1], 4) + "</td><td>" + fmt(out, 4) +
+          "</td><td" + (Math.abs(err) > 1e-12 ? ' class="gpt-neg"' : "") + ">" + (err > 1e-12 ? "+" : "") + fmt(err, 4) + "</td><td>" + fmt(sq, 4) + "</td></tr>";
+      });
+      var table = $(root, "[data-cases]"), mse = sse / data.length;
+      table.tBodies[0].innerHTML = rows.join("");
+      table.tFoot.innerHTML =
+        '<tr><td colspan="5">Sum of squared errors over the ' + data.length + " fitness cases</td><td>" + fmt(sse, 4) + "</td></tr>" +
+        '<tr><td colspan="5">Mean squared error = ' + fmt(sse, 4) + " ÷ " + data.length + "</td><td>" + fmt(mse, 4) + "</td></tr>" +
+        '<tr class="gpt-total"><td colspan="5">RMSE = √' + fmt(mse, 4) + " (the fitness)</td><td>" + fmt(Math.sqrt(mse), 3) + "</td></tr>";
+      table.tBodies[0].querySelectorAll("tr").forEach(function (tr) {
+        // error lines were inserted in reverse order (each one before the first child)
+        var line = errLines[errLines.length - 1 - +tr.getAttribute("data-i")];
+        tr.addEventListener("mouseenter", function () { if (line) line.classList.add("is-hot"); });
+        tr.addEventListener("mouseleave", function () { if (line) line.classList.remove("is-hot"); });
       });
       var e = rmse(c.tree, data);
       $(root, "[data-rmse]").textContent = fmt(e, 3);

@@ -1,18 +1,30 @@
 """
-Demo 2: Programs as trees
-=========================
+Demo 2: Sampling a random program tree, step by step
+====================================================
 
 From the interactive tutorial "Genetic Programming: An Interactive Tutorial"
 by Yi Mei: https://meiyi1986.github.io/tutorials/gp-tutorial/
 
-Genetic programming (GP) represents a program as a tree:
+Genetic programming (GP) represents a program as a tree built from two sets:
 
-  * Functions sit at the inner nodes:  +  -  *  /
-  * Terminals sit at the leaves: the input x, and constants such as 1, 2, 3, 0.5
+  * Function set F = {+, -, *, /}: inner nodes, each takes two inputs
+  * Terminal set T = {x, 1, 2, 3, 0.5}: leaves, which take no inputs
 
-A tree is evaluated from the leaves up: each function node combines the
-values computed by its two children. This script creates random trees with
-the "grow" and "full" methods, prints them, and evaluates them step by step.
+A random tree is sampled top-down. Starting from an empty root slot, GP fills
+the slots one at a time, depth first and left to right. For each slot it
+decides "function or terminal?", then picks a symbol from that set. Choosing a
+function opens two new empty slots below it; choosing a terminal ends the
+branch. Two classic methods differ only in the "function or terminal?" rule:
+
+  * full: every slot above the maximum depth is a function
+  * grow: below the root, a random number decides (terminal with
+          probability 0.35, otherwise function)
+
+In both methods a slot at the maximum depth must be a terminal, and in this
+demo the root is always a function, so the program is more than one leaf.
+
+This script prints every decision, like the "Next step" button in the
+browser, then evaluates the finished tree.
 
 Run it with Python 3.8 or newer (no extra packages needed):
 
@@ -26,8 +38,10 @@ import random
 #   "x"                       the input variable (a terminal)
 #   a number, e.g. 2.0        a constant (a terminal)
 #   (op, left, right)         a function node with two subtrees
-FUNCTIONS = ["+", "-", "*", "/"]
-CONSTANTS = [1.0, 2.0, 3.0, 0.5]
+FUNCTIONS = ["+", "-", "*", "/"]          # the function set F
+CONSTANTS = [1.0, 2.0, 3.0, 0.5]          # the terminal set T is {x} plus these
+P_TERMINAL_GROW = 0.35                    # grow: chance a slot becomes a terminal
+P_X = 0.6                                 # chance a terminal is x (not a constant)
 
 
 def protected_div(a, b):
@@ -44,23 +58,64 @@ OPERATIONS = {
 }
 
 
-def random_terminal():
-    """Return x (60% of the time) or a random constant."""
-    return "x" if random.random() < 0.6 else random.choice(CONSTANTS)
+def label(tree):
+    """The symbol shown in a node."""
+    if tree == "x":
+        return "x"
+    if isinstance(tree, float):
+        return f"{tree:g}"
+    return tree[0]
 
 
-def random_tree(max_depth, method="grow"):
-    """Create a random tree no deeper than max_depth.
+# --------------------------------------------------- sampling, step by step
+def sample_tree(max_depth, method, verbose=True):
+    """Sample a random tree with the 'grow' or 'full' method.
 
-    method="full": every branch has exactly max_depth levels of functions.
-    method="grow": branches may stop early, giving trees of varied shapes.
+    The recursion fills slots depth first, left to right, so the printed
+    steps come out in exactly the order the browser demo shows them.
     """
-    if max_depth == 0 or (method == "grow" and random.random() < 0.35):
-        return random_terminal()
-    op = random.choice(FUNCTIONS)
-    return (op, random_tree(max_depth - 1, method), random_tree(max_depth - 1, method))
+    step = [0]  # a counter shared by the nested function
+
+    def fill(depth, where):
+        step[0] += 1
+        say = print if verbose else (lambda *a, **k: None)
+        say(f"Step {step[0]}: fill the slot at depth {depth}, {where}.")
+
+        # 1. Function or terminal?
+        if depth == max_depth:
+            choose_function = False
+            say(f"   This slot is at the maximum depth ({max_depth}), so it must be a terminal.")
+        elif method == "full":
+            choose_function = True
+            say("   Full method: every slot above the maximum depth is a function.")
+        elif depth == 0:
+            choose_function = True
+            say("   The root is always a function, so the program is more than a single leaf.")
+        else:
+            r = random.random()
+            choose_function = r >= P_TERMINAL_GROW
+            say(f"   Grow method: random number r = {r:.2f}; r < {P_TERMINAL_GROW} means terminal, "
+                f"otherwise function -> {'function' if choose_function else 'terminal'}.")
+
+        # 2. Pick a symbol from the chosen set
+        if choose_function:
+            op = random.choice(FUNCTIONS)
+            say(f"   Pick a function from F = {{{', '.join(FUNCTIONS)}}}: '{op}'. "
+                f"It takes two inputs, so two new empty slots appear below it.")
+            left = fill(depth + 1, f"the left input of '{op}'")
+            right = fill(depth + 1, f"the right input of '{op}'")
+            return (op, left, right)
+
+        r = random.random()
+        terminal = "x" if r < P_X else random.choice(CONSTANTS)
+        say(f"   Pick a terminal: x with probability {P_X}, otherwise a random constant "
+            f"(r = {r:.2f}) -> '{label(terminal)}'. A terminal is a leaf, so this branch is finished.")
+        return terminal
+
+    return fill(0, "the root")
 
 
+# ------------------------------------------------------- using the tree
 def evaluate(tree, x):
     """Run the program: evaluate the tree for input x, from the leaves up."""
     if tree == "x":
@@ -72,9 +127,9 @@ def evaluate(tree, x):
 
 
 def to_string(tree):
-    """Write the tree as a familiar formula, e.g. (x * x) + x."""
+    """Write the tree as a familiar formula, e.g. ((x * x) + x)."""
     if not isinstance(tree, tuple):
-        return "x" if tree == "x" else f"{tree:g}"
+        return label(tree)
     op, left, right = tree
     return f"({to_string(left)} {op} {to_string(right)})"
 
@@ -91,28 +146,25 @@ def depth(tree):
 
 def show(tree, x, indent=""):
     """Print the tree sideways (root on the left) with the value each node
-    computes for input x. This is exactly what Demo 2 draws in the browser."""
-    label = tree if isinstance(tree, str) else (f"{tree:g}" if isinstance(tree, float) else tree[0])
-    print(f"{indent}{label}   = {evaluate(tree, x):g}")
+    computes for input x: the grey numbers in the browser demo."""
+    print(f"{indent}{label(tree)}   = {evaluate(tree, x):g}")
     if isinstance(tree, tuple):
         show(tree[1], x, indent + "    ")
         show(tree[2], x, indent + "    ")
 
 
 if __name__ == "__main__":
+    print("Function set F = {+, -, *, /}   (/ is protected: x / 0 returns 1)")
+    print("Terminal set T = {x, 1, 2, 3, 0.5}\n")
+
     x = 1.0
     for method in ["grow", "full"]:
-        tree = random_tree(3, method)
-        print(f"=== A random tree made with the '{method}' method (max depth 3) ===")
+        print(f"=== Sampling a tree with the '{method}' method (maximum depth 3) ===")
+        tree = sample_tree(3, method)
+        print("\nDone: every slot is filled.")
         print("Program :", to_string(tree))
         print(f"Size    : {size(tree)} nodes, depth {depth(tree)}")
         print(f"Output  : {evaluate(tree, x):g} when x = {x:g}")
         print("Each node and the value it computes (children are indented):")
         show(tree, x)
         print()
-
-    # Evaluate one program for several inputs, like moving the x slider
-    tree = ("+", ("*", "x", "x"), "x")          # the program x * x + x
-    print("The program", to_string(tree), "for several inputs:")
-    for x in [-2, -1, 0, 1, 2]:
-        print(f"  x = {x:2d}  ->  {evaluate(tree, x):g}")

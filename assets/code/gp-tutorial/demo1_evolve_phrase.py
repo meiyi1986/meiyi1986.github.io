@@ -5,9 +5,12 @@ Demo 1: Evolve a phrase with a genetic algorithm
 From the interactive tutorial "Genetic Programming: An Interactive Tutorial"
 by Yi Mei: https://meiyi1986.github.io/tutorials/gp-tutorial/
 
-A population of random strings evolves towards a target phrase. This is not
-yet genetic programming (the candidates are strings, not programs), but it
-shows the evolutionary loop that GP is built on:
+NOTE: this demo is a GENETIC ALGORITHM (GA), not genetic programming (GP).
+Each candidate is a fixed-length string of letters, not a program. GP (Demos
+2-5) runs the same evolutionary loop on programs represented as trees.
+
+A population of random strings evolves towards a target phrase, showing the
+evolutionary loop that GP is built on:
 
     1. Evaluate  - score each candidate with a fitness function
     2. Select    - fitter candidates are more likely to become parents

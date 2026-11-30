@@ -41,8 +41,10 @@ redirect_from:
 
 <p>No single step is clever. The power comes from <b>selection accumulating small improvements</b> over many generations. Try it: the demo below evolves random letters into a target phrase. Guessing the phrase at random would take longer than the age of the universe; evolution usually needs only a few dozen generations.</p>
 
+<div class="gpt-callout"><b>Note: Demo 1 is a genetic algorithm (GA), not genetic programming.</b> Each candidate is a fixed-length <b>string of letters</b>, not a program. We use it because the evolutionary loop is easiest to see on strings. Genetic programming, from Section 2 onwards, runs the <b>same loop</b> on <b>programs</b> (trees) of varying size and shape.</div>
+
 <div class="gpt-demo" data-demo="phrase" data-code="demo1_evolve_phrase.py">
-  <div class="gpt-demo__title"><i class="fas fa-flask" aria-hidden="true"></i> Demo 1 · Evolve a phrase</div>
+  <div class="gpt-demo__title"><i class="fas fa-flask" aria-hidden="true"></i> Demo 1 · Evolve a phrase with a genetic algorithm (GA)</div>
   <div class="gpt-controls">
     <label>Target phrase <input type="text" data-target value="GENETIC PROGRAMMING" maxlength="40"></label>
     <label>Population <input type="range" data-range="pop" min="20" max="500" step="10" value="200"> <output data-out="pop"></output></label>
@@ -77,7 +79,7 @@ redirect_from:
 
 <h2 id="trees">2. From Strings to Programs: Trees</h2>
 
-<p>In Demo 1 each candidate was a fixed-length string. <b>Genetic programming evolves computer programs</b> instead, and programs are naturally represented as <b>trees</b>:</p>
+<p>In Demo 1 each candidate was a fixed-length string: that was a <b>genetic algorithm</b>. <b>Genetic programming evolves computer programs</b> instead, and programs are naturally represented as <b>trees</b>:</p>
 
 <ul class="gpt-points">
   <li><b>Functions</b> sit at the inner nodes: <code>+</code>, <code>−</code>, <code>×</code>, <code>÷</code> here, but they could be <code>if</code>, <code>max</code>, <code>sin</code> or any operation useful for the problem.</li>
@@ -88,20 +90,40 @@ redirect_from:
 <p>Together, the function set and terminal set are GP's <b>building blocks</b>: they define what programs can possibly be evolved. Division is <b>protected</b> (dividing by zero returns 1), so that every random program can run without crashing.</p>
 
 <div class="gpt-demo" data-demo="tree" data-code="demo2_program_trees.py">
-  <div class="gpt-demo__title"><i class="fas fa-sitemap" aria-hidden="true"></i> Demo 2 · Explore a program tree</div>
+  <div class="gpt-demo__title"><i class="fas fa-sitemap" aria-hidden="true"></i> Demo 2 · Sample a random program, step by step</div>
+  <div class="gpt-sets">
+    <div class="gpt-set">
+      <b>Function set F</b> <span class="gpt-note">(inner nodes, each takes 2 inputs)</span>
+      <div><span class="gpt-sym gpt-sym--fn" data-sym="+">+</span><span class="gpt-sym gpt-sym--fn" data-sym="-">−</span><span class="gpt-sym gpt-sym--fn" data-sym="*">×</span><span class="gpt-sym gpt-sym--fn" data-sym="/">÷</span></div>
+      <small>÷ is protected: dividing by (almost) zero returns 1.</small>
+    </div>
+    <div class="gpt-set">
+      <b>Terminal set T</b> <span class="gpt-note">(leaves, take no inputs)</span>
+      <div><span class="gpt-sym" data-sym="x">x</span><span class="gpt-sym" data-sym="1">1</span><span class="gpt-sym" data-sym="2">2</span><span class="gpt-sym" data-sym="3">3</span><span class="gpt-sym" data-sym="0.5">0.5</span></div>
+      <small>The input <code>x</code> is chosen 60% of the time, a constant 40%.</small>
+    </div>
+  </div>
   <div class="gpt-controls">
     <span class="gpt-toggle"><button type="button" class="gpt-chip is-on" data-method="grow">Grow</button><button type="button" class="gpt-chip" data-method="full">Full</button></span>
-    <label>Maximum depth <input type="range" data-range="depth" min="1" max="5" value="3"> <output data-out="depth"></output></label>
+    <label>Maximum depth <input type="range" data-range="depth" min="1" max="4" value="3"> <output data-out="depth"></output></label>
     <label>Input x = <input type="range" data-range="x" min="-3" max="3" step="0.5" value="1"> <output data-out="x"></output></label>
-    <button type="button" class="btn-action btn-action--primary" data-act="new">New random program</button>
   </div>
-  <div class="gpt-formula">Program: <code data-formula></code> &nbsp;→&nbsp; output <b data-result></b> <span class="gpt-note">(size <span data-stat="size"></span> nodes, depth <span data-stat="depth"></span>)</span></div>
-  <svg class="gpt-tree" role="img" aria-label="Program tree with the value computed at each node"></svg>
-  <p class="gpt-note">The small grey number under each node is the value it computes for the current <code>x</code>. Move the x slider and watch values flow up the tree to the root, which is the program's output.</p>
+  <div class="gpt-buttons">
+    <button type="button" class="btn-action" data-act="prev">◀ Back</button>
+    <button type="button" class="btn-action btn-action--primary" data-act="next">Next step ▶</button>
+    <button type="button" class="btn-action" data-act="play">Play</button>
+    <button type="button" class="btn-action" data-act="end">Skip to end</button>
+    <button type="button" class="btn-action" data-act="new">New random program</button>
+    <span class="gpt-note">Step <b data-step></b> of <b data-steps></b></span>
+  </div>
+  <p class="gpt-explain gpt-explain--box" data-explain aria-live="polite"></p>
+  <svg class="gpt-tree" role="img" aria-label="The program tree being sampled"></svg>
+  <div class="gpt-formula">Program: <code data-formula></code> &nbsp;→&nbsp; output <b data-result></b> <span class="gpt-note" data-sizes>(size <span data-stat="size"></span> nodes, depth <span data-stat="depth"></span>)</span></div>
+  <p class="gpt-note">The <b class="gpt-tag-a">orange</b> node was just decided; the dashed <b>?</b> slot is the next one to fill. The symbol just picked is highlighted in the sets above.</p>
 </div>
 
 <div class="gpt-try">
-  <b>Try this:</b> Switch between <b>Full</b> (every branch reaches the maximum depth) and <b>Grow</b> (branches may stop early). GP usually starts with a mix of both, called <b>ramped half-and-half</b>, so the first generation contains programs of many shapes and sizes.
+  <b>Try this:</b> Step through a <b>Full</b> tree (every slot above the maximum depth is a function, so every branch reaches the maximum depth) and then a <b>Grow</b> tree (each slot draws a random number, so branches may stop early). GP usually starts with a mix of both, called <b>ramped half-and-half</b>, so the first generation contains programs of many shapes and sizes.
 </div>
 
 <h2 id="operators">3. Crossover and Mutation on Trees</h2>
@@ -113,20 +135,27 @@ redirect_from:
 </ul>
 
 <div class="gpt-demo" data-demo="ops" data-code="demo3_crossover_mutation.py">
-  <div class="gpt-demo__title"><i class="fas fa-random" aria-hidden="true"></i> Demo 3 · Watch crossover and mutation</div>
-  <div class="gpt-buttons">
-    <button type="button" class="btn-action btn-action--primary" data-act="x">Crossover</button>
-    <button type="button" class="btn-action btn-action--primary" data-act="m">Mutation</button>
-    <button type="button" class="btn-action" data-act="new">New parents</button>
+  <div class="gpt-demo__title"><i class="fas fa-random" aria-hidden="true"></i> Demo 3 · Crossover and mutation, step by step</div>
+  <div class="gpt-controls">
+    <span class="gpt-toggle"><button type="button" class="gpt-chip is-on" data-mode="x">Crossover</button><button type="button" class="gpt-chip" data-mode="m">Mutation</button></span>
   </div>
-  <p class="gpt-explain" data-explain></p>
+  <div class="gpt-buttons">
+    <button type="button" class="btn-action" data-act="prev">◀ Back</button>
+    <button type="button" class="btn-action btn-action--primary" data-act="next">Next step ▶</button>
+    <button type="button" class="btn-action" data-act="play">Play</button>
+    <button type="button" class="btn-action" data-act="end">Skip to end</button>
+    <button type="button" class="btn-action" data-act="again">New random points</button>
+    <button type="button" class="btn-action" data-act="new">New parents</button>
+    <span class="gpt-note">Step <b data-step></b> of <b data-steps></b></span>
+  </div>
+  <ol class="gpt-steplist" data-steplist></ol>
+  <p class="gpt-explain gpt-explain--box" data-explain aria-live="polite"></p>
   <div class="gpt-ops">
     <figure data-cell><svg class="gpt-tree" role="img" aria-label="Parent 1"></svg><figcaption></figcaption></figure>
-    <figure data-cell><svg class="gpt-tree" role="img" aria-label="Parent 2"></svg><figcaption></figcaption></figure>
+    <figure data-cell><svg class="gpt-tree" role="img" aria-label="Parent 2 or new subtree"></svg><figcaption></figcaption></figure>
     <figure data-cell><svg class="gpt-tree" role="img" aria-label="Child 1"></svg><figcaption></figcaption></figure>
     <figure data-cell><svg class="gpt-tree" role="img" aria-label="Child 2"></svg><figcaption></figcaption></figure>
   </div>
-  <p class="gpt-note">Click <b>Crossover</b> or <b>Mutation</b> repeatedly: each click picks new random points. Notice that children can be bigger or smaller than their parents.</p>
 </div>
 
 <h2 id="fitness">4. Fitness: How Good Is a Program?</h2>
@@ -145,6 +174,14 @@ redirect_from:
       <p data-verdict></p>
       <p class="gpt-note">Dots are the target data. The line is the candidate's output. The red bars are its errors at each data point: the fitness summarises them in one number.</p>
     </div>
+  </div>
+  <p class="gpt-note"><b>The fitness cases.</b> Each row is one <b>fitness case</b>: an input <code>x</code> and the output <code>y</code> the program should produce. Run the program on the input, compare with the target, and square the error. Hover over a row to see its error on the chart.</p>
+  <div class="gpt-cases">
+    <table data-cases>
+      <thead><tr><th>#</th><th>input x</th><th>target y = x² + x</th><th>program output</th><th>error (output − y)</th><th>squared error</th></tr></thead>
+      <tbody></tbody>
+      <tfoot></tfoot>
+    </table>
   </div>
 </div>
 
