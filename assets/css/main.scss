@@ -2207,33 +2207,49 @@ a.tool-card {
 .jss-terms .gpt-card p { font-size: 0.86rem; }
 
 .jss-instance { margin: 0.6rem 0 1rem; }
-.jss-routes { display: grid; gap: 0.45rem; }
+.jss-legend { margin: 0 0 0.4rem; color: $mx-muted; font-size: 0.8rem; }
+.jss-routes { display: grid; gap: 0.35rem; }
 .jss-route {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 0.35rem;
-  font-size: 0.86rem;
+  gap: 0.5rem;
+  font-size: 0.84rem;
 }
 .jss-job {
-  min-width: 2.4rem;
-  padding: 0.2rem 0.5rem;
+  flex: 0 0 2.6rem;
+  padding: 0.25rem 0;
   border-radius: 6px;
   background: var(--c);
   color: #fff;
   font-weight: 800;
   text-align: center;
+
+  &--blank { background: none; }
 }
+.jss-track { position: relative; display: flex; flex: 1 1 auto; min-width: 0; }
 .jss-op {
-  padding: 0.2rem 0.55rem;
-  border: 2px solid var(--c);
-  border-radius: 999px;
-  background: #fff;
-  color: $mx-text;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 1.9rem;
+  overflow: hidden;
+  border: 1px solid #fff;
+  border-radius: 5px;
+  background: var(--c);
+  color: #fff;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
-.jss-arrow { color: $mx-muted; }
-.jss-due { margin-left: 0.4rem; color: $mx-red-dark; font-size: 0.8rem; font-weight: 700; }
+.jss-op__lab { padding: 0 0.2rem; font-size: 0.78rem; }
+.jss-ruler {
+  height: 1.1rem;
+  border-top: 1px solid $mx-line-strong;
+
+  span { position: absolute; top: 0.1rem; transform: translateX(-50%); color: $mx-muted; font-size: 0.68rem; }
+}
+.jss-due { flex: 0 0 4.2rem; color: $mx-red-dark; font-size: 0.8rem; font-weight: 700; }
+.jss-mach { white-space: nowrap; }
 
 .jss-gantt {
   display: block;
@@ -2247,6 +2263,7 @@ a.tool-card {
   .jss-lane { fill: #f7f9f8; }
   .jss-rowlab { fill: $mx-ink; font-size: 12px; font-weight: 800; }
   .jss-bar text { fill: #fff; font-size: 11px; font-weight: 800; pointer-events: none; }
+  .jss-bar text.jss-start { fill: $mx-muted; font-size: 9.5px; font-weight: 700; }
   .jss-bar.is-hl rect { stroke: #1d2a2f; stroke-width: 2.5; }
   .jss-bar.is-rush rect { stroke: $mx-red; stroke-width: 2.5; stroke-dasharray: 4 2; }
   .jss-down { fill: rgba($mx-red, 0.12); stroke: $mx-red; stroke-dasharray: 3 3; }
@@ -2256,13 +2273,58 @@ a.tool-card {
 .jss-spark__line { fill: none; stroke: $mx-teal; stroke-width: 2; }
 .jss-spark { display: block; width: 100%; height: auto; .jss-axis { fill: $mx-muted; font-size: 10px; } }
 
-.jss-jobbtn {
-  font-family: $mx-sans;
+/* Demo 1: possible actions and the actions so far */
+.jss-acts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.45rem;
+  margin-bottom: 0.8rem;
+
+  @include breakpoint($medium-wide) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.jss-act {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.5rem 0.65rem;
+  border: 2px solid var(--c);
+  border-left-width: 6px;
+  border-radius: 8px;
+  background: #fff;
+  color: $mx-text;
+  font: inherit;
+  font-size: 0.84rem;
+  text-align: left;
   cursor: pointer;
 
-  .jss-dot { display: inline-block; width: 0.7rem; height: 0.7rem; margin-right: 0.35rem; border-radius: 50%; background: var(--c); }
+  &:hover:not(:disabled) { background: #fffaf0; box-shadow: $mx-shadow-soft; }
   &:disabled { opacity: 0.5; cursor: default; }
+  &__job { color: var(--c); font-size: 0.95rem; font-weight: 800; }
+  &__when { color: $mx-muted; font-size: 0.8rem; b { color: $mx-ink; } }
 }
+.jss-actions {
+  margin: 0.2rem 0 0;
+  padding-left: 1.4rem;
+  font-size: 0.84rem;
+  columns: 2 16rem;
+
+  li { margin-bottom: 0.2rem; break-inside: avoid; }
+}
+
+/* candidate pool */
+.jss-poolhead { margin: 0.6rem 0 0.2rem; color: $mx-ink; font-weight: 800; i { color: $mx-amber; margin-right: 0.3rem; } }
+.jss-poolbox { margin: 0.4rem 0 0.6rem; padding: 0.3rem 0.7rem 0.5rem; border: 1px dashed $mx-amber; border-radius: 8px; background: #fffaf0; }
+.jss-after { margin: 0.2rem 0 0.6rem; padding: 0.5rem 0.7rem; border-radius: 6px; background: #f1f7f5; font-size: 0.88rem; }
+.jss-new {
+  display: inline-block;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background: $mx-amber;
+  color: #fff;
+  font-size: 0.66rem;
+  font-weight: 800;
+  vertical-align: middle;
+}
+
 .gpt-buttons .btn-action:disabled { opacity: 0.45; cursor: default; }
 
 .jss-status { margin: 0.3rem 0 0; font-size: 0.95rem; }
@@ -2286,6 +2348,8 @@ a.tool-card {
   td.is-best { background: #e3f3e8; color: #1e6b3a; font-weight: 800; }
   tr.is-chosen td { background: #fff3dc; font-weight: 700; }
   tr.jss-sumrow td { background: #fafbfa; }
+  tr.is-leaving td { color: $mx-muted; text-decoration: line-through; text-decoration-color: rgba($mx-red, 0.6); }
+  tr.is-leaving td:last-child { text-decoration: none; }
   .gpt-neg { color: $mx-red-dark; }
 }
 .jss-rules-table {
@@ -2329,6 +2393,7 @@ a.tool-card {
   font-weight: 800;
 
   &--wait { background: #fff; color: var(--c); }
+  &--pool { background: #fff; color: var(--c); box-shadow: 0 0 0 2px $mx-amber; }
   &.is-rush { border-color: $mx-red; box-shadow: 0 0 0 2px rgba($mx-red, 0.3); }
 }
 .jss-idle { color: $mx-muted; font-style: italic; }

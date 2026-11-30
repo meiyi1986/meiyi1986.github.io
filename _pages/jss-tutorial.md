@@ -41,7 +41,7 @@ redirect_from:
   <div class="gpt-card"><i class="fas fa-hourglass-half" aria-hidden="true"></i><b>Processing time</b><p>How long an operation takes on its machine. Once started, it runs to the end (no interruptions).</p></div>
 </div>
 
-<p>Here is the small example used in the next demos: <b>3 jobs on 3 machines</b>. Each box is one operation: the machine and its processing time.</p>
+<p>Here is the small example used in the next demos: <b>3 jobs on 3 machines</b>. Each row is a job's route, read left to right. Each block is one operation: its <b>colour</b> shows the job, its <b>symbol</b> shows the machine, and its <b>length</b> is the processing time.</p>
 
 <div class="jss-instance" data-instance="small"></div>
 
@@ -58,8 +58,9 @@ redirect_from:
 
 <div class="gpt-demo" data-demo="build" data-code="jss1_static_schedules.py">
   <div class="gpt-demo__title"><i class="fas fa-hand-pointer" aria-hidden="true"></i> Demo 1 · Build your own schedule</div>
-  <p class="gpt-note">Click a job to schedule its next operation. Try to finish all three jobs as early as possible.</p>
-  <div class="gpt-buttons" data-jobs></div>
+  <div class="jss-instance" data-instance="small"></div>
+  <p class="gpt-note"><b>Possible actions:</b> click a job to schedule its next operation. Try to finish all three jobs as early as possible.</p>
+  <div class="jss-acts" data-jobs></div>
   <div class="gpt-buttons">
     <button type="button" class="btn-action" data-act="undo">↶ Undo</button>
     <button type="button" class="btn-action" data-act="reset">Reset</button>
@@ -70,6 +71,8 @@ redirect_from:
   <p class="gpt-explain gpt-explain--box" data-explain aria-live="polite"></p>
   <svg class="jss-gantt" role="img" aria-label="Gantt chart of your schedule"></svg>
   <p class="jss-status" data-status></p>
+  <p class="gpt-note"><b>Actions so far</b> (the small numbers under the bars are the start times):</p>
+  <ol class="jss-actions" data-actions></ol>
 </div>
 
 <div class="gpt-try">
@@ -100,7 +103,7 @@ redirect_from:
     <figure><figcaption data-cap="b"></figcaption><svg class="jss-gantt" role="img" aria-label="Schedule B"></svg></figure>
   </div>
   <div class="gpt-cases jss-table"><table data-table></table></div>
-  <p class="gpt-note">Rows are jobs; the dashed red line on each row is that job's due date. A bar crossing it means the job is late.</p>
+  <p class="gpt-note">Gantt charts in machine view: one row per machine, bars labelled by job, start times under the bars. The table shows when each job finishes compared with its due date.</p>
 </div>
 
 <p>Schedule A finishes everything sooner, but J2 and J3 miss their due dates. Schedule B takes one time unit longer overall, yet only J2 is late, and only by one unit. <b>Which is better depends on the objective</b>, so the objective must be chosen to match what the business actually needs.</p>
@@ -130,7 +133,13 @@ redirect_from:
 
 <h2 id="rules">5. Dispatching Rules: Simple, Fast Decisions</h2>
 
-<p>The most widely used heuristics in real factories are <b>dispatching rules</b>. Instead of planning the whole schedule, they make one small decision at a time: <b>whenever a machine becomes free, it picks one of the jobs waiting in its queue</b>. Each rule gives every waiting job a <b>priority</b>, and the job with the best (smallest) priority value goes next.</p>
+<p>The most widely used heuristics in real factories are <b>dispatching rules</b>. Instead of planning the whole schedule, they build it one small decision at a time, using a <b>candidate pool</b>:</p>
+<ol class="gpt-points">
+  <li>The pool holds every operation that is <b>waiting at an idle machine</b>, across <b>all</b> idle machines.</li>
+  <li>The rule gives every candidate a <b>priority</b> value. The candidate with the best (smallest) value starts on its machine.</li>
+  <li>The pool is updated: that machine is now busy, so its other waiting operations <b>leave the pool</b> (they stay in its queue). Repeat while the pool is not empty.</li>
+  <li>When the pool is empty, the clock jumps to the next time an operation finishes. That machine becomes idle, so its queue <b>joins the pool</b>, and the job that just finished an operation joins the queue of its next machine.</li>
+</ol>
 
 <div class="gpt-cases jss-table jss-rules-table">
   <table>
@@ -146,7 +155,7 @@ redirect_from:
   </table>
 </div>
 
-<p>Watch the rules at work on a slightly bigger problem: 5 jobs, 4 machines, each job visiting every machine in its own order. Step through the decisions one by one.</p>
+<p>Watch the rules at work on a slightly bigger problem: 5 jobs, 4 machines, each job visiting every machine in its own order. Step through the decisions and watch the candidate pool change.</p>
 
 <div class="gpt-demo" data-demo="rules" data-code="jss2_dispatching_rules.py">
   <div class="gpt-demo__title"><i class="fas fa-list-ol" aria-hidden="true"></i> Demo 4 · Dispatching rules, decision by decision</div>
@@ -160,15 +169,20 @@ redirect_from:
     <span class="gpt-note">Decision <b data-step></b> of <b data-steps></b></span>
   </div>
   <p class="gpt-explain gpt-explain--box" data-explain aria-live="polite"></p>
-  <div class="gpt-cases jss-table" data-cands-wrap><table data-cands></table></div>
-  <svg class="jss-gantt" role="img" aria-label="Gantt chart built by the rule"></svg>
+  <div data-pool-wrap>
+    <p class="jss-poolhead"><i class="fas fa-layer-group" aria-hidden="true"></i> Candidate pool at this decision</p>
+    <div class="gpt-cases jss-table"><table data-pool></table></div>
+  </div>
+  <p class="jss-after" data-after></p>
+  <p class="gpt-note"><b>Machines and queues</b> at this decision (highlighted chips are in the pool):</p>
   <div class="jss-queues" data-queues></div>
+  <svg class="jss-gantt" role="img" aria-label="Gantt chart built by the rule"></svg>
   <p class="gpt-note"><b>Compare all six rules on this problem</b> (best value in each column in green):</p>
   <div class="gpt-cases jss-table"><table data-compare></table></div>
 </div>
 
 <div class="gpt-try">
-  <b>Try this:</b> look at the comparison table. <b>SPT</b> gives the shortest makespan here, <b>PT+WINQ</b> the lowest total flowtime and <b>EDD</b> the lowest total tardiness. LPT is poor on everything. No rule is best for every objective, and a rule that wins on one problem may lose on another.
+  <b>Try this:</b> look at the comparison table. <b>MWKR</b> gives the shortest makespan (it starts long jobs early, so the last job is not left behind), <b>SPT</b> the lowest total flowtime but the <i>longest</i> makespan, and <b>EDD</b> finishes every job on time. No rule is best for every objective, and a rule that wins on one problem may lose on another.
 </div>
 
 <h2 id="dynamic">6. Dynamic Job Shop Scheduling</h2>
@@ -207,6 +221,12 @@ redirect_from:
       <svg class="jss-spark" data-spark role="img" aria-label="Jobs in the shop over time"></svg></div>
     </div>
   </div>
+  <div class="jss-poolbox">
+    <p class="jss-poolhead"><i class="fas fa-layer-group" aria-hidden="true"></i> Candidate pool</p>
+    <p class="gpt-note" data-poolnow></p>
+    <p class="gpt-note" data-pool-cap></p>
+    <div class="gpt-cases jss-table"><table data-pool></table></div>
+  </div>
   <p class="gpt-note">The last 60 time units (hatched = machine broken down):</p>
   <svg class="jss-gantt" data-gantt role="img" aria-label="Rolling Gantt chart"></svg>
   <p class="gpt-note"><b>Latest decisions</b> (newest first):</p>
@@ -217,7 +237,8 @@ redirect_from:
   <b>Try this:</b>
   <ul>
     <li>Push <b>utilisation</b> to 0.95 with <b>FIFO</b>: queues grow long and jobs wait. Switch to <b>SPT</b> while it runs and watch the queues shrink.</li>
-    <li>Click <b>Break a machine</b>: jobs pile up in front of it, and the effect spreads to other machines afterwards.</li>
+    <li>Press <b>Next decision</b> a few times and watch the <b>candidate pool</b>: it fills when a machine becomes idle or a job arrives at an idle machine, and empties as the rule starts operations.</li>
+    <li>Click <b>Break a machine</b>: jobs pile up in front of it, its queue stays out of the pool until it is repaired, and the effect spreads to other machines afterwards.</li>
     <li>Add a <b>rush job</b> under <b>EDD</b>, then under <b>SPT</b>. Which one gets it out on time?</li>
   </ul>
 </div>

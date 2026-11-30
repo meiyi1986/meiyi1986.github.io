@@ -7,8 +7,10 @@ by Yi Mei: https://meiyi1986.github.io/tutorials/jss-tutorial/
 
 In a DYNAMIC job shop, jobs keep arriving at random times and nobody knows
 the future. A full plan would soon be out of date, so a dispatching rule makes
-each decision on the spot: whenever a machine becomes free, it picks one of
-the jobs waiting in its queue.
+each decision on the spot. After every event, the candidate pool holds the
+operations waiting at idle machines; the rule picks the best candidate, its
+machine becomes busy (its other waiting operations leave the pool), and this
+repeats until the pool is empty.
 
 The simulated shop (the same set-up as the browser demos):
   * 5 machines
@@ -105,29 +107,31 @@ def simulate(rule_name, seed=1, utilisation=0.85, allowance=3.0, warmup=500, job
         queues[m].append((job, now))
         queue_work[m] += job.pt()
 
-    def dispatch(m, now):
-        """If machine m is free and has waiting jobs, let the rule pick one."""
+    def dispatch_pool(now):
+        """Candidate pool = operations waiting at idle machines. Keep starting the
+        best candidate (smallest priority) until the pool is empty."""
         nonlocal decisions
-        if busy[m] is not None or not queues[m]:
-            return
-        scored = []
-        for job, joined in queues[m]:
-            k = job.next
-            nxt = job.route[k + 1][0] if k + 1 < len(job.route) else None
-            f = {"pt": job.pt(), "due": job.due, "queue_time": joined,
-                 "work_left": sum(p for _, p in job.route[k:]),
-                 "winq": queue_work[nxt] if nxt is not None else 0}
-            scored.append((rule(f), job.id, job))
-        _, _, chosen = min(scored, key=lambda s: (s[0], s[1]))   # ties: earlier job
-        queues[m] = [e for e in queues[m] if e[0] is not chosen]
-        queue_work[m] -= chosen.pt()
-        busy[m] = chosen
-        finish[m] = now + chosen.pt()
-        decisions += 1
-        if decisions <= trace:
-            waiting = ", ".join(f"J{j.id + 1} ({p:g})" for p, _, j in scored)
-            print(f"t = {now:7.2f}: M{m + 1} free. Waiting (priority): {waiting}. "
-                  f"{rule_name} picks J{chosen.id + 1}.")
+        while True:
+            pool = [(job, joined, m) for m in range(NUM_MACHINES) if busy[m] is None for job, joined in queues[m]]
+            if not pool:
+                return
+            scored = []
+            for job, joined, m in pool:
+                k = job.next
+                nxt = job.route[k + 1][0] if k + 1 < len(job.route) else None
+                f = {"pt": job.pt(), "due": job.due, "queue_time": joined,
+                     "work_left": sum(p for _, p in job.route[k:]),
+                     "winq": queue_work[nxt] if nxt is not None else 0}
+                scored.append((rule(f), job.id, job, m))
+            _, _, chosen, m = min(scored, key=lambda s: (s[0], s[1]))   # ties: earlier job
+            queues[m] = [e for e in queues[m] if e[0] is not chosen]
+            queue_work[m] -= chosen.pt()
+            busy[m] = chosen
+            finish[m] = now + chosen.pt()
+            decisions += 1
+            if decisions <= trace:
+                cands = ", ".join(f"J{j.id + 1}@M{mm + 1} ({p:g})" for p, _, j, mm in scored)
+                print(f"t = {now:7.2f}: pool (priority): {cands}. {rule_name} picks J{chosen.id + 1} on M{m + 1}.")
 
     while finished < total:
         m_next = min(range(NUM_MACHINES), key=lambda m: finish[m])
@@ -138,7 +142,7 @@ def simulate(rule_name, seed=1, utilisation=0.85, allowance=3.0, warmup=500, job
             all_jobs.append(job)
             next_arrival = now + rng.expovariate(rate)
             enqueue(job, now)
-            dispatch(job.machine(), now)
+            dispatch_pool(now)
         else:
             # Event: machine m_next finishes its operation
             now = finish[m_next]
@@ -151,8 +155,7 @@ def simulate(rule_name, seed=1, utilisation=0.85, allowance=3.0, warmup=500, job
                 finished += 1
             else:
                 enqueue(job, now)
-                dispatch(job.machine(), now)
-            dispatch(m_next, now)
+            dispatch_pool(now)
 
     measured = all_jobs[warmup:]
     flow = [j.completion - j.arrival for j in measured]

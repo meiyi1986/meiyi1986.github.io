@@ -5,9 +5,14 @@ Demo 4: Dispatching rules, decision by decision
 From the interactive tutorial "Job Shop Scheduling: An Interactive Tutorial"
 by Yi Mei: https://meiyi1986.github.io/tutorials/jss-tutorial/
 
-A dispatching rule builds a schedule one small decision at a time: whenever a
-machine is free and jobs are waiting in its queue, the rule gives each waiting
-job a priority value and the job with the SMALLEST value is processed next.
+A dispatching rule builds a schedule one small decision at a time, using a
+CANDIDATE POOL: every operation waiting at an IDLE machine (across all idle
+machines). At each decision:
+  1. the rule gives every candidate in the pool a priority value,
+  2. the candidate with the SMALLEST value starts on its machine,
+  3. that machine is now busy, so its other waiting operations leave the pool.
+When the pool is empty, the clock jumps to the next time an operation
+finishes: that machine is idle again, so its queue joins the pool.
 
 Rules in this script (PT = processing time of the waiting operation):
   FIFO     time the job joined the queue       first come, first served
@@ -29,13 +34,13 @@ import heapq
 # ----------------------------------------------------------- the instance
 # 5 jobs, 4 machines (M1-M4 are 0-3). Each route lists (machine, processing time).
 ROUTES = [
-    [(2, 8), (1, 9), (3, 6), (0, 9)],   # J1
-    [(0, 7), (2, 8), (3, 4), (1, 3)],   # J2
-    [(2, 9), (3, 1), (1, 7), (0, 4)],   # J3
-    [(2, 6), (0, 8), (3, 7), (1, 5)],   # J4
-    [(2, 2), (0, 9), (3, 1), (1, 7)],   # J5
+    [(2, 4), (3, 7), (1, 2), (0, 3)],   # J1: M3 for 4, M4 for 7, M2 for 2, M1 for 3
+    [(3, 9), (1, 7), (2, 2), (0, 6)],   # J2
+    [(2, 6), (0, 5), (3, 8), (1, 9)],   # J3
+    [(3, 6), (0, 3), (2, 1), (1, 3)],   # J4
+    [(2, 1), (0, 5), (1, 7), (3, 3)],   # J5
 ]
-DUE_DATES = [52, 34, 31, 44, 32]
+DUE_DATES = [27, 41, 47, 25, 27]
 NUM_MACHINES = 4
 
 # ---------------------------------------------------------------- the rules
@@ -80,31 +85,39 @@ def simulate(rule_name, verbose=False):
 
     t, done = 0, 0
     while done < len(ROUTES):
-        # 1. every free machine with waiting jobs makes a decision
-        for m in range(NUM_MACHINES):
-            if busy[m] is not None or not queues[m]:
-                continue
+        # 1. decisions: pick from the candidate pool until it is empty
+        first = True
+        while True:
+            idle = [m for m in range(NUM_MACHINES) if busy[m] is None]
+            pool = [(job, qt, m) for m in idle for job, qt in queues[m]]
+            if not pool:
+                break
             scored = []
-            for job, qt in queues[m]:
+            for job, qt, m in pool:
                 f = features(job, qt)
-                scored.append((rule(f), job, f))
-            priority, job, f = min(scored)            # ties: lower job number first
+                scored.append((rule(f), job, m, f))
+            priority, job, m, f = min(scored, key=lambda s: (s[0], s[1]))   # ties: lower job number
             queues[m].remove(next(e for e in queues[m] if e[0] == job))
             busy[m] = job
             heapq.heappush(events, (t + f["pt"], m))
             operations.append((job, m, t, t + f["pt"]))
             if verbose:
-                waiting = ", ".join(f"J{j + 1} (priority {p:g})" for p, j, _ in sorted(scored, key=lambda s: s[1]))
-                print(f"t = {t:2d}: M{m + 1} is free. Waiting: {waiting}. "
-                      f"{rule_name} picks J{job + 1}, which runs until t = {t + f['pt']}.")
-        # 2. jump to the next time an operation finishes
+                if first:
+                    print(f"\nt = {t}: idle machines " + ", ".join(f"M{i + 1}" for i in idle))
+                    first = False
+                cands = ", ".join(f"J{j + 1}@M{mm + 1} ({p:g})" for p, j, mm, _ in scored)
+                leaving = [f"J{j + 1}" for p, j, mm, _ in scored if mm == m and j != job]
+                print(f"  pool (priority): {cands}")
+                print(f"  -> {rule_name} picks J{job + 1} on M{m + 1}, runs until t = {t + f['pt']}"
+                      + (f"; {', '.join(leaving)} {'leave' if len(leaving) > 1 else 'leaves'} the pool (M{m + 1} busy)" if leaving else ""))
+        # 2. the pool is empty: jump to the next time an operation finishes
         t, m = heapq.heappop(events)
         finished = [m]
         while events and events[0][0] == t:
             finished.append(heapq.heappop(events)[1])
         for m in sorted(finished):
             job = busy[m]
-            busy[m] = None
+            busy[m] = None                            # idle again: its queue rejoins the pool
             next_op[job] += 1
             if next_op[job] == len(ROUTES[job]):
                 completion[job] = t
@@ -136,7 +149,7 @@ if __name__ == "__main__":
     parser.add_argument("--rule", choices=RULES, default="SPT", help="rule to explain step by step (default: SPT)")
     args = parser.parse_args()
 
-    print(f"=== {args.rule}, decision by decision ===")
+    print(f"=== {args.rule}, decision by decision (pool = operations waiting at idle machines) ===")
     completion, operations = simulate(args.rule, verbose=True)
     print("\nGantt chart (digits are job numbers, the top line marks every 10 time units):")
     gantt(operations)

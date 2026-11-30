@@ -33,6 +33,9 @@
   function jobColor(j) { return COLORS[j % COLORS.length]; }
   function J(j) { return "J" + (j + 1); }
   function M(m) { return "M" + (m + 1); }
+  // each machine also has a symbol, so machines are easy to tell apart from jobs (colours)
+  var MSYM = ["■", "▲", "●", "◆", "★"];
+  function MS(m) { return MSYM[m] + " " + M(m); }
 
   /* seeded random numbers (mulberry32), so every rule can see the same jobs */
   function rng(seed) {
@@ -55,9 +58,9 @@
   };
   // 5 jobs x 4 machines; each job visits every machine once in its own order.
   var RULES_INST = {
-    routes: [[[2, 8], [1, 9], [3, 6], [0, 9]], [[0, 7], [2, 8], [3, 4], [1, 3]], [[2, 9], [3, 1], [1, 7], [0, 4]],
-             [[2, 6], [0, 8], [3, 7], [1, 5]], [[2, 2], [0, 9], [3, 1], [1, 7]]],
-    due: [52, 34, 31, 44, 32], machines: 4
+    routes: [[[2, 4], [3, 7], [1, 2], [0, 3]], [[3, 9], [1, 7], [2, 2], [0, 6]], [[2, 6], [0, 5], [3, 8], [1, 9]],
+             [[3, 6], [0, 3], [2, 1], [1, 3]], [[2, 1], [0, 5], [1, 7], [3, 3]]],
+    due: [27, 41, 47, 25, 27], machines: 4
   };
 
   /* ------------------------------------------------- dispatching rules */
@@ -73,18 +76,39 @@
   var RULE_NAMES = Object.keys(RULES);
 
   /* --------------------------------------------------------- instances */
+  // Each job is a row; each operation is a block whose length is proportional
+  // to its processing time. Colour = job, symbol = machine.
   function renderInstance(el, inst, withDue) {
-    var h = '<div class="jss-routes">';
+    var totals = inst.routes.map(function (r) { return sum(r.map(function (o) { return o[1]; })); });
+    var maxT = Math.max.apply(null, totals), step = maxT <= 12 ? 1 : 5;
+    var legend = [];
+    for (var m = 0; m < inst.machines; m++) legend.push(MS(m));
+    var h = '<p class="jss-legend">Colour = job · Symbol = machine (' + legend.join(", ") +
+      ") · Block length = processing time</p><div class=\"jss-routes\">";
     inst.routes.forEach(function (route, j) {
-      h += '<div class="jss-route"><span class="jss-job" style="--c:' + jobColor(j) + '">' + J(j) + "</span>";
+      h += '<div class="jss-route"><span class="jss-job" style="--c:' + jobColor(j) + '">' + J(j) + '</span><div class="jss-track">';
       route.forEach(function (op, k) {
-        if (k) h += '<span class="jss-arrow" aria-hidden="true">→</span>';
-        h += '<span class="jss-op" style="--c:' + jobColor(j) + '"><b>' + M(op[0]) + "</b> " + op[1] + "</span>";
+        h += '<span class="jss-op" style="--c:' + jobColor(j) + ";width:" + (op[1] / maxT * 100) + '%" title="' + J(j) + ", operation " + (k + 1) +
+          ": " + M(op[0]) + " for " + op[1] + '" data-full="' + MSYM[op[0]] + " " + M(op[0]) + " · " + op[1] + '" data-mid="' + MSYM[op[0]] + M(op[0]) +
+          '" data-short="' + MSYM[op[0]] + '"><span class="jss-op__lab"></span></span>';
       });
-      if (withDue) h += '<span class="jss-due">due ' + inst.due[j] + "</span>";
-      h += "</div>";
+      h += "</div>" + (withDue ? '<span class="jss-due">due ' + inst.due[j] + "</span>" : "") + "</div>";
     });
-    el.innerHTML = h + "</div>";
+    h += '<div class="jss-route jss-route--ruler"><span class="jss-job jss-job--blank"></span><div class="jss-track jss-ruler">';
+    for (var t = 0; t <= maxT; t += step) h += '<span style="left:' + (t / maxT * 100) + '%">' + t + "</span>";
+    h += "</div>" + (withDue ? '<span class="jss-due"></span>' : "") + "</div></div>";
+    el.innerHTML = h;
+    fitLabels(el);
+  }
+  // use the longest label that fits inside each block
+  function fitLabels(el) {
+    el.querySelectorAll(".jss-op").forEach(function (b) {
+      var lab = b.querySelector(".jss-op__lab"), opts = ["data-full", "data-mid", "data-short"];
+      for (var i = 0; i < opts.length; i++) {
+        lab.textContent = b.getAttribute(opts[i]);
+        if (lab.scrollWidth <= b.clientWidth - 4) break;
+      }
+    });
   }
 
   /* ------------------------------------------------------- Gantt charts */
@@ -92,13 +116,15 @@
     var raw = span / 8, p = Math.pow(10, Math.floor(Math.log10(raw))), r = raw / p;
     return (r <= 1 ? 1 : r <= 2 ? 2 : r <= 5 ? 5 : 10) * p;
   }
-  /* ops: [{job, m, s, e, rush}], o: {rows, view: 'machine'|'job', tmin, tmax, now, dues, downs, label} */
+  /* ops: [{job, m, s, e, rush, hl}]
+     o: {rows, view: 'machine'|'job', tmin, tmax, now, dues, downs, rowH, starts (label start times)} */
   function gantt(svg, ops, o) {
     clear(svg);
     // draw at the width actually available, so labels keep a readable size on phones
-    var W = Math.max(320, Math.min(900, svg.getBoundingClientRect().width || 640)), L = 34, R = 10, T = 6, rowH = o.rowH || 28, B = 24;
-    if (W < 520) rowH = Math.round(rowH * 0.8);
+    var W = Math.max(320, Math.min(900, svg.getBoundingClientRect().width || 640)), L = 46, R = 10, T = 6, rowH = o.rowH || 28, B = 24;
+    if (W < 520) rowH = Math.round(rowH * 0.85);
     var H = T + o.rows * rowH + B, tmin = o.tmin || 0, tmax = Math.max(o.tmax, tmin + 1);
+    var barTop = 4, barH = rowH - (o.starts ? 18 : 8);
     svg.setAttribute("viewBox", "0 0 " + W + " " + H);
     function X(t) { return L + (t - tmin) / (tmax - tmin) * (W - L - R); }
     function Y(r) { return T + r * rowH; }
@@ -109,8 +135,8 @@
     }
     for (var r = 0; r < o.rows; r++) {
       svg.appendChild(svgEl("rect", { x: L, y: Y(r) + 2, width: W - L - R, height: rowH - 4, "class": "jss-lane" }));
-      svg.appendChild(svgEl("text", { x: L - 8, y: Y(r) + rowH / 2 + 4, "text-anchor": "end", "class": "jss-rowlab" },
-        o.view === "job" ? J(r) : M(r)));
+      svg.appendChild(svgEl("text", { x: L - 6, y: Y(r) + barTop + barH / 2 + 4, "text-anchor": "end", "class": "jss-rowlab" },
+        o.view === "job" ? J(r) : MS(r)));
     }
     (o.downs || []).forEach(function (d) {
       var x1 = X(Math.max(d.s, tmin)), x2 = X(Math.min(d.e, o.now !== undefined && o.now !== null ? o.now : tmax, tmax));
@@ -121,10 +147,11 @@
       var x1 = X(Math.max(op.s, tmin)), x2 = X(Math.min(op.e, tmax));
       if (x2 <= x1) return;
       var g = svgEl("g", { "class": "jss-bar" + (op.hl ? " is-hl" : "") + (op.rush ? " is-rush" : "") });
-      g.appendChild(svgEl("rect", { x: x1, y: Y(row) + 4, width: Math.max(1, x2 - x1 - 1), height: rowH - 8, rx: 4, fill: jobColor(op.job) }));
-      var lab = o.view === "job" ? M(op.m) : J(op.job);
-      if (x2 - x1 > 20) g.appendChild(svgEl("text", { x: (x1 + x2) / 2, y: Y(row) + rowH / 2 + 4, "text-anchor": "middle" }, lab));
-      g.appendChild(svgEl("title", {}, J(op.job) + " on " + M(op.m) + ": " + fmt(op.s) + " to " + fmt(op.e)));
+      g.appendChild(svgEl("rect", { x: x1, y: Y(row) + barTop, width: Math.max(1, x2 - x1 - 1), height: barH, rx: 4, fill: jobColor(op.job) }));
+      var lab = o.view === "job" ? MSYM[op.m] + M(op.m) : J(op.job);
+      if (x2 - x1 > 20) g.appendChild(svgEl("text", { x: (x1 + x2) / 2, y: Y(row) + barTop + barH / 2 + 4, "text-anchor": "middle" }, lab));
+      if (o.starts) g.appendChild(svgEl("text", { x: x1 + 1, y: Y(row) + rowH - 3, "class": "jss-start" }, "t=" + fmt(op.s)));
+      g.appendChild(svgEl("title", {}, J(op.job) + " on " + M(op.m) + ": starts " + fmt(op.s) + ", ends " + fmt(op.e)));
       svg.appendChild(g);
     });
     if (o.dues) o.dues.forEach(function (d, j) {
@@ -187,35 +214,45 @@
   function demoBuild(root) {
     var seq = [], view = "machine", inst = SMALL, total = sum(inst.routes.map(function (r) { return r.length; }));
     var OPT = scores(inst, decode(inst, smallBest("makespan")).C).makespan;
+    renderInstance($(root, "[data-instance]"), inst, false);
     var jobsEl = $(root, "[data-jobs]");
     inst.routes.forEach(function (r, j) {
       var b = document.createElement("button");
-      b.type = "button"; b.className = "btn-action jss-jobbtn"; b.style.setProperty("--c", jobColor(j));
+      b.type = "button"; b.className = "jss-act"; b.style.setProperty("--c", jobColor(j));
       b.addEventListener("click", function () { if (decode(inst, seq).nxt[j] < r.length) { seq.push(j); render(); } });
       jobsEl.appendChild(b);
     });
     function render() {
       var d = decode(inst, seq), last = d.ops[d.ops.length - 1];
+      // machine free times, to show when each possible action would start
+      var mFree = []; for (var m = 0; m < inst.machines; m++) mFree.push(0);
+      d.ops.forEach(function (o) { mFree[o.m] = Math.max(mFree[o.m], o.e); });
       jobsEl.querySelectorAll("button").forEach(function (b, j) {
         var k = d.nxt[j], route = inst.routes[j];
         b.disabled = k >= route.length;
-        b.innerHTML = '<span class="jss-dot" aria-hidden="true"></span>' + J(j) + (k < route.length
-          ? " → " + M(route[k][0]) + " (" + route[k][1] + ")" : " ✓ done");
+        if (k >= route.length) { b.innerHTML = '<span class="jss-act__job">' + J(j) + '</span><span class="jss-act__what">all operations done ✓</span>'; return; }
+        var op = route[k], start = Math.max(d.C[j], mFree[op[0]]);
+        b.innerHTML = '<span class="jss-act__job">' + J(j) + '</span><span class="jss-act__what">operation ' + (k + 1) + ' on <b class="jss-mach">' +
+          MS(op[0]) + "</b> for " + op[1] + '</span><span class="jss-act__when">would start at <b>t = ' + start + "</b>, end at " + (start + op[1]) + "</span>";
       });
       var tmax = Math.max(20, d.ops.length ? Math.max.apply(null, d.ops.map(function (o) { return o.e; })) : 0);
       var ops = d.ops.map(function (o, i) { return { job: o.job, m: o.m, s: o.s, e: o.e, hl: i === d.ops.length - 1 }; });
-      gantt($(root, "svg"), ops, { rows: view === "job" ? inst.routes.length : inst.machines, view: view, tmax: tmax, rowH: 40 });
+      gantt($(root, "svg"), ops, { rows: view === "job" ? inst.routes.length : inst.machines, view: view, tmax: tmax, rowH: 46, starts: true });
       var h;
-      if (!last) h = "<b>Start:</b> nothing is scheduled yet. Click a job to place its first operation.";
+      if (!last) h = "<b>Start:</b> nothing is scheduled yet. Each button above is a possible action: it shows the job's next operation, its machine and when it would start. Click one.";
       else {
-        h = "<b>" + J(last.job) + "</b>, operation " + (last.k + 1) + ", needs <b>" + M(last.m) + "</b> for " + last.p + ". " +
-          J(last.job) + " is free at t = " + last.jobFree + (last.k ? " (after its previous operation)" : "") + " and " + M(last.m) +
-          " is free at t = " + last.machFree + ", so it starts at max(" + last.jobFree + ", " + last.machFree + ") = <b>" + last.s +
-          "</b> and ends at " + last.e + ".";
+        h = "<b>Action " + d.ops.length + ": " + J(last.job) + "</b>, operation " + (last.k + 1) + ", on <b>" + MS(last.m) + "</b> for " + last.p + ". " +
+          J(last.job) + " is free at t = " + last.jobFree + (last.k ? " (after its previous operation)" : "") + " and " + MS(last.m) +
+          " is free at t = " + last.machFree + ", so it starts at max(" + last.jobFree + ", " + last.machFree + ") = <b>t = " + last.s +
+          "</b> and ends at t = " + last.e + ".";
         if (last.machFree > last.jobFree) h += " The job had to <b>wait</b> " + (last.machFree - last.jobFree) + " for the machine.";
         else if (last.jobFree > last.machFree) h += " The machine sat <b>idle</b> for " + (last.jobFree - last.machFree) + " waiting for the job.";
       }
       $(root, "[data-explain]").innerHTML = h;
+      $(root, "[data-actions]").innerHTML = d.ops.map(function (o) {
+        return '<li><span class="jss-chip" style="--c:' + jobColor(o.job) + '">' + J(o.job) + '</span> op ' + (o.k + 1) + ' on <b class="jss-mach">' + MS(o.m) +
+          "</b>: starts <b>t = " + o.s + "</b>, ends t = " + o.e + "</li>";
+      }).join("") || '<li class="jss-idle">No actions yet.</li>';
       var st = $(root, "[data-status]");
       if (seq.length < total) st.innerHTML = "Scheduled " + seq.length + " of " + total + " operations.";
       else {
@@ -238,24 +275,29 @@
       });
     });
     render();
+    window.addEventListener("resize", render);
   }
 
   /* ============================================ Demo 2: two "best" schedules */
   function demoObjectives(root) {
     var inst = SMALL, sets = [["a", "makespan", "Schedule A: best makespan"], ["b", "tard", "Schedule B: least total tardiness"]];
     var res = {};
-    sets.forEach(function (x, i) {
-      var d = decode(inst, smallBest(x[1]));
-      res[x[0]] = { d: d, s: scores(inst, d.C) };
-      $(root, '[data-cap="' + x[0] + '"]').textContent = x[2];
-      gantt(root.querySelectorAll("svg")[i], d.ops, { rows: inst.routes.length, view: "job", tmax: 14, dues: inst.due, rowH: 44 });
-    });
+    function draw() {
+      sets.forEach(function (x, i) {
+        var d = decode(inst, smallBest(x[1]));
+        res[x[0]] = { d: d, s: scores(inst, d.C) };
+        $(root, '[data-cap="' + x[0] + '"]').textContent = x[2];
+        gantt(root.querySelectorAll("svg")[i], d.ops, { rows: inst.machines, view: "machine", tmax: 13, rowH: 44, starts: true });
+      });
+    }
+    draw();
+    window.addEventListener("resize", draw);
     var A = res.a, B = res.b;
     function cell(v, w) { return "<td" + (w ? ' class="is-best"' : "") + ">" + v + "</td>"; }
     var h = "<thead><tr><th></th><th>Schedule A</th><th>Schedule B</th></tr></thead><tbody>";
     inst.routes.forEach(function (r, j) {
       function c(x) { var late = Math.max(0, x.d.C[j] - inst.due[j]); return x.d.C[j] + (late ? ' <span class="gpt-neg">(' + late + " late)</span>" : " (on time)"); }
-      h += "<tr><td>" + J(j) + " finishes (due " + inst.due[j] + ")</td><td>" + c(A) + "</td><td>" + c(B) + "</td></tr>";
+      h += '<tr><td><span class="jss-chip" style="--c:' + jobColor(j) + '">' + J(j) + "</span> finishes (due " + inst.due[j] + ")</td><td>" + c(A) + "</td><td>" + c(B) + "</td></tr>";
     });
     [["Makespan (last finish)", "makespan"], ["Total flowtime", "flow"], ["Total tardiness", "tard"]].forEach(function (row) {
       var a = A.s[row[1]], b = B.s[row[1]];
@@ -302,46 +344,58 @@
   }
 
   /* ========================== static shop simulation with a dispatching rule */
-  // All jobs are ready at time 0. Whenever a machine is free and has jobs
-  // waiting, the rule picks one. Records every decision for step-through.
+  // All jobs are ready at time 0. The CANDIDATE POOL holds every operation
+  // waiting at an idle machine. At each decision the rule scores every
+  // candidate, the best one starts on its machine, and the pool is updated:
+  // that machine is now busy, so its other waiting operations leave the pool.
+  // When the pool is empty, the clock jumps to the next time an operation
+  // finishes; that machine is idle again, so its queue joins the pool.
   function simulateStatic(inst, ruleName) {
     var rule = RULES[ruleName].f, n = inst.routes.length, m = inst.machines;
-    var nxt = [], queue = [], busy = [], ends = [], C = [], ops = [], decisions = [], t = 0, done = 0, j, mm;
+    var nxt = [], queue = [], busy = [], ends = [], C = [], ops = [], decisions = [], t = 0, done = 0, j, mm, prevKeys = [];
     for (j = 0; j < n; j++) nxt.push(0);
     for (mm = 0; mm < m; mm++) { queue.push([]); busy.push(null); ends.push(Infinity); }
     for (j = 0; j < n; j++) queue[inst.routes[j][0][0]].push({ job: j, qt: 0 });
-    function winq(j) {
-      var k = nxt[j] + 1;
-      if (k >= inst.routes[j].length) return 0;
-      return sum(queue[inst.routes[j][k][0]].map(function (e) { return inst.routes[e.job][nxt[e.job]][1]; }));
-    }
+    function queueWork(mc) { return sum(queue[mc].map(function (e) { return inst.routes[e.job][nxt[e.job]][1]; })); }
     function snapshot() {
       return queue.map(function (q, i) { return { busy: busy[i], until: ends[i], waiting: q.map(function (e) { return e.job; }) }; });
     }
     while (done < n) {
-      for (mm = 0; mm < m; mm++) {
-        if (busy[mm] !== null || !queue[mm].length) continue;
-        var snap = snapshot();
-        var cands = queue[mm].map(function (e) {
-          var r = inst.routes[e.job], c = {
-            job: e.job, qt: e.qt, pt: r[nxt[e.job]][1], due: inst.due[e.job],
-            wkr: sum(r.slice(nxt[e.job]).map(function (o) { return o[1]; })), winq: winq(e.job)
-          };
-          c.prio = rule(c);
-          return c;
+      for (;;) {
+        var idle = [], pool = [];
+        for (mm = 0; mm < m; mm++) if (busy[mm] === null) idle.push(mm);
+        idle.forEach(function (mc) {
+          queue[mc].forEach(function (e) {
+            var r = inst.routes[e.job], k = nxt[e.job];
+            var c = { job: e.job, m: mc, qt: e.qt, pt: r[k][1], due: inst.due[e.job],
+                      wkr: sum(r.slice(k).map(function (o) { return o[1]; })),
+                      winq: k + 1 < r.length ? queueWork(r[k + 1][0]) : 0 };
+            c.prio = rule(c);
+            c.isNew = prevKeys.indexOf(e.job) < 0;
+            pool.push(c);
+          });
         });
-        var best = cands.reduce(function (a, b) { return b.prio < a.prio || (b.prio === a.prio && b.job < a.job) ? b : a; });
-        queue[mm] = queue[mm].filter(function (e) { return e.job !== best.job; });
-        busy[mm] = best.job; ends[mm] = t + best.pt;
-        ops.push({ job: best.job, m: mm, s: t, e: t + best.pt });
-        decisions.push({ t: t, m: mm, cands: cands, chosen: best.job, snap: snap, nOps: ops.length });
+        if (!pool.length) break;
+        var best = pool.reduce(function (a, b) { return b.prio < a.prio || (b.prio === a.prio && b.job < a.job) ? b : a; });
+        var leaving = pool.filter(function (c) { return c.m === best.m && c.job !== best.job; }).map(function (c) { return c.job; });
+        var snap = snapshot();
+        queue[best.m] = queue[best.m].filter(function (e) { return e.job !== best.job; });
+        busy[best.m] = best.job; ends[best.m] = t + best.pt;
+        ops.push({ job: best.job, m: best.m, s: t, e: t + best.pt });
+        var remaining = pool.filter(function (c) { return c.m !== best.m; });
+        prevKeys = remaining.map(function (c) { return c.job; });
+        decisions.push({ t: t, idle: idle, pool: pool, chosen: best, leaving: leaving, remaining: remaining, snap: snap, nOps: ops.length });
       }
+      var last = decisions[decisions.length - 1];
       t = Math.min.apply(null, ends);
+      last.next = { t: t, finished: [] };
       for (mm = 0; mm < m; mm++) if (ends[mm] === t) {
         j = busy[mm]; busy[mm] = null; ends[mm] = Infinity; nxt[j]++;
+        last.next.finished.push({ m: mm, job: j });
         if (nxt[j] === inst.routes[j].length) { C[j] = t; done++; }
         else queue[inst.routes[j][nxt[j]][0]].push({ job: j, qt: t });
       }
+      prevKeys = [];
     }
     return { ops: ops, decisions: decisions, C: C, s: scores(inst, C) };
   }
@@ -373,6 +427,8 @@
     });
     $(root, "[data-compare]").innerHTML = h + "</tbody>";
 
+    function chip(j, cls) { return '<span class="jss-chip' + (cls || "") + '" style="--c:' + jobColor(j) + '">' + J(j) + "</span>"; }
+    function list(jobs) { return jobs.map(function (j) { return chip(j); }).join(" "); }
     var playBtn = $(root, '[data-act="play"]');
     function stop() { clearInterval(timer); timer = null; playBtn.textContent = "Play"; }
     function restart() { stop(); sim = simulateStatic(inst, ruleName); k = 0; show(); }
@@ -384,37 +440,47 @@
       if (done) stop();
       var nOps = d ? d.nOps : 0;
       var ops = sim.ops.slice(0, nOps).map(function (o, i) { return { job: o.job, m: o.m, s: o.s, e: o.e, hl: i === nOps - 1 }; });
-      gantt($(root, "svg"), ops, { rows: inst.machines, view: "machine", tmax: 70, now: d && !done ? d.t : null, rowH: 34 });
-      var R = RULES[ruleName], ex, tab = "";
-      if (!d) ex = "<b>Start (t = 0):</b> every job waits at the first machine of its route. Rule: <b>" + ruleName +
-        "</b>. Press <b>Next decision</b>: each step, a free machine picks one waiting job.";
-      else {
-        var others = d.cands.length - 1;
-        ex = "<b>t = " + d.t + ":</b> " + M(d.m) + " is free and " + (others ? d.cands.length + " jobs are waiting" : "only one job is waiting") +
-          ". " + ruleName + " picks <b>" + J(d.chosen) + "</b>" + (others ? " (smallest priority value)" : "") + ", which runs until t = " +
-          (d.t + d.cands.filter(function (c) { return c.job === d.chosen; })[0].pt) + ".";
-        tab = "<thead><tr><th>Waiting job</th><th>PT</th><th>Due</th><th>Work left</th><th>WINQ</th><th>" + ruleName + " priority</th></tr></thead><tbody>" +
-          d.cands.map(function (c) {
-            return "<tr" + (c.job === d.chosen ? ' class="is-chosen"' : "") + "><td><b>" + J(c.job) + "</b>" + (c.job === d.chosen ? " ✓" : "") + "</td><td>" + c.pt +
-              "</td><td>" + c.due + "</td><td>" + c.wkr + "</td><td>" + c.winq + "</td><td>" + R.show(c) + "</td></tr>";
+      gantt($(root, "svg"), ops, { rows: inst.machines, view: "machine", tmax: 55, now: d && !done ? d.t : null, rowH: 34 });
+      var R = RULES[ruleName], ex, tab = "", after = "";
+      if (!d) {
+        var first = sim.decisions[0];
+        ex = "<b>Start (t = 0):</b> every machine is idle and every job waits at the first machine of its route, so all " + first.pool.length +
+          " first operations form the <b>candidate pool</b>. Rule: <b>" + ruleName + "</b>. Press <b>Next decision</b>.";
+      } else {
+        ex = "<b>Decision " + k + " at t = " + d.t + ".</b> Idle machines: " + d.idle.map(function (i) { return "<b>" + MS(i) + "</b>"; }).join(", ") +
+          ". The candidate pool holds the " + d.pool.length + " operation" + (d.pool.length > 1 ? "s" : "") + " waiting at them. " + ruleName +
+          " scores each one and picks <b>" + J(d.chosen.job) + " on " + MS(d.chosen.m) + "</b>" + (d.pool.length > 1 ? " (smallest priority value)" : "") +
+          ", which runs from t = " + d.t + " to " + (d.t + d.chosen.pt) + ".";
+        tab = "<thead><tr><th>Candidate</th><th>Machine</th><th>PT</th><th>Due</th><th>Work left</th><th>WINQ</th><th>" + ruleName +
+          " priority</th><th>After this decision</th></tr></thead><tbody>" +
+          d.pool.map(function (c) {
+            var chosen = c.job === d.chosen.job, leaves = d.leaving.indexOf(c.job) >= 0;
+            return "<tr class=\"" + (chosen ? "is-chosen" : leaves ? "is-leaving" : "") + "\"><td>" + chip(c.job) + (c.isNew ? ' <span class="jss-new">new</span>' : "") +
+              "</td><td>" + MS(c.m) + "</td><td>" + c.pt + "</td><td>" + c.due + "</td><td>" + c.wkr + "</td><td>" + c.winq + "</td><td>" + R.show(c) +
+              "</td><td>" + (chosen ? "<b>✓ starts now</b>" : leaves ? "leaves the pool (" + M(c.m) + " busy)" : "stays in the pool") + "</td></tr>";
           }).join("") + "</tbody>";
+        if (d.leaving.length) after += MS(d.chosen.m) + " is now busy, so " + list(d.leaving) + (d.leaving.length > 1 ? " leave" : " leaves") + " the pool and wait" + (d.leaving.length > 1 ? "" : "s") + " in its queue. ";
+        if (d.remaining.length) after += "<b>Pool now:</b> " + d.remaining.map(function (c) { return chip(c.job) + " at " + MS(c.m); }).join(", ") + ". Next decision at the same time.";
+        else if (d.next) after += "<b>The pool is now empty</b>, so the clock jumps to <b>t = " + d.next.t + "</b>, when " +
+          d.next.finished.map(function (f) { return MS(f.m) + " finishes " + J(f.job); }).join(" and ") +
+          ". Waiting operations at the machines that become idle then join the pool.";
       }
-      if (done) ex += '<br><span class="gpt-done">All jobs done.</span> Makespan ' + sim.s.makespan + ", total flowtime " + sim.s.flow +
+      if (done) after += '<br><span class="gpt-done">All jobs done.</span> Makespan ' + sim.s.makespan + ", total flowtime " + sim.s.flow +
         ", total tardiness " + sim.s.tard + ".";
       $(root, "[data-explain]").innerHTML = ex;
-      $(root, "[data-cands]").innerHTML = tab;
-      $(root, "[data-cands-wrap]").style.display = tab ? "" : "none";
-      // queues at the moment of this decision
-      var snap = d ? d.snap : null, q = "";
-      if (snap) {
-        q = snap.map(function (s, i) {
-          return '<div class="jss-q' + (i === d.m ? " is-on" : "") + '"><b>' + M(i) + "</b> " +
-            (s.busy !== null ? '<span class="jss-chip" style="--c:' + jobColor(s.busy) + '">' + J(s.busy) + "</span> busy until " + s.until
-              : '<span class="jss-idle">free</span>') +
-            (s.waiting.length ? ' · waiting: ' + s.waiting.map(function (j) { return '<span class="jss-chip jss-chip--wait" style="--c:' + jobColor(j) + '">' + J(j) + "</span>"; }).join(" ") : "") +
-            "</div>";
-        }).join("");
-      }
+      $(root, "[data-pool]").innerHTML = tab;
+      $(root, "[data-pool-wrap]").style.display = tab ? "" : "none";
+      $(root, "[data-after]").innerHTML = after;
+      $(root, "[data-after]").style.display = after ? "" : "none";
+      // machines and their queues at the moment of this decision
+      var snap = d ? d.snap : sim.decisions[0].snap, q = "";
+      q = snap.map(function (s, i) {
+        var idle = s.busy === null, inPool = idle && s.waiting.length;
+        return '<div class="jss-q' + (d && i === d.chosen.m ? " is-on" : "") + '"><b class="jss-mach">' + MS(i) + "</b> " +
+          (idle ? '<span class="jss-idle">idle</span>' : chip(s.busy) + " busy until t = " + s.until) +
+          (s.waiting.length ? " · queue: " + s.waiting.map(function (j) { return chip(j, inPool ? " jss-chip--pool" : " jss-chip--wait"); }).join(" ") +
+            (inPool ? ' <span class="jss-new">in pool</span>' : ' <span class="jss-idle">(not in pool: machine busy)</span>') : "") + "</div>";
+      }).join("");
       $(root, "[data-queues]").innerHTML = q;
     }
     $(root, '[data-act="prev"]').addEventListener("click", function () { stop(); k = Math.max(0, k - 1); show(); });
@@ -424,8 +490,9 @@
       if (timer) return stop();
       if (k === sim.decisions.length) k = 0;
       playBtn.textContent = "Pause";
-      timer = setInterval(function () { k++; show(); }, 900);
+      timer = setInterval(function () { k++; show(); }, 1200);
     });
+    window.addEventListener("resize", function () { fitLabels($(root, "[data-instance]")); show(); });
     restart();
   }
 
@@ -446,10 +513,10 @@
     var work = sum(route.map(function (o) { return o[1]; }));
     return { id: id, arr: t, route: route, nxt: 0, due: t + allowance * work, C: null };
   }
-  function candidate(job, qt, queueWork) {
+  function candidate(job, qt, queueWork, m) {
     var r = job.route, k = job.nxt, next = k + 1 < r.length ? r[k + 1][0] : -1;
     return {
-      job: job, qt: qt, pt: r[k][1], due: job.due,
+      job: job, m: m, qt: qt, pt: r[k][1], due: job.due,
       wkr: sum(r.slice(k).map(function (o) { return o[1]; })), winq: next < 0 ? 0 : queueWork[next]
     };
   }
@@ -468,11 +535,16 @@
     var queues = [], qwork = [], busy = [], ends = [], t = 0, nextArr = expo(r, rate), made = 0, total = warm + rec, done = 0, jobs = [];
     for (var i = 0; i < m; i++) { queues.push([]); qwork.push(0); busy.push(null); ends.push(Infinity); }
     function enqueue(job, now) { var mm = job.route[job.nxt][0]; queues[mm].push({ job: job, qt: now }); qwork[mm] += job.route[job.nxt][1]; }
-    function dispatch(mm, now) {
-      if (busy[mm] || !queues[mm].length) return;
-      var best = pick(queues[mm].map(function (e) { return candidate(e.job, e.qt, qwork); }), rule);
-      queues[mm] = queues[mm].filter(function (e) { return e.job !== best.job; });
-      qwork[mm] -= best.pt; busy[mm] = best.job; ends[mm] = now + best.pt;
+    // candidate pool = operations waiting at idle machines; keep picking the best until it is empty
+    function dispatchPool(now) {
+      for (;;) {
+        var pool = [];
+        for (var i = 0; i < m; i++) if (!busy[i]) queues[i].forEach(function (e) { pool.push(candidate(e.job, e.qt, qwork, i)); });
+        if (!pool.length) return;
+        var best = pick(pool, rule), mm = best.m;
+        queues[mm] = queues[mm].filter(function (e) { return e.job !== best.job; });
+        qwork[mm] -= best.pt; busy[mm] = best.job; ends[mm] = now + best.pt;
+      }
     }
     while (done < total) {
       var tm = Infinity, mm = -1;
@@ -481,13 +553,13 @@
         t = nextArr;
         var job = newJob(r, made, t, allowance); jobs.push(job); made++;
         nextArr = t + expo(r, rate);
-        enqueue(job, t); dispatch(job.route[0][0], t);
+        enqueue(job, t); dispatchPool(t);
       } else {
         t = tm;
         var jb = busy[mm]; busy[mm] = null; ends[mm] = Infinity; jb.nxt++;
         if (jb.nxt === jb.route.length) { jb.C = t; done++; }
-        else { enqueue(jb, t); dispatch(jb.route[jb.nxt][0], t); }
-        dispatch(mm, t);
+        else enqueue(jb, t);
+        dispatchPool(t);
       }
     }
     var R = jobs.slice(warm), F = R.map(function (j) { return j.C - j.arr; });
@@ -522,21 +594,33 @@
       S.jobs.push(job); enqueue(job);
       return job;
     }
-    // every free, working machine with a queue picks a job
+    // the candidate pool: operations waiting at machines that are idle (and not broken)
+    function currentPool() {
+      var qw = queueWork(), pool = [];
+      S.machines.forEach(function (mc, i) {
+        if (mc.cur || mc.downUntil > S.t) return;
+        mc.queue.forEach(function (e) { pool.push(candidate(e.job, e.qt, qw, i)); });
+      });
+      return pool;
+    }
+    // keep picking the best candidate from the pool until the pool is empty
     function dispatchAll() {
       var any = false;
-      S.machines.forEach(function (mc, i) {
-        if (mc.cur || !mc.queue.length || mc.downUntil > S.t) return;
-        var cands = mc.queue.map(function (e) { return candidate(e.job, e.qt, queueWork()); });
-        var best = pick(cands, RULES[sel.value].f);
+      for (;;) {
+        var pool = currentPool();
+        if (!pool.length) break;
+        var best = pick(pool, RULES[sel.value].f), i = best.m, mc = S.machines[i];
         mc.queue = mc.queue.filter(function (e) { return e.job !== best.job; });
         mc.cur = best.job; mc.start = S.t; mc.end = S.t + best.pt;
         mc.seg = { job: best.job.id, m: i, s: S.t, e: mc.end, rush: best.job.rush };
         S.ops.push(mc.seg);
-        S.log.unshift({ t: S.t, m: i, rule: sel.value, chosen: best.job, cands: cands });
+        var entry = { t: S.t, m: i, rule: sel.value, chosen: best.job, pool: pool,
+                      leaving: pool.filter(function (c) { return c.m === i && c.job !== best.job; }) };
+        S.last = entry;
+        S.log.unshift(entry);
         if (S.log.length > 6) S.log.pop();
         any = true;
-      });
+      }
       return any;
     }
     function nextEventTime() {
@@ -602,10 +686,10 @@
       S.machines.forEach(function (mc, i) {
         var down = mc.downUntil > S.t, st = down ? "down" : mc.cur ? "busy" : "idle";
         var prog = mc.cur ? Math.min(1, Math.max(0, (S.t - mc.start) / (mc.end - mc.start))) : 0;
-        h += '<div class="jss-machine is-' + st + '"><div class="jss-machine__head"><b>' + M(i) + '</b><span class="jss-pill">' +
+        h += '<div class="jss-machine is-' + st + '"><div class="jss-machine__head"><b>' + MS(i) + '</b><span class="jss-pill">' +
           (down ? "broken, fixed at " + fmt(mc.downUntil, 0) : st) + "</span></div>" +
           '<div class="jss-machine__cur">' + (mc.cur ? chip(mc.cur) + '<span class="jss-prog"><i style="width:' + (prog * 100).toFixed(0) + '%"></i></span>' : '<span class="jss-idle">—</span>') + "</div>" +
-          '<div class="jss-machine__queue">' + (mc.queue.length ? mc.queue.slice(0, 10).map(function (e) { return chip(e.job, " jss-chip--wait"); }).join("") +
+          '<div class="jss-machine__queue">' + (mc.queue.length ? mc.queue.slice(0, 10).map(function (e) { return chip(e.job, st === "idle" ? " jss-chip--pool" : " jss-chip--wait"); }).join("") +
             (mc.queue.length > 10 ? '<span class="jss-more">+' + (mc.queue.length - 10) + "</span>" : "") : '<span class="jss-idle">empty queue</span>') + "</div></div>";
       });
       $(root, "[data-shop]").innerHTML = h;
@@ -632,15 +716,31 @@
         return { job: o.job, m: o.m, s: o.s, e: Math.min(o.e, S.t), rush: o.rush };
       });
       gantt($(root, "[data-gantt]"), ops, { rows: DYN.machines, view: "machine", tmin: tmin, tmax: tmin + WINDOW, now: S.t, downs: S.downs, rowH: 24 });
+      // candidate pool: right now, and at the latest decision
+      var R = RULES[sel.value], nowPool = currentPool();
+      var blocked = S.machines.filter(function (mc) { return mc.queue.length && (mc.cur || mc.downUntil > S.t); }).length;
+      $(root, "[data-poolnow]").innerHTML = "<b>Pool right now (t = " + fmt(S.t) + "):</b> " + (nowPool.length
+        ? nowPool.map(function (c) { return chip(c.job, " jss-chip--pool") + " at " + MS(c.m); }).join(", ")
+        : "empty. " + (blocked ? "Every waiting operation is queued at a busy or broken machine, so it joins the pool only when that machine becomes free."
+                               : "No operation is waiting at an idle machine."));
+      var e = S.last;
+      $(root, "[data-pool-cap]").innerHTML = e ? "<b>Latest decision, t = " + fmt(e.t) + ":</b> the pool held " + e.pool.length + " candidate" +
+        (e.pool.length > 1 ? "s" : "") + "; " + e.rule + " picked " + J(e.chosen.id) + " on " + MS(e.m) + "." : "No decisions yet. Press <b>Run</b> or <b>Next decision</b>.";
+      $(root, "[data-pool]").innerHTML = e ? "<thead><tr><th>Candidate</th><th>Machine</th><th>PT</th><th>Due</th><th>Work left</th><th>WINQ</th><th>" + e.rule +
+        " priority</th><th>Result</th></tr></thead><tbody>" + e.pool.map(function (c) {
+          var chosen = c.job === e.chosen, leaves = e.leaving.indexOf(c) >= 0;
+          return '<tr class="' + (chosen ? "is-chosen" : leaves ? "is-leaving" : "") + '"><td>' + chip(c.job) + "</td><td>" + MS(c.m) + "</td><td>" + c.pt +
+            "</td><td>" + fmt(c.due) + "</td><td>" + c.wkr + "</td><td>" + c.winq + "</td><td>" + RULES[e.rule].show(c) + "</td><td>" +
+            (chosen ? "<b>✓ starts</b>" : leaves ? "leaves pool (" + M(c.m) + " busy)" : "stays in pool") + "</td></tr>";
+        }).join("") + "</tbody>" : "";
       // decision log
       $(root, "[data-log]").innerHTML = S.log.map(function (e) {
-        if (e.broken) return '<li class="is-alert">t = ' + fmt(e.t) + ": <b>" + M(e.m) + " broke down</b> for " + DOWN + " time units." +
-          (e.paused !== null ? " Its current job, " + J(e.paused) + ", is paused and resumes after the repair." : " Jobs arriving there must wait.") + "</li>";
+        if (e.broken) return '<li class="is-alert">t = ' + fmt(e.t) + ": <b>" + MS(e.m) + " broke down</b> for " + DOWN + " time units." +
+          (e.paused !== null ? " Its current job, " + J(e.paused) + ", is paused and resumes after the repair." : " Its queue stays out of the pool until it is repaired.") + "</li>";
         if (e.rush) return '<li class="is-alert">t = ' + fmt(e.t) + ": <b>rush job " + J(e.rush.id) + "</b> arrived, due at " + fmt(e.rush.due) + ".</li>";
-        var R = RULES[e.rule];
-        return "<li>t = " + fmt(e.t) + ": " + M(e.m) + " is free. " + (e.cands.length > 1
-          ? "Waiting: " + e.cands.map(function (c) { return J(c.job.id) + " (" + R.show(c) + ")"; }).join(", ") + ". " + e.rule + " picks <b>" + J(e.chosen.id) + "</b>."
-          : "Only " + J(e.chosen.id) + " is waiting, so it starts.") + "</li>";
+        return "<li>t = " + fmt(e.t) + ": pool = {" + e.pool.map(function (c) { return J(c.job.id) + " at " + MSYM[c.m] + M(c.m) + " (" + RULES[e.rule].show(c) + ")"; }).join(", ") +
+          "} → " + e.rule + " picks <b>" + J(e.chosen.id) + " on " + MS(e.m) + "</b>." + (e.leaving.length ? " " + e.leaving.map(function (c) { return J(c.job.id); }).join(", ") +
+          " leave" + (e.leaving.length > 1 ? "" : "s") + " the pool (machine busy)." : "") + "</li>";
       }).join("") || "<li>No decisions yet. Press <b>Run</b> or <b>Next decision</b>.</li>";
     }
     function frame(ts) {
