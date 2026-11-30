@@ -2023,3 +2023,78 @@ a.tool-card {
   &.is-right { color: #1e6b3a; }
   &.is-wrong { color: $mx-red-dark; }
 }
+
+/* GP tutorial: Python code panels */
+.gpt-codebar {
+  margin-top: 1rem;
+  padding-top: 0.8rem;
+  border-top: 1px dashed $mx-line-strong;
+
+  .btn-action { cursor: pointer; font-family: $mx-sans; }
+  .fa-python { color: #3572a5; }
+}
+
+.gpt-code {
+  margin-top: 0.7rem;
+  border: 1px solid #2f3437;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #1f2428;
+
+  &__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.55rem 0.75rem;
+    background: #2b3137;
+  }
+
+  &__file { color: #e6edf3; font-family: Menlo, Consolas, monospace; font-size: 0.82rem; font-weight: 700; }
+  &__file .fa-python { color: #ffd43b; margin-right: 0.3rem; }
+
+  &__actions {
+    display: inline-flex;
+    gap: 0.4rem;
+
+    .gpt-chip { display: inline-flex; align-items: center; gap: 0.3rem; text-decoration: none; }
+  }
+
+  &__how {
+    margin: 0;
+    padding: 0.45rem 0.75rem;
+    border-bottom: 1px solid #353c43;
+    color: #aeb8c2;
+    font-size: 0.8rem;
+
+    code { padding: 0.05rem 0.3rem; border-radius: 4px; background: #353c43; color: #e6edf3; }
+  }
+
+  pre {
+    margin: 0;
+    max-height: 32rem;
+    overflow: auto;
+    padding: 0.85rem 1rem;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+  }
+
+  pre code {
+    display: block;
+    padding: 0;
+    background: transparent;
+    color: #e6edf3;
+    font-family: Menlo, Consolas, "Liberation Mono", monospace;
+    font-size: 0.8rem;
+    line-height: 1.55;
+    white-space: pre;
+  }
+
+  .py-com { color: #8b949e; font-style: italic; }
+  .py-str { color: #a5d6ff; }
+  .py-kw { color: #ff7b72; }
+  .py-def { color: #d2a8ff; }
+  .py-num { color: #79c0ff; }
+}

@@ -8,12 +8,12 @@ redirect_from:
   - /gp-tutorial/
 ---
 
-<p class="theme-lead">Can a computer <b>write a program by itself</b>, just by being told what a good answer looks like? Genetic programming (GP) does exactly that, by borrowing a trick from nature: <b>evolution</b>. This tutorial assumes no background in evolutionary computation. Every idea comes with a demo you can play with, so you learn by doing.</p>
+<p class="theme-lead">Can a computer <b>write a program by itself</b>, just by being told what a good answer looks like? Genetic programming (GP) does exactly that, by borrowing a trick from nature: <b>evolution</b>. This tutorial assumes no background in evolutionary computation. Every idea comes with a demo you can play with in your browser, and every demo has a <b>Show Python code</b> button with a complete, commented program you can copy and run yourself.</p>
 
 <section class="home-stats page-highlights" aria-label="About this tutorial">
   <div class="home-stat"><span class="home-stat__value">~30 min</span><span class="home-stat__label">reading and playing time</span></div>
   <div class="home-stat"><span class="home-stat__value">6</span><span class="home-stat__label">interactive demos</span></div>
-  <div class="home-stat"><span class="home-stat__value">0</span><span class="home-stat__label">installation needed: it all runs in your browser</span></div>
+  <div class="home-stat"><span class="home-stat__value">Python</span><span class="home-stat__label">code for every demo, ready to copy and run</span></div>
   <div class="home-stat"><span class="home-stat__value">Beginner</span><span class="home-stat__label">high-school maths is enough</span></div>
 </section>
 
@@ -41,7 +41,7 @@ redirect_from:
 
 <p>No single step is clever. The power comes from <b>selection accumulating small improvements</b> over many generations. Try it: the demo below evolves random letters into a target phrase. Guessing the phrase at random would take longer than the age of the universe; evolution usually needs only a few dozen generations.</p>
 
-<div class="gpt-demo" data-demo="phrase">
+<div class="gpt-demo" data-demo="phrase" data-code="demo1_evolve_phrase.py">
   <div class="gpt-demo__title"><i class="fas fa-flask" aria-hidden="true"></i> Demo 1 · Evolve a phrase</div>
   <div class="gpt-controls">
     <label>Target phrase <input type="text" data-target value="GENETIC PROGRAMMING" maxlength="40"></label>
@@ -87,7 +87,7 @@ redirect_from:
 
 <p>Together, the function set and terminal set are GP's <b>building blocks</b>: they define what programs can possibly be evolved. Division is <b>protected</b> (dividing by zero returns 1), so that every random program can run without crashing.</p>
 
-<div class="gpt-demo" data-demo="tree">
+<div class="gpt-demo" data-demo="tree" data-code="demo2_program_trees.py">
   <div class="gpt-demo__title"><i class="fas fa-sitemap" aria-hidden="true"></i> Demo 2 · Explore a program tree</div>
   <div class="gpt-controls">
     <span class="gpt-toggle"><button type="button" class="gpt-chip is-on" data-method="grow">Grow</button><button type="button" class="gpt-chip" data-method="full">Full</button></span>
@@ -112,7 +112,7 @@ redirect_from:
   <li><b>Subtree mutation</b> picks a random node and <b>replaces its subtree</b> with a new random one, bringing new genetic material into the population.</li>
 </ul>
 
-<div class="gpt-demo" data-demo="ops">
+<div class="gpt-demo" data-demo="ops" data-code="demo3_crossover_mutation.py">
   <div class="gpt-demo__title"><i class="fas fa-random" aria-hidden="true"></i> Demo 3 · Watch crossover and mutation</div>
   <div class="gpt-buttons">
     <button type="button" class="btn-action btn-action--primary" data-act="x">Crossover</button>
@@ -135,7 +135,7 @@ redirect_from:
 
 <p>The <b>fitness</b> of a program is how far its outputs are from the data. We use the <b>root mean squared error (RMSE)</b>: run the program on every input, square each error, average them, and take the square root. Lower is better; 0 means a perfect fit.</p>
 
-<div class="gpt-demo" data-demo="fitness">
+<div class="gpt-demo" data-demo="fitness" data-code="demo4_fitness.py">
   <div class="gpt-demo__title"><i class="fas fa-bullseye" aria-hidden="true"></i> Demo 4 · Score some candidate programs</div>
   <div class="gpt-buttons" data-cands><span class="gpt-note">Pick a candidate:</span></div>
   <div class="gpt-split">
@@ -161,7 +161,7 @@ redirect_from:
   <li>Repeat until the formula is found or the generations run out.</li>
 </ol>
 
-<div class="gpt-demo" data-demo="run">
+<div class="gpt-demo" data-demo="run" data-code="demo5_gp_symbolic_regression.py">
   <div class="gpt-demo__title"><i class="fas fa-play-circle" aria-hidden="true"></i> Demo 5 · Evolve a formula (symbolic regression)</div>
   <div class="gpt-controls">
     <label>Target formula
