@@ -560,7 +560,7 @@ theme(
           match=r"(traffic|cloud|fog|workflow|yard crane|tugboat|dial-a-ride|emergency medical|ambulance|path planning|container|aggregation|project scheduling|appointment)", require=GPX,
           exclude=r"multi-?task|expla|interpretab|surrogate"),
     ],
-    see_also="Multitask learning, explainability and links with reinforcement learning in GP are covered under the other themes below.")
+    see_also='New to genetic programming? Try my <a href="/tutorials/gp-tutorial/">interactive GP tutorial</a>. Multitask learning, explainability and links with reinforcement learning in GP are covered under the other themes below.')
 
 theme(
     slug="machine-learning-optimisation", file="research-ml-opt.md",

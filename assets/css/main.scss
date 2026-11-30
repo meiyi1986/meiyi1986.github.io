@@ -708,7 +708,8 @@ details.more {
 
 .page__content a.btn-action,
 .archive a.btn-action,
-a.btn-action {
+a.btn-action,
+button.btn-action {
   display: inline-flex;
   align-items: center;
   gap: 0.5em;
@@ -1707,4 +1708,318 @@ a.tool-card {
   padding-left: 1.2rem;
 
   li { margin-bottom: 0.45rem; font-size: 0.95rem; line-height: 1.6; }
+}
+
+/* ==========================================================================
+   GP tutorial (/tutorials/gp-tutorial/)
+   ========================================================================== */
+
+.gpt-cycle {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem;
+  margin: 1rem 0 1.25rem;
+  counter-reset: step;
+
+  @include breakpoint($medium-wide) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+  &__step {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    padding: 0.85rem 0.9rem;
+    border: 1px solid $mx-line;
+    border-top: 3px solid $mx-teal;
+    border-radius: 10px;
+    background: #f7faf9;
+
+    &:nth-child(2) { border-top-color: $mx-indigo; }
+    &:nth-child(3) { border-top-color: $mx-amber; }
+    &:nth-child(4) { border-top-color: $mx-coral; }
+
+    span {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.6rem;
+      height: 1.6rem;
+      border-radius: 50%;
+      background: $mx-teal;
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    b { color: $mx-ink; }
+    small { color: $mx-text; font-size: 0.85rem; line-height: 1.5; }
+  }
+}
+
+.gpt-demo {
+  margin: 1.25rem 0;
+  padding: 1.1rem 1.15rem 1.2rem;
+  border: 1px solid $mx-line-strong;
+  border-left: 5px solid $mx-amber;
+  border-radius: 12px;
+  background: #fffcf5;
+  box-shadow: $mx-shadow-soft;
+
+  &__title {
+    margin-bottom: 0.8rem;
+    color: $mx-ink;
+    font-weight: 800;
+
+    i { margin-right: 0.35rem; color: $mx-amber; }
+  }
+}
+
+.gpt-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1.25rem;
+  margin-bottom: 0.8rem;
+  font-size: 0.88rem;
+
+  label { display: inline-flex; align-items: center; gap: 0.45rem; color: $mx-text; font-weight: 600; }
+  input[type="range"] { width: 8rem; accent-color: $mx-teal; }
+  input[type="text"], select {
+    padding: 0.3rem 0.5rem;
+    border: 1px solid $mx-line-strong;
+    border-radius: 6px;
+    background: #fff;
+    font: inherit;
+    font-weight: 600;
+  }
+  input[type="text"] { width: 15rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  output { min-width: 2.2em; color: $mx-teal-dark; font-weight: 800; }
+  .gpt-check { font-weight: 600; }
+}
+
+.gpt-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.9rem;
+
+  .btn-action { font-family: $mx-sans; cursor: pointer; }
+}
+
+.gpt-chip {
+  padding: 0.35rem 0.85rem;
+  border: 1px solid $mx-line-strong;
+  border-radius: 999px;
+  background: #fff;
+  color: $mx-text;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+
+  &:hover { border-color: $mx-teal; color: $mx-teal-dark; }
+  &.is-on { border-color: $mx-teal; background: $mx-teal; color: #fff; }
+  &.is-right { border-color: #2e8b57; background: #e3f3e8; color: #1e6b3a; }
+  &.is-wrong { border-color: $mx-red; background: rgba($mx-red, 0.08); color: $mx-red-dark; }
+}
+
+.gpt-toggle { display: inline-flex; gap: 0.3rem; }
+
+.gpt-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+
+  @include breakpoint($medium-wide) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+
+  &--text { margin: 0.5rem 0 1rem; }
+}
+
+.gpt-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid $mx-line;
+  border-radius: 8px;
+  background: #fff;
+  font-family: $mx-sans;
+
+  .gpt-grid { stroke: #e6ecea; }
+  .gpt-axis { fill: $mx-muted; font-size: 11px; }
+  .gpt-line { fill: none; stroke: $mx-teal; stroke-width: 2.5; }
+  .gpt-line--amber { stroke: $mx-amber; }
+  .gpt-target { fill: $mx-indigo; }
+  .gpt-err { stroke: $mx-red; stroke-width: 1.5; opacity: 0.6; }
+}
+
+.gpt-tree {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0.5rem auto 0;
+  font-family: $mx-sans;
+
+  .gpt-edge { stroke: #b9c6c2; stroke-width: 2; }
+  .gpt-node circle { stroke-width: 2; }
+  .gpt-node text { font-size: 13px; font-weight: 800; }
+  .gpt-node--fn circle { fill: $mx-teal; stroke: $mx-teal; }
+  .gpt-node--fn text { fill: #fff; }
+  .gpt-node--term circle { fill: #e8f2f0; stroke: $mx-teal; }
+  .gpt-node--term text { fill: $mx-teal-dark; }
+  .gpt-node text.gpt-val { fill: $mx-muted; font-size: 10px; font-weight: 600; }
+
+  .gpt-hl-a circle { fill: #f6b26b; stroke: #c26a12; }
+  .gpt-hl-b circle { fill: #8fb3e6; stroke: #2c5aa0; }
+  .gpt-hl-m circle { fill: #93d3a2; stroke: #2e8b57; }
+  .gpt-hl-a text, .gpt-hl-b text, .gpt-hl-m text { fill: #1d2a2f; }
+  line.gpt-hl-a { stroke: #c26a12; }
+  line.gpt-hl-b { stroke: #2c5aa0; }
+  line.gpt-hl-m { stroke: #2e8b57; }
+}
+
+.gpt-tag-a { color: #c26a12; }
+.gpt-tag-b { color: #2c5aa0; }
+.gpt-tag-m { color: #2e8b57; }
+
+.gpt-ops {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.8rem;
+
+  @include breakpoint($medium-wide) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  figure {
+    margin: 0;
+    padding: 0.5rem 0.6rem 0.6rem;
+    border: 1px solid $mx-line;
+    border-radius: 8px;
+    background: #fff;
+  }
+
+  figcaption {
+    margin-top: 0.3rem;
+    color: $mx-text;
+    font-family: Menlo, Consolas, monospace;
+    font-size: 0.75rem;
+    overflow-wrap: anywhere;
+  }
+}
+
+.gpt-grid3 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.8rem;
+  margin-top: 0.6rem;
+
+  @include breakpoint($medium-wide) {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+
+    figure:first-child { grid-row: span 2; align-self: start; }
+  }
+
+  figure { margin: 0; }
+  figcaption { margin-top: 0.3rem; color: $mx-muted; font-size: 0.78rem; text-align: center; }
+}
+
+.gpt-stats { margin: 0 0 0.5rem; color: $mx-text; font-size: 0.92rem; }
+
+.gpt-best {
+  margin: 0 0 0.6rem;
+  font-family: Menlo, Consolas, monospace;
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  overflow-wrap: anywhere;
+
+  .gpt-ok { color: #1e6b3a; background: #e3f3e8; }
+  .gpt-bad { color: $mx-red-dark; background: rgba($mx-red, 0.08); }
+}
+
+.gpt-top {
+  margin: 0 0 0.6rem;
+  padding-left: 1.4rem;
+  font-size: 0.82rem;
+
+  li { margin: 0; }
+  code { font-size: 0.82rem; }
+  span { color: $mx-muted; }
+}
+
+.gpt-formula {
+  margin: 0.3rem 0;
+  font-size: 0.92rem;
+  overflow-wrap: anywhere;
+
+  code { padding: 0.1rem 0.35rem; border-radius: 4px; background: #eef3f2; color: $mx-ink; font-size: 0.9rem; }
+}
+
+.gpt-note { margin: 0.4rem 0; color: $mx-muted; font-size: 0.84rem; }
+.gpt-big { margin: 0.2rem 0 0.4rem; font-size: 1.4rem; color: $mx-ink; }
+.gpt-explain { min-height: 2.6em; font-size: 0.92rem; }
+.gpt-solved { margin: 0.4rem 0; padding: 0.5rem 0.75rem; border-radius: 8px; background: #e3f3e8; color: #1e6b3a; font-weight: 700; }
+
+.gpt-details {
+  margin-top: 0.8rem;
+
+  > summary { cursor: pointer; color: $mx-teal-dark; font-weight: 700; font-size: 0.9rem; }
+}
+
+.gpt-try,
+.gpt-callout {
+  margin: 1rem 0;
+  padding: 0.85rem 1rem;
+  border-left: 4px solid $mx-teal;
+  border-radius: 0 8px 8px 0;
+  background: #f1f7f5;
+  font-size: 0.94rem;
+
+  ul { margin: 0.4rem 0 0; padding-left: 1.2rem; }
+  li { margin-bottom: 0.3rem; }
+}
+
+.gpt-callout { border-left-color: $mx-amber; background: #fff8e8; }
+
+.gpt-points li { margin-bottom: 0.4rem; }
+
+.gpt-cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.8rem;
+  margin: 1rem 0;
+
+  @include breakpoint($medium) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.gpt-card {
+  padding: 0.9rem 1rem;
+  border: 1px solid $mx-line;
+  border-left: 4px solid $mx-indigo;
+  border-radius: 8px;
+  background: #f8f9fc;
+
+  i { margin-right: 0.35rem; color: $mx-indigo; }
+  b { color: $mx-ink; }
+  p { margin: 0.35rem 0 0; font-size: 0.9rem; line-height: 1.55; }
+}
+
+.gpt-quiz { display: grid; gap: 1rem; }
+
+.gpt-q {
+  padding: 0.9rem 1rem;
+  border: 1px solid $mx-line;
+  border-radius: 10px;
+  background: #fbfcfb;
+
+  > p:first-child { margin: 0 0 0.6rem; }
+  .gpt-chip { margin: 0 0.35rem 0.4rem 0; text-align: left; }
+}
+
+.gpt-feedback {
+  margin: 0.4rem 0 0;
+  font-size: 0.9rem;
+
+  &.is-right { color: #1e6b3a; }
+  &.is-wrong { color: $mx-red-dark; }
 }

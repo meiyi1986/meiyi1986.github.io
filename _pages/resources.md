@@ -110,6 +110,15 @@ author_profile: true
 <div class="repo-grid">
   <article class="repo-card repo-card--featured">
     <div class="repo-card__head">
+      <i class="fas fa-graduation-cap" aria-hidden="true"></i>
+      <a class="repo-card__name" href="/tutorials/gp-tutorial/">Genetic Programming: An Interactive Tutorial</a>
+      <span class="repo-card__lang repo-card__lang--video">Interactive</span>
+    </div>
+    <p>A hands-on introduction for newcomers: evolve phrases, explore program trees, watch crossover and mutation, and run genetic programming live in your browser.</p>
+    <div class="repo-card__foot"><span class="repo-card__badges"></span><span class="repo-card__links"><a href="/tutorials/gp-tutorial/">Start the tutorial</a></span></div>
+  </article>
+  <article class="repo-card repo-card--featured">
+    <div class="repo-card__head">
       <i class="fab fa-github" aria-hidden="true"></i>
       <a class="repo-card__name" href="https://github.com/meiyi1986/tutorials">tutorials</a>
       <span class="repo-card__lang repo-card__lang--jupyter-notebook">Jupyter Notebook</span>
