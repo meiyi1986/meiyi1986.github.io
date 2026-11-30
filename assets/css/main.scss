@@ -2235,13 +2235,31 @@ a.tool-card {
   overflow: hidden;
   border: 1px solid #fff;
   border-radius: 5px;
-  background: var(--c);
+  background-color: var(--c);
   color: #fff;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.jss-op__lab { padding: 0 0.2rem; font-size: 0.78rem; }
+.jss-op__lab { padding: 0 0.3rem; border-radius: 4px; background: rgba(0, 0, 0, 0.32); font-size: 0.78rem; &:empty { display: none; } }
+
+/* machine fill patterns (white marks over the job colour) */
+.jss-pat-1 { background-image: repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.55) 0 3px, transparent 3px 8px); }
+.jss-pat-2 { background-image: radial-gradient(rgba(255, 255, 255, 0.65) 1.8px, transparent 2.1px); background-size: 7px 7px; }
+.jss-pat-3 { background-image: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.55) 0 2.6px, transparent 2.6px 7px); }
+.jss-pat-4 {
+  background-image: repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.55) 0 2.6px, transparent 2.6px 8px),
+                    repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.55) 0 2.6px, transparent 2.6px 8px);
+}
+.jss-sw {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  margin-right: 0.25rem;
+  border-radius: 3px;
+  background-color: #5f6f6c;
+  vertical-align: -0.15rem;
+}
 .jss-ruler {
   height: 1.1rem;
   border-top: 1px solid $mx-line-strong;
@@ -2262,8 +2280,10 @@ a.tool-card {
   .jss-axis { fill: $mx-muted; font-size: 10px; }
   .jss-lane { fill: #f7f9f8; }
   .jss-rowlab { fill: $mx-ink; font-size: 12px; font-weight: 800; }
-  .jss-bar text { fill: #fff; font-size: 11px; font-weight: 800; pointer-events: none; }
-  .jss-bar text.jss-start { fill: $mx-muted; font-size: 9.5px; font-weight: 700; }
+  .jss-bar text { fill: #fff; font-size: 11px; font-weight: 800; pointer-events: none; paint-order: stroke; stroke: rgba(0, 0, 0, 0.4); stroke-width: 3px; }
+  .jss-patlayer { pointer-events: none; }
+  .jss-swatch { fill: #5f6f6c; }
+  .jss-bar text.jss-start { fill: $mx-muted; font-size: 9.5px; font-weight: 700; stroke: none; }
   .jss-bar.is-hl rect { stroke: #1d2a2f; stroke-width: 2.5; }
   .jss-bar.is-rush rect { stroke: $mx-red; stroke-width: 2.5; stroke-dasharray: 4 2; }
   .jss-down { fill: rgba($mx-red, 0.12); stroke: $mx-red; stroke-dasharray: 3 3; }

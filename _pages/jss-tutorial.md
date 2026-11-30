@@ -41,7 +41,7 @@ redirect_from:
   <div class="gpt-card"><i class="fas fa-hourglass-half" aria-hidden="true"></i><b>Processing time</b><p>How long an operation takes on its machine. Once started, it runs to the end (no interruptions).</p></div>
 </div>
 
-<p>Here is the small example used in the next demos: <b>3 jobs on 3 machines</b>. Each row is a job's route, read left to right. Each block is one operation: its <b>colour</b> shows the job, its <b>symbol</b> shows the machine, and its <b>length</b> is the processing time.</p>
+<p>Here is the small example used in the next demos: <b>3 jobs on 3 machines</b>. Each row is a job's route, read left to right. Each block is one operation: its <b>colour</b> shows the job, its <b>fill pattern</b> shows the machine, and its <b>length</b> is the processing time.</p>
 
 <div class="jss-instance" data-instance="small"></div>
 
@@ -155,7 +155,7 @@ redirect_from:
   </table>
 </div>
 
-<p>Watch the rules at work on a slightly bigger problem: 5 jobs, 4 machines, each job visiting every machine in its own order. Step through the decisions and watch the candidate pool change.</p>
+<p>Watch the rules at work on a small problem: 4 jobs and 3 machines, each job visiting every machine in its own order. Use <b>Next Decision Point</b> to move to the next moment a decision is needed and see the candidate pool, then <b>Make Decision</b> to let the rule choose and see how the pool and the shop change.</p>
 
 <div class="gpt-demo" data-demo="rules" data-code="jss2_dispatching_rules.py">
   <div class="gpt-demo__title"><i class="fas fa-list-ol" aria-hidden="true"></i> Demo 4 · Dispatching rules, decision by decision</div>
@@ -163,10 +163,11 @@ redirect_from:
   <div class="gpt-controls"><span class="gpt-toggle" data-rule-chips></span></div>
   <div class="gpt-buttons">
     <button type="button" class="btn-action" data-act="prev">◀ Back</button>
-    <button type="button" class="btn-action btn-action--primary" data-act="next">Next decision ▶</button>
+    <button type="button" class="btn-action btn-action--primary" data-act="point">Next Decision Point ▶</button>
+    <button type="button" class="btn-action btn-action--primary" data-act="decide">Make Decision ✓</button>
     <button type="button" class="btn-action" data-act="play">Play</button>
     <button type="button" class="btn-action" data-act="end">Skip to end</button>
-    <span class="gpt-note">Decision <b data-step></b> of <b data-steps></b></span>
+    <span class="gpt-note" data-status></span>
   </div>
   <p class="gpt-explain gpt-explain--box" data-explain aria-live="polite"></p>
   <div data-pool-wrap>
@@ -182,7 +183,7 @@ redirect_from:
 </div>
 
 <div class="gpt-try">
-  <b>Try this:</b> look at the comparison table. <b>MWKR</b> gives the shortest makespan (it starts long jobs early, so the last job is not left behind), <b>SPT</b> the lowest total flowtime but the <i>longest</i> makespan, and <b>EDD</b> finishes every job on time. No rule is best for every objective, and a rule that wins on one problem may lose on another.
+  <b>Try this:</b> look at the comparison table. <b>MWKR</b> gives the shortest makespan (18): starting the jobs with the most work left first means no job is left far behind. <b>SPT</b> gives the lowest total flowtime but the <i>longest</i> makespan (24), and <b>EDD</b> gives the least tardiness. No rule is best for every objective, and a rule that wins on one problem may lose on another.
 </div>
 
 <h2 id="dynamic">6. Dynamic Job Shop Scheduling</h2>
@@ -208,7 +209,8 @@ redirect_from:
   </div>
   <div class="gpt-buttons">
     <button type="button" class="btn-action btn-action--primary" data-act="run">Run</button>
-    <button type="button" class="btn-action" data-act="step">Next decision</button>
+    <button type="button" class="btn-action" data-act="point">Next Decision Point</button>
+    <button type="button" class="btn-action" data-act="decide">Make Decision</button>
     <button type="button" class="btn-action" data-act="reset">Reset</button>
     <button type="button" class="btn-action" data-act="break"><i class="fas fa-tools" aria-hidden="true"></i> Break a machine</button>
     <button type="button" class="btn-action" data-act="rush"><i class="fas fa-bolt" aria-hidden="true"></i> Add a rush job</button>
@@ -237,7 +239,7 @@ redirect_from:
   <b>Try this:</b>
   <ul>
     <li>Push <b>utilisation</b> to 0.95 with <b>FIFO</b>: queues grow long and jobs wait. Switch to <b>SPT</b> while it runs and watch the queues shrink.</li>
-    <li>Press <b>Next decision</b> a few times and watch the <b>candidate pool</b>: it fills when a machine becomes idle or a job arrives at an idle machine, and empties as the rule starts operations.</li>
+    <li>Pause, then alternate <b>Next Decision Point</b> and <b>Make Decision</b>. The <b>candidate pool</b> fills when a machine becomes idle or a job arrives at an idle machine, and empties as the rule starts operations.</li>
     <li>Click <b>Break a machine</b>: jobs pile up in front of it, its queue stays out of the pool until it is repaired, and the effect spreads to other machines afterwards.</li>
     <li>Add a <b>rush job</b> under <b>EDD</b>, then under <b>SPT</b>. Which one gets it out on time?</li>
   </ul>

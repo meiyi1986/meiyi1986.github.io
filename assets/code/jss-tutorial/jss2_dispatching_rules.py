@@ -32,16 +32,15 @@ import argparse
 import heapq
 
 # ----------------------------------------------------------- the instance
-# 5 jobs, 4 machines (M1-M4 are 0-3). Each route lists (machine, processing time).
+# 4 jobs, 3 machines (M1-M3 are 0-2). Each route lists (machine, processing time).
 ROUTES = [
-    [(2, 4), (3, 7), (1, 2), (0, 3)],   # J1: M3 for 4, M4 for 7, M2 for 2, M1 for 3
-    [(3, 9), (1, 7), (2, 2), (0, 6)],   # J2
-    [(2, 6), (0, 5), (3, 8), (1, 9)],   # J3
-    [(3, 6), (0, 3), (2, 1), (1, 3)],   # J4
-    [(2, 1), (0, 5), (1, 7), (3, 3)],   # J5
+    [(2, 3), (1, 2), (0, 2)],   # J1: M3 for 3, then M2 for 2, then M1 for 2
+    [(2, 6), (0, 4), (1, 3)],   # J2
+    [(0, 2), (2, 4), (1, 1)],   # J3
+    [(1, 5), (2, 4), (0, 5)],   # J4
 ]
-DUE_DATES = [27, 41, 47, 25, 27]
-NUM_MACHINES = 4
+DUE_DATES = [11, 20, 9, 21]
+NUM_MACHINES = 3
 
 # ---------------------------------------------------------------- the rules
 # Each rule maps the features of a waiting operation to a priority (smaller first).
