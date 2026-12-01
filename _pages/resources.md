@@ -5,16 +5,59 @@ permalink: /resources/
 author_profile: true
 ---
 
-<p class="theme-lead">Open-source code, benchmark datasets and tutorials from my research, followed by external libraries and reading I recommend.</p>
+<p class="theme-lead">Tutorials, talks, open-source code and benchmark datasets from my research, followed by external libraries and reading I recommend.</p>
 
 <nav class="pub-jump" aria-label="On this page">
+  <a href="#tutorials"><i class="fas fa-chalkboard-teacher" aria-hidden="true"></i> Tutorials &amp; talks</a>
   <a href="#my-code"><i class="fab fa-github" aria-hidden="true"></i> My code</a>
   <a href="#my-datasets"><i class="fas fa-database" aria-hidden="true"></i> My datasets</a>
-  <a href="#tutorials"><i class="fas fa-chalkboard-teacher" aria-hidden="true"></i> Tutorials &amp; talks</a>
   <a href="#libraries"><i class="fas fa-toolbox" aria-hidden="true"></i> Libraries</a>
   <a href="#benchmarks"><i class="fas fa-table" aria-hidden="true"></i> Benchmarks</a>
   <a href="#reading"><i class="fas fa-book-open" aria-hidden="true"></i> Further reading</a>
 </nav>
+
+<h2 id="tutorials">Tutorials &amp; Talks</h2>
+<div class="repo-grid">
+  <article class="repo-card repo-card--featured">
+    <div class="repo-card__head">
+      <i class="fas fa-graduation-cap" aria-hidden="true"></i>
+      <a class="repo-card__name" href="/tutorials/gp-tutorial/">Genetic Programming: An Interactive Tutorial</a>
+      <span class="repo-card__lang repo-card__lang--video">Interactive</span>
+    </div>
+    <p>A hands-on introduction for newcomers: evolve phrases, explore program trees, watch crossover and mutation, and run genetic programming live in your browser.</p>
+    <div class="repo-card__foot"><span class="repo-card__badges"></span><span class="repo-card__links"><a href="/tutorials/gp-tutorial/">Start the tutorial</a></span></div>
+  </article>
+  <article class="repo-card repo-card--featured">
+    <div class="repo-card__head">
+      <i class="fas fa-industry" aria-hidden="true"></i>
+      <a class="repo-card__name" href="/tutorials/jss-tutorial/">Job Shop Scheduling: An Interactive Tutorial</a>
+      <span class="repo-card__lang repo-card__lang--video">Interactive</span>
+    </div>
+    <p>A hands-on introduction for newcomers: build schedules on a Gantt chart, step through dispatching rules, and run a live dynamic job shop with arriving jobs and machine breakdowns.</p>
+    <div class="repo-card__foot"><span class="repo-card__badges"></span><span class="repo-card__links"><a href="/tutorials/jss-tutorial/">Start the tutorial</a></span></div>
+  </article>
+  <article class="repo-card repo-card--featured">
+    <div class="repo-card__head">
+      <i class="fab fa-github" aria-hidden="true"></i>
+      <a class="repo-card__name" href="https://github.com/meiyi1986/tutorials">AI &amp; Optimisation Notebooks</a>
+      <span class="repo-card__lang repo-card__lang--jupyter-notebook">Jupyter Notebook</span>
+    </div>
+    <p>Jupyter notebook tutorials on artificial intelligence, evolutionary computation and optimisation/operations research, such as Bayesian networks, planning and scheduling, and genetic programming.</p>
+    <div class="repo-card__foot">
+      <span class="repo-card__badges"><img src="https://img.shields.io/github/stars/meiyi1986/tutorials?style=flat&amp;label=stars&amp;color=11685f" alt="GitHub stars" loading="lazy"> <img src="https://img.shields.io/github/forks/meiyi1986/tutorials?style=flat&amp;label=forks&amp;color=39538c" alt="GitHub forks" loading="lazy"></span>
+      <span class="repo-card__links"><a href="https://github.com/meiyi1986/tutorials">Repository</a></span>
+    </div>
+  </article>
+  <article class="repo-card">
+    <div class="repo-card__head">
+      <i class="fas fa-video" aria-hidden="true"></i>
+      <a class="repo-card__name" href="https://ieeetv.ieee.org/ieeetv-specials/genetic-programming-hyper-heuristics-for-combinatorial-optimisation-yi-mei-cis-webinar">IEEE CIS Webinar</a>
+      <span class="repo-card__lang repo-card__lang--video">Video</span>
+    </div>
+    <p>Genetic Programming Hyper-Heuristics for Combinatorial Optimisation, an IEEE Computational Intelligence Society webinar.</p>
+    <div class="repo-card__foot"><span class="repo-card__badges"></span><span class="repo-card__links"><a href="https://ieeetv.ieee.org/ieeetv-specials/genetic-programming-hyper-heuristics-for-combinatorial-optimisation-yi-mei-cis-webinar">Watch on IEEE.tv</a></span></div>
+  </article>
+</div>
 
 <h2 id="my-code">My Code</h2>
 <p class="section-intro">Implementations of algorithms from my papers. Please cite the corresponding paper if you use them.</p>
@@ -105,49 +148,6 @@ author_profile: true
   <li><a class="data-list__name" href="/files/data/carp/Instances.zip"><i class="fas fa-file-archive" aria-hidden="true"></i> Large-scale instances</a><span class="data-list__desc">Large-scale CARP instances, with the <a href="/files/data/carp/results.zip">best solutions</a> we found.</span></li>
   <li><a class="data-list__name" href="/files/data/mdcarp.zip"><i class="fas fa-file-archive" aria-hidden="true"></i> Multi-depot CARP</a><span class="data-list__desc">Multi-depot capacitated arc routing instances.</span></li>
 </ul>
-
-<h2 id="tutorials">Tutorials &amp; Talks</h2>
-<div class="repo-grid">
-  <article class="repo-card repo-card--featured">
-    <div class="repo-card__head">
-      <i class="fas fa-graduation-cap" aria-hidden="true"></i>
-      <a class="repo-card__name" href="/tutorials/gp-tutorial/">Genetic Programming: An Interactive Tutorial</a>
-      <span class="repo-card__lang repo-card__lang--video">Interactive</span>
-    </div>
-    <p>A hands-on introduction for newcomers: evolve phrases, explore program trees, watch crossover and mutation, and run genetic programming live in your browser.</p>
-    <div class="repo-card__foot"><span class="repo-card__badges"></span><span class="repo-card__links"><a href="/tutorials/gp-tutorial/">Start the tutorial</a></span></div>
-  </article>
-  <article class="repo-card repo-card--featured">
-    <div class="repo-card__head">
-      <i class="fas fa-industry" aria-hidden="true"></i>
-      <a class="repo-card__name" href="/tutorials/jss-tutorial/">Job Shop Scheduling: An Interactive Tutorial</a>
-      <span class="repo-card__lang repo-card__lang--video">Interactive</span>
-    </div>
-    <p>A hands-on introduction for newcomers: build schedules on a Gantt chart, step through dispatching rules, and run a live dynamic job shop with arriving jobs and machine breakdowns.</p>
-    <div class="repo-card__foot"><span class="repo-card__badges"></span><span class="repo-card__links"><a href="/tutorials/jss-tutorial/">Start the tutorial</a></span></div>
-  </article>
-  <article class="repo-card repo-card--featured">
-    <div class="repo-card__head">
-      <i class="fab fa-github" aria-hidden="true"></i>
-      <a class="repo-card__name" href="https://github.com/meiyi1986/tutorials">AI &amp; Optimisation Notebooks</a>
-      <span class="repo-card__lang repo-card__lang--jupyter-notebook">Jupyter Notebook</span>
-    </div>
-    <p>Jupyter notebook tutorials on artificial intelligence, evolutionary computation and optimisation/operations research, such as Bayesian networks, planning and scheduling, and genetic programming.</p>
-    <div class="repo-card__foot">
-      <span class="repo-card__badges"><img src="https://img.shields.io/github/stars/meiyi1986/tutorials?style=flat&amp;label=stars&amp;color=11685f" alt="GitHub stars" loading="lazy"> <img src="https://img.shields.io/github/forks/meiyi1986/tutorials?style=flat&amp;label=forks&amp;color=39538c" alt="GitHub forks" loading="lazy"></span>
-      <span class="repo-card__links"><a href="https://github.com/meiyi1986/tutorials">Repository</a></span>
-    </div>
-  </article>
-  <article class="repo-card">
-    <div class="repo-card__head">
-      <i class="fas fa-video" aria-hidden="true"></i>
-      <a class="repo-card__name" href="https://ieeetv.ieee.org/ieeetv-specials/genetic-programming-hyper-heuristics-for-combinatorial-optimisation-yi-mei-cis-webinar">IEEE CIS Webinar</a>
-      <span class="repo-card__lang repo-card__lang--video">Video</span>
-    </div>
-    <p>Genetic Programming Hyper-Heuristics for Combinatorial Optimisation, an IEEE Computational Intelligence Society webinar.</p>
-    <div class="repo-card__foot"><span class="repo-card__badges"></span><span class="repo-card__links"><a href="https://ieeetv.ieee.org/ieeetv-specials/genetic-programming-hyper-heuristics-for-combinatorial-optimisation-yi-mei-cis-webinar">Watch on IEEE.tv</a></span></div>
-  </article>
-</div>
 
 <h2 id="libraries">Libraries &amp; Frameworks</h2>
 <p class="section-intro">Third-party software for evolutionary computation, genetic programming and hyper-heuristics.</p>

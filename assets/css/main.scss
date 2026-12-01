@@ -1243,6 +1243,59 @@ body {
   }
 }
 
+/* homepage tutorials */
+.tutorial-intro { margin: 0 0 0.9rem; color: $mx-muted; font-size: 0.93rem; line-height: 1.6; }
+
+.tutorial-grid {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.home-main__body a.tutorial-card {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: start;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid $mx-line;
+  border-left: 4px solid $mx-teal;
+  border-radius: 8px;
+  background: #f8faf9;
+  color: $mx-ink;
+  text-decoration: none;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+  @include breakpoint($medium) { grid-template-columns: 110px minmax(0, 1fr); gap: 0.85rem; align-items: center; }
+
+  &:hover, &:focus-visible {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(23, 33, 38, 0.1);
+    border-color: rgba($mx-teal, 0.5);
+    border-left-color: $mx-teal;
+    .tutorial-card__go { text-decoration: underline; }
+  }
+
+  &.tutorial-card--jss { border-left-color: $mx-indigo; background: #f8f9fc; }
+  &.tutorial-card--jss:hover, &.tutorial-card--jss:focus-visible { border-color: rgba($mx-indigo, 0.5); border-left-color: $mx-indigo; }
+  &.tutorial-card--jss .tutorial-card__go { color: $mx-indigo; }
+}
+
+.tutorial-card {
+  &__art { display: block; padding: 0.25rem; border: 1px solid $mx-line; border-radius: 8px; background: #fff; }
+  &__art svg { display: block; width: 100%; height: auto; }
+  &__body { display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; }
+  &__title { font-size: 1rem; font-weight: 800; line-height: 1.3; }
+  &__desc { font-size: 0.88rem; line-height: 1.5; color: $mx-muted; }
+  &__foot { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.9rem; margin-top: 0.1rem; }
+  &__meta { font-size: 0.76rem; font-weight: 700; letter-spacing: 0.02em; color: $mx-muted; }
+  &__go { font-size: 0.88rem; font-weight: 800; color: $mx-teal-dark; }
+}
+
+.tut-g { stroke: #fff; stroke-width: 1; }
+.tut-g--1 { fill: $mx-teal; }
+.tut-g--2 { fill: $mx-amber; }
+.tut-g--3 { fill: $mx-indigo; }
+.tut-g-label { font-size: 11px; font-weight: 700; fill: $mx-muted; }
+
 /* updates and timeline */
 .clean-list {
   margin: 0;
@@ -1485,7 +1538,7 @@ strong.accolade {
 /* inner components follow the teal palette */
 .home-stat {
   border-color: $mx-line;
-  border-top-color: $mx-teal;
+  border-left-color: $mx-teal;
   background-color: #f7faf9;
 
   &__value { color: $mx-ink; }
