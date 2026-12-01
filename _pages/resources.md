@@ -129,7 +129,7 @@ author_profile: true
   <article class="repo-card repo-card--featured">
     <div class="repo-card__head">
       <i class="fab fa-github" aria-hidden="true"></i>
-      <a class="repo-card__name" href="https://github.com/meiyi1986/tutorials">tutorials</a>
+      <a class="repo-card__name" href="https://github.com/meiyi1986/tutorials">AI &amp; Optimisation Notebooks</a>
       <span class="repo-card__lang repo-card__lang--jupyter-notebook">Jupyter Notebook</span>
     </div>
     <p>Jupyter notebook tutorials on artificial intelligence, evolutionary computation and optimisation/operations research, such as Bayesian networks, planning and scheduling, and genetic programming.</p>
