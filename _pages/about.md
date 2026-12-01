@@ -120,6 +120,14 @@ redirect_from:
         <span class="tutorial-card__foot"><span class="tutorial-card__go">Start the tutorial <i class="fas fa-arrow-right" aria-hidden="true"></i></span><span class="tutorial-card__meta">6 demos · Python code · quiz</span></span>
       </span>
     </a>
+    <a class="tutorial-card tutorial-card--xgp" href="/tutorials/xgp-tutorial/">
+      <span class="tutorial-card__art" aria-hidden="true"><svg class="theme-svg" viewBox="0 0 160 110"><line x1="20" y1="96" x2="152" y2="96" class="svg-edge"/><line x1="20" y1="8" x2="20" y2="96" class="svg-edge"/><polyline points="28,20 44,52 66,70 96,80 128,86 148,88" class="tut-x-front"/><circle cx="28" cy="20" r="5" class="tut-g--2"/><circle cx="44" cy="52" r="5" class="tut-g--2"/><circle cx="66" cy="70" r="7" class="tut-x-knee"/><circle cx="96" cy="80" r="5" class="tut-g--2"/><circle cx="128" cy="86" r="5" class="tut-g--2"/><circle cx="148" cy="88" r="5" class="tut-g--2"/></svg></span>
+      <span class="tutorial-card__body">
+        <span class="tutorial-card__title">Explainable AI by Genetic Programming</span>
+        <span class="tutorial-card__desc">Why models should explain themselves, and how GP evolves small, readable models: bloat control, simplification, feature selection, units and post-hoc explanations.</span>
+        <span class="tutorial-card__foot"><span class="tutorial-card__go">Start the tutorial <i class="fas fa-arrow-right" aria-hidden="true"></i></span><span class="tutorial-card__meta">9 demos · Python code · quiz</span></span>
+      </span>
+    </a>
   </div>
   <a class="text-link" href="/resources/#tutorials">More tutorials, notebooks &amp; talks <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
 </section>

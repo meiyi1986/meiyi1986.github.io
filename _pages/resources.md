@@ -38,6 +38,15 @@ author_profile: true
   </article>
   <article class="repo-card repo-card--featured">
     <div class="repo-card__head">
+      <i class="fas fa-eye" aria-hidden="true"></i>
+      <a class="repo-card__name" href="/tutorials/xgp-tutorial/">Explainable AI by Genetic Programming: An Interactive Tutorial</a>
+      <span class="repo-card__lang repo-card__lang--video">Interactive</span>
+    </div>
+    <p>An introduction for newcomers, based on our IEEE TEVC survey: why models should explain themselves, how GP evolves small, readable models (bloat control, simplification, feature selection, units, learned measures), and post-hoc explanations of black boxes.</p>
+    <div class="repo-card__foot"><span class="repo-card__badges"></span><span class="repo-card__links"><a href="/tutorials/xgp-tutorial/">Start the tutorial</a></span></div>
+  </article>
+  <article class="repo-card repo-card--featured">
+    <div class="repo-card__head">
       <i class="fab fa-github" aria-hidden="true"></i>
       <a class="repo-card__name" href="https://github.com/meiyi1986/tutorials">AI &amp; Optimisation Notebooks</a>
       <span class="repo-card__lang repo-card__lang--jupyter-notebook">Jupyter Notebook</span>

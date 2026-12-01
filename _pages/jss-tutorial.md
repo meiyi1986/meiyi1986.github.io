@@ -337,6 +337,7 @@ redirect_from:
 
 <ul class="gpt-points">
   <li><b>Learn genetic programming:</b> my <a href="/tutorials/gp-tutorial/">interactive GP tutorial</a> shows how evolution can design programs, including scheduling rules.</li>
+  <li><b>Make the rules explainable:</b> the <a href="/tutorials/xgp-tutorial/">Explainable AI by Genetic Programming tutorial</a> shows how GP keeps evolved rules small, simple and readable.</li>
   <li><b>Explore my code:</b> <a href="https://github.com/meiyi1986/GPJSS">GPJSS</a> is a Java framework for evolving dispatching rules for dynamic job shop scheduling with GP. See all my <a href="/resources/">resources</a>.</li>
   <li><b>Go deeper:</b> our book <a href="https://doi.org/10.1007/978-981-16-4859-5">Genetic Programming for Production Scheduling</a> (Springer, 2021) covers dynamic job shop scheduling and learning scheduling heuristics in depth.</li>
   <li><b>Classic reading:</b> <i>Scheduling: Theory, Algorithms, and Systems</i> by Michael Pinedo, the standard textbook on scheduling.</li>

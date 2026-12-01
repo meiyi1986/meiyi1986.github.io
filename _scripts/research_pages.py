@@ -614,6 +614,7 @@ theme(
 <h3>Two routes to explainability</h3>
 <p>A black-box model, such as a deep neural network, can be explained <i>post hoc</i> — which features mattered, or what would have to change to get a different outcome. Alternatively, the model can be <i>interpretable by design</i>: a short formula evolved by genetic programming can be read directly.</p>
 {fig(fig_xai_paths(), '<b>Figure 1.</b> Post-hoc explanation versus interpretable-by-design models. Our work spans both.')}
+<p class="gpt-callout"><i class="fas fa-graduation-cap" aria-hidden="true"></i> <b>New to explainable AI?</b> Try the <a href="/tutorials/xgp-tutorial/">interactive tutorial on explainable AI by genetic programming</a>: catch a "Clever Hans" model, control bloat, simplify programs, check units and explain a black box, all in your browser.</p>
 """,
     sections=lambda: [
         S("Genetic programming for explainable AI",
