@@ -1,9 +1,9 @@
 ---
-layout: archive
+layout: tutorial
 title: "Genetic Programming: An Interactive Tutorial"
 permalink: /tutorials/gp-tutorial/
 excerpt: "A hands-on introduction to evolutionary computation and genetic programming, with interactive demos you can run in your browser."
-author_profile: true
+author_profile: false
 redirect_from:
   - /gp-tutorial/
 ---
@@ -91,35 +91,41 @@ redirect_from:
 
 <div class="gpt-demo" data-demo="tree" data-code="demo2_program_trees.py">
   <div class="gpt-demo__title"><i class="fas fa-sitemap" aria-hidden="true"></i> Demo 2 · Sample a random program, step by step</div>
+  <div class="demo-cols">
+    <div class="demo-col">
   <div class="gpt-sets">
-    <div class="gpt-set">
-      <b>Function set F</b> <span class="gpt-note">(inner nodes, each takes 2 inputs)</span>
-      <div><span class="gpt-sym gpt-sym--fn" data-sym="+">+</span><span class="gpt-sym gpt-sym--fn" data-sym="-">−</span><span class="gpt-sym gpt-sym--fn" data-sym="*">×</span><span class="gpt-sym gpt-sym--fn" data-sym="/">÷</span></div>
-      <small>÷ is protected: dividing by (almost) zero returns 1.</small>
+      <div class="gpt-set">
+        <b>Function set F</b> <span class="gpt-note">(inner nodes, each takes 2 inputs)</span>
+        <div><span class="gpt-sym gpt-sym--fn" data-sym="+">+</span><span class="gpt-sym gpt-sym--fn" data-sym="-">−</span><span class="gpt-sym gpt-sym--fn" data-sym="*">×</span><span class="gpt-sym gpt-sym--fn" data-sym="/">÷</span></div>
+        <small>÷ is protected: dividing by (almost) zero returns 1.</small>
+      </div>
+      <div class="gpt-set">
+        <b>Terminal set T</b> <span class="gpt-note">(leaves, take no inputs)</span>
+        <div><span class="gpt-sym" data-sym="x">x</span><span class="gpt-sym" data-sym="1">1</span><span class="gpt-sym" data-sym="2">2</span><span class="gpt-sym" data-sym="3">3</span><span class="gpt-sym" data-sym="0.5">0.5</span></div>
+        <small>The input <code>x</code> is chosen 60% of the time, a constant 40%.</small>
+      </div>
     </div>
-    <div class="gpt-set">
-      <b>Terminal set T</b> <span class="gpt-note">(leaves, take no inputs)</span>
-      <div><span class="gpt-sym" data-sym="x">x</span><span class="gpt-sym" data-sym="1">1</span><span class="gpt-sym" data-sym="2">2</span><span class="gpt-sym" data-sym="3">3</span><span class="gpt-sym" data-sym="0.5">0.5</span></div>
-      <small>The input <code>x</code> is chosen 60% of the time, a constant 40%.</small>
+    <div class="gpt-controls">
+      <span class="gpt-toggle"><button type="button" class="gpt-chip is-on" data-method="grow">Grow</button><button type="button" class="gpt-chip" data-method="full">Full</button></span>
+      <label>Maximum depth <input type="range" data-range="depth" min="1" max="4" value="3"> <output data-out="depth"></output></label>
+      <label>Input x = <input type="range" data-range="x" min="-3" max="3" step="0.5" value="1"> <output data-out="x"></output></label>
     </div>
-  </div>
-  <div class="gpt-controls">
-    <span class="gpt-toggle"><button type="button" class="gpt-chip is-on" data-method="grow">Grow</button><button type="button" class="gpt-chip" data-method="full">Full</button></span>
-    <label>Maximum depth <input type="range" data-range="depth" min="1" max="4" value="3"> <output data-out="depth"></output></label>
-    <label>Input x = <input type="range" data-range="x" min="-3" max="3" step="0.5" value="1"> <output data-out="x"></output></label>
-  </div>
-  <div class="gpt-buttons">
-    <button type="button" class="btn-action" data-act="prev">◀ Back</button>
-    <button type="button" class="btn-action btn-action--primary" data-act="next">Next step ▶</button>
-    <button type="button" class="btn-action" data-act="play">Play</button>
-    <button type="button" class="btn-action" data-act="end">Skip to end</button>
-    <button type="button" class="btn-action" data-act="new">New random program</button>
-    <span class="gpt-note">Step <b data-step></b> of <b data-steps></b></span>
-  </div>
-  <p class="gpt-explain gpt-explain--box" data-explain aria-live="polite"></p>
+    <div class="gpt-buttons">
+      <button type="button" class="btn-action" data-act="prev">◀ Back</button>
+      <button type="button" class="btn-action btn-action--primary" data-act="next">Next step ▶</button>
+      <button type="button" class="btn-action" data-act="play">Play</button>
+      <button type="button" class="btn-action" data-act="end">Skip to end</button>
+      <button type="button" class="btn-action" data-act="new">New random program</button>
+      <span class="gpt-note">Step <b data-step></b> of <b data-steps></b></span>
+    </div>
+    <p class="gpt-explain gpt-explain--box" data-explain aria-live="polite"></p>
+    </div>
+    <div class="demo-col">
   <svg class="gpt-tree" role="img" aria-label="The program tree being sampled"></svg>
-  <div class="gpt-formula">Program: <code data-formula></code> &nbsp;→&nbsp; output <b data-result></b> <span class="gpt-note" data-sizes>(size <span data-stat="size"></span> nodes, depth <span data-stat="depth"></span>)</span></div>
-  <p class="gpt-note">The <b class="gpt-tag-a">orange</b> node was just decided; the dashed <b>?</b> slot is the next one to fill. The symbol just picked is highlighted in the sets above.</p>
+    <div class="gpt-formula">Program: <code data-formula></code> &nbsp;→&nbsp; output <b data-result></b> <span class="gpt-note" data-sizes>(size <span data-stat="size"></span> nodes, depth <span data-stat="depth"></span>)</span></div>
+    <p class="gpt-note">The <b class="gpt-tag-a">orange</b> node was just decided; the dashed <b>?</b> slot is the next one to fill. The symbol just picked is highlighted in the sets above.</p>
+    </div>
+  </div>
 </div>
 
 <div class="gpt-try">
@@ -136,25 +142,31 @@ redirect_from:
 
 <div class="gpt-demo" data-demo="ops" data-code="demo3_crossover_mutation.py">
   <div class="gpt-demo__title"><i class="fas fa-random" aria-hidden="true"></i> Demo 3 · Crossover and mutation, step by step</div>
+  <div class="demo-cols">
+    <div class="demo-col">
   <div class="gpt-controls">
-    <span class="gpt-toggle"><button type="button" class="gpt-chip is-on" data-mode="x">Crossover</button><button type="button" class="gpt-chip" data-mode="m">Mutation</button></span>
-  </div>
-  <div class="gpt-buttons">
-    <button type="button" class="btn-action" data-act="prev">◀ Back</button>
-    <button type="button" class="btn-action btn-action--primary" data-act="next">Next step ▶</button>
-    <button type="button" class="btn-action" data-act="play">Play</button>
-    <button type="button" class="btn-action" data-act="end">Skip to end</button>
-    <button type="button" class="btn-action" data-act="again">New random points</button>
-    <button type="button" class="btn-action" data-act="new">New parents</button>
-    <span class="gpt-note">Step <b data-step></b> of <b data-steps></b></span>
-  </div>
-  <ol class="gpt-steplist" data-steplist></ol>
-  <p class="gpt-explain gpt-explain--box" data-explain aria-live="polite"></p>
+      <span class="gpt-toggle"><button type="button" class="gpt-chip is-on" data-mode="x">Crossover</button><button type="button" class="gpt-chip" data-mode="m">Mutation</button></span>
+    </div>
+    <div class="gpt-buttons">
+      <button type="button" class="btn-action" data-act="prev">◀ Back</button>
+      <button type="button" class="btn-action btn-action--primary" data-act="next">Next step ▶</button>
+      <button type="button" class="btn-action" data-act="play">Play</button>
+      <button type="button" class="btn-action" data-act="end">Skip to end</button>
+      <button type="button" class="btn-action" data-act="again">New random points</button>
+      <button type="button" class="btn-action" data-act="new">New parents</button>
+      <span class="gpt-note">Step <b data-step></b> of <b data-steps></b></span>
+    </div>
+    <ol class="gpt-steplist" data-steplist></ol>
+    <p class="gpt-explain gpt-explain--box" data-explain aria-live="polite"></p>
+    </div>
+    <div class="demo-col">
   <div class="gpt-ops">
-    <figure data-cell><svg class="gpt-tree" role="img" aria-label="Parent 1"></svg><figcaption></figcaption></figure>
-    <figure data-cell><svg class="gpt-tree" role="img" aria-label="Parent 2 or new subtree"></svg><figcaption></figcaption></figure>
-    <figure data-cell><svg class="gpt-tree" role="img" aria-label="Child 1"></svg><figcaption></figcaption></figure>
-    <figure data-cell><svg class="gpt-tree" role="img" aria-label="Child 2"></svg><figcaption></figcaption></figure>
+      <figure data-cell><svg class="gpt-tree" role="img" aria-label="Parent 1"></svg><figcaption></figcaption></figure>
+      <figure data-cell><svg class="gpt-tree" role="img" aria-label="Parent 2 or new subtree"></svg><figcaption></figcaption></figure>
+      <figure data-cell><svg class="gpt-tree" role="img" aria-label="Child 1"></svg><figcaption></figcaption></figure>
+      <figure data-cell><svg class="gpt-tree" role="img" aria-label="Child 2"></svg><figcaption></figcaption></figure>
+    </div>
+    </div>
   </div>
 </div>
 
@@ -166,22 +178,23 @@ redirect_from:
 
 <div class="gpt-demo" data-demo="fitness" data-code="demo4_fitness.py">
   <div class="gpt-demo__title"><i class="fas fa-bullseye" aria-hidden="true"></i> Demo 4 · Score some candidate programs</div>
-  <div class="gpt-buttons" data-cands><span class="gpt-note">Pick a candidate:</span></div>
-  <div class="gpt-split">
-    <svg class="gpt-chart" role="img" aria-label="Target data, candidate program and its errors"></svg>
-    <div>
-      <p class="gpt-big">RMSE = <b data-rmse></b></p>
-      <p data-verdict></p>
+  <div class="demo-cols">
+    <div class="demo-col">
+      <div class="gpt-buttons" data-cands><span class="gpt-note">Pick a candidate:</span></div>
+      <svg class="gpt-chart" role="img" aria-label="Target data, candidate program and its errors"></svg>
+      <p class="gpt-big">RMSE = <b data-rmse></b> <span class="gpt-note" data-verdict></span></p>
       <p class="gpt-note">Dots are the target data. The line is the candidate's output. The red bars are its errors at each data point: the fitness summarises them in one number.</p>
     </div>
-  </div>
-  <p class="gpt-note"><b>The fitness cases.</b> Each row is one <b>fitness case</b>: an input <code>x</code> and the output <code>y</code> the program should produce. Run the program on the input, compare with the target, and square the error. Hover over a row to see its error on the chart.</p>
-  <div class="gpt-cases">
-    <table data-cases>
-      <thead><tr><th>#</th><th>input x</th><th>target y = x² + x</th><th>program output</th><th>error (output − y)</th><th>squared error</th></tr></thead>
-      <tbody></tbody>
-      <tfoot></tfoot>
-    </table>
+    <div class="demo-col">
+      <p class="gpt-note"><b>The fitness cases.</b> Each row is one <b>fitness case</b>: an input <code>x</code> and the output <code>y</code> the program should produce. Run the program on the input, compare with the target, and square the error. Hover over a row to see its error on the chart.</p>
+      <div class="gpt-cases">
+        <table data-cases>
+          <thead><tr><th>#</th><th>input x</th><th>target y = x² + x</th><th>program output</th><th>error (output − y)</th><th>squared error</th></tr></thead>
+          <tbody></tbody>
+          <tfoot></tfoot>
+        </table>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -216,23 +229,27 @@ redirect_from:
     <label>Mutation rate (%) <input type="range" data-range="mut" min="0" max="20" value="10"> <output data-out="mut"></output></label>
     <label class="gpt-check"><input type="checkbox" data-parsimony> Penalise large programs (parsimony pressure)</label>
   </div>
-  <div class="gpt-buttons">
-    <button type="button" class="btn-action btn-action--primary" data-act="run">Run</button>
-    <button type="button" class="btn-action" data-act="step">Step 1 generation</button>
-    <button type="button" class="btn-action" data-act="reset">New random population</button>
+  <div class="demo-cols">
+    <div class="demo-col">
+      <div class="gpt-buttons">
+        <button type="button" class="btn-action btn-action--primary" data-act="run">Run</button>
+        <button type="button" class="btn-action" data-act="step">Step 1 generation</button>
+        <button type="button" class="btn-action" data-act="reset">New random population</button>
+      </div>
+      <p class="gpt-stats">Generation <b data-stat="gen"></b> · best error <b data-stat="err"></b> · best program size <b data-stat="size"></b> · average size <b data-stat="avg"></b></p>
+      <p class="gpt-solved" data-solved hidden>🎉 Perfect fit found! GP has rediscovered the target formula, although perhaps written in an unusual way.</p>
+      <div class="gpt-formula">Best program: <code data-formula></code></div>
+      <p class="gpt-note">The best program as a tree:</p>
+      <svg class="gpt-tree" data-tree role="img" aria-label="Best program tree"></svg>
+    </div>
+    <div class="demo-col">
+      <div class="gpt-grid3">
+        <figure><svg class="gpt-chart" data-plot="fit" role="img" aria-label="Target data and the best program"></svg><figcaption>How well the best program fits the data</figcaption></figure>
+        <figure><svg class="gpt-chart" data-plot="err" role="img" aria-label="Best error per generation"></svg><figcaption>Best error over generations</figcaption></figure>
+        <figure><svg class="gpt-chart" data-plot="size" role="img" aria-label="Average program size per generation"></svg><figcaption>Average program size over generations</figcaption></figure>
+      </div>
+    </div>
   </div>
-  <p class="gpt-stats">Generation <b data-stat="gen"></b> · best error <b data-stat="err"></b> · best program size <b data-stat="size"></b> · average size <b data-stat="avg"></b></p>
-  <p class="gpt-solved" data-solved hidden>🎉 Perfect fit found! GP has rediscovered the target formula, although perhaps written in an unusual way.</p>
-  <div class="gpt-formula">Best program: <code data-formula></code></div>
-  <div class="gpt-grid3">
-    <figure><svg class="gpt-chart" data-plot="fit" role="img" aria-label="Target data and the best program"></svg><figcaption>How well the best program fits the data</figcaption></figure>
-    <figure><svg class="gpt-chart" data-plot="err" role="img" aria-label="Best error per generation"></svg><figcaption>Best error over generations</figcaption></figure>
-    <figure><svg class="gpt-chart" data-plot="size" role="img" aria-label="Average program size per generation"></svg><figcaption>Average program size over generations</figcaption></figure>
-  </div>
-  <details class="gpt-details" open>
-    <summary>Show the best program as a tree</summary>
-    <svg class="gpt-tree" data-tree role="img" aria-label="Best program tree"></svg>
-  </details>
 </div>
 
 <div class="gpt-try">

@@ -676,7 +676,7 @@
                       leaving: pool.filter(function (c) { return c.m === i && c.job !== best.job; }) };
         S.last = entry;
         S.log.unshift(entry);
-        if (S.log.length > 6) S.log.pop();
+        if (S.log.length > 3) S.log.pop();
       }
       return true;
     }
@@ -749,14 +749,14 @@
       S.downs.push({ m: i, s: S.t, e: S.t + DOWN });
       if (mc.cur) { mc.seg.e = S.t; mc.end += DOWN; }   // the job is paused and resumes after repair
       S.log.unshift({ t: S.t, m: i, broken: true, paused: mc.cur ? mc.cur.id : null });
-      if (S.log.length > 6) S.log.pop();
+      if (S.log.length > 3) S.log.pop();
       render();
     }
     function rush() {
       var job = arrive(true);
       S.events = ["rush job " + J(job.id) + " arrived (" + routeText(job) + ") and joins the queue of " + M(job.route[0][0])];
       S.log.unshift({ t: S.t, rush: job });
-      if (S.log.length > 6) S.log.pop();
+      if (S.log.length > 3) S.log.pop();
       render();
     }
 
@@ -767,7 +767,7 @@
     // recent arrivals: full route as blocks (length = processing time, pattern = machine) and progress
     var MAX_WORK = DYN.machines * DYN.maxPT;
     function arrivals() {
-      return S.jobs.slice(-5).reverse().map(function (job) {
+      return S.jobs.slice(-4).reverse().map(function (job) {
         var mi = S.machines.map(function (mc) { return mc.cur; }).indexOf(job), work = sum(job.route.map(function (o) { return o[1]; }));
         var status;
         if (job.C !== null) {

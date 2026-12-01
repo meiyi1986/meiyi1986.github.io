@@ -1,0 +1,25 @@
+---
+layout: default
+---
+{% comment %}
+  Full-width layout for interactive tutorials (/tutorials/...): no profile
+  sidebar, so demos can use the whole screen. Use `layout: tutorial` in the
+  front matter of every tutorial page. Like the archive layout, each <h2>
+  section of the page becomes its own card.
+{% endcomment %}
+<div id="main" class="main--wide" role="main">
+  <div class="archive archive--tutorial">
+    <header class="page-header"><h1 class="page__title">{{ page.title }}</h1></header>
+    {% assign parts = content | split: '<h2' %}
+    {% for part in parts %}
+      {% if forloop.first %}
+        {% assign intro = part | strip_html | strip %}
+        {% if intro != "" or part contains "<svg" or part contains "<table" or part contains "home-stats" %}
+          <section class="page-card page-card--intro">{{ part }}</section>
+        {% endif %}
+      {% else %}
+        <section class="page-card"><h2{{ part }}</section>
+      {% endif %}
+    {% endfor %}
+  </div>
+</div>

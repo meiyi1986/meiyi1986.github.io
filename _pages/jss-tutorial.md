@@ -1,9 +1,9 @@
 ---
-layout: archive
+layout: tutorial
 title: "Job Shop Scheduling: An Interactive Tutorial"
 permalink: /tutorials/jss-tutorial/
 excerpt: "A hands-on introduction to job shop scheduling and dynamic job shop scheduling, with interactive demos you can run in your browser."
-author_profile: true
+author_profile: false
 redirect_from:
   - /jss-tutorial/
 ---
@@ -58,21 +58,27 @@ redirect_from:
 
 <div class="gpt-demo" data-demo="build" data-code="jss1_static_schedules.py">
   <div class="gpt-demo__title"><i class="fas fa-hand-pointer" aria-hidden="true"></i> Demo 1 · Build your own schedule</div>
-  <div class="jss-instance" data-instance="small"></div>
-  <p class="gpt-note"><b>Possible actions:</b> click a job to schedule its next operation. Try to finish all three jobs as early as possible.</p>
-  <div class="jss-acts" data-jobs></div>
-  <div class="gpt-buttons">
-    <button type="button" class="btn-action" data-act="undo">↶ Undo</button>
-    <button type="button" class="btn-action" data-act="reset">Reset</button>
-    <button type="button" class="btn-action" data-act="naive">One job at a time</button>
-    <button type="button" class="btn-action" data-act="best">Show an optimal schedule</button>
-    <span class="gpt-toggle"><button type="button" class="gpt-chip is-on" data-view="machine">Machine view</button><button type="button" class="gpt-chip" data-view="job">Job view</button></span>
+  <div class="demo-cols">
+    <div class="demo-col">
+      <div class="jss-instance" data-instance="small"></div>
+      <p class="gpt-note"><b>Possible actions:</b> click a job to schedule its next operation. Try to finish all three jobs as early as possible.</p>
+      <div class="jss-acts" data-jobs></div>
+      <div class="gpt-buttons">
+        <button type="button" class="btn-action" data-act="undo">↶ Undo</button>
+        <button type="button" class="btn-action" data-act="reset">Reset</button>
+        <button type="button" class="btn-action" data-act="naive">One job at a time</button>
+        <button type="button" class="btn-action" data-act="best">Show an optimal schedule</button>
+      </div>
+      <p class="gpt-explain gpt-explain--box" data-explain aria-live="polite"></p>
+    </div>
+    <div class="demo-col">
+      <span class="gpt-toggle"><button type="button" class="gpt-chip is-on" data-view="machine">Machine view</button><button type="button" class="gpt-chip" data-view="job">Job view</button></span>
+      <svg class="jss-gantt" role="img" aria-label="Gantt chart of your schedule"></svg>
+      <p class="jss-status" data-status></p>
+      <p class="gpt-note"><b>Actions so far</b> (the small numbers under the bars are the start times):</p>
+      <ol class="jss-actions" data-actions></ol>
+    </div>
   </div>
-  <p class="gpt-explain gpt-explain--box" data-explain aria-live="polite"></p>
-  <svg class="jss-gantt" role="img" aria-label="Gantt chart of your schedule"></svg>
-  <p class="jss-status" data-status></p>
-  <p class="gpt-note"><b>Actions so far</b> (the small numbers under the bars are the start times):</p>
-  <ol class="jss-actions" data-actions></ol>
 </div>
 
 <div class="gpt-try">
@@ -159,27 +165,33 @@ redirect_from:
 
 <div class="gpt-demo" data-demo="rules" data-code="jss2_dispatching_rules.py">
   <div class="gpt-demo__title"><i class="fas fa-list-ol" aria-hidden="true"></i> Demo 4 · Dispatching rules, decision by decision</div>
-  <div class="jss-instance" data-instance="rules"></div>
-  <div class="gpt-controls"><span class="gpt-toggle" data-rule-chips></span></div>
-  <div class="gpt-buttons">
-    <button type="button" class="btn-action" data-act="prev">◀ Back</button>
-    <button type="button" class="btn-action btn-action--primary" data-act="point">Next Decision Point ▶</button>
-    <button type="button" class="btn-action btn-action--primary" data-act="decide">Make Decision ✓</button>
-    <button type="button" class="btn-action" data-act="play">Play</button>
-    <button type="button" class="btn-action" data-act="end">Skip to end</button>
-    <span class="gpt-note" data-status></span>
+  <div class="demo-cols">
+    <div class="demo-col">
+      <div class="jss-instance" data-instance="rules"></div>
+      <div class="gpt-controls"><span class="gpt-toggle" data-rule-chips></span></div>
+      <div class="gpt-buttons">
+        <button type="button" class="btn-action" data-act="prev">◀ Back</button>
+        <button type="button" class="btn-action btn-action--primary" data-act="point">Next Decision Point ▶</button>
+        <button type="button" class="btn-action btn-action--primary" data-act="decide">Make Decision ✓</button>
+        <button type="button" class="btn-action" data-act="play">Play</button>
+        <button type="button" class="btn-action" data-act="end">Skip to end</button>
+      </div>
+      <p class="gpt-note" data-status></p>
+      <p class="gpt-explain gpt-explain--box" data-explain aria-live="polite"></p>
+      <p class="jss-after" data-after></p>
+      <p class="gpt-note"><b>Compare all six rules on this problem</b> (best value in each column in green):</p>
+      <div class="gpt-cases jss-table"><table data-compare></table></div>
+    </div>
+    <div class="demo-col">
+      <div data-pool-wrap>
+        <p class="jss-poolhead"><i class="fas fa-layer-group" aria-hidden="true"></i> Candidate pool at this decision</p>
+        <div class="gpt-cases jss-table"><table data-pool></table></div>
+      </div>
+      <p class="gpt-note"><b>Machines and queues</b> (highlighted chips are in the pool):</p>
+      <div class="jss-queues" data-queues></div>
+      <svg class="jss-gantt" role="img" aria-label="Gantt chart built by the rule"></svg>
+    </div>
   </div>
-  <p class="gpt-explain gpt-explain--box" data-explain aria-live="polite"></p>
-  <div data-pool-wrap>
-    <p class="jss-poolhead"><i class="fas fa-layer-group" aria-hidden="true"></i> Candidate pool at this decision</p>
-    <div class="gpt-cases jss-table"><table data-pool></table></div>
-  </div>
-  <p class="jss-after" data-after></p>
-  <p class="gpt-note"><b>Machines and queues</b> at this decision (highlighted chips are in the pool):</p>
-  <div class="jss-queues" data-queues></div>
-  <svg class="jss-gantt" role="img" aria-label="Gantt chart built by the rule"></svg>
-  <p class="gpt-note"><b>Compare all six rules on this problem</b> (best value in each column in green):</p>
-  <div class="gpt-cases jss-table"><table data-compare></table></div>
 </div>
 
 <div class="gpt-try">
@@ -215,26 +227,30 @@ redirect_from:
     <button type="button" class="btn-action" data-act="break"><i class="fas fa-tools" aria-hidden="true"></i> Break a machine</button>
     <button type="button" class="btn-action" data-act="rush"><i class="fas fa-bolt" aria-hidden="true"></i> Add a rush job</button>
   </div>
-  <div class="jss-live">
-    <div class="jss-shop" data-shop></div>
-    <div class="jss-side">
-      <div class="jss-kpis" data-kpis></div>
-      <div><p class="gpt-note">Jobs in the shop over time</p>
-      <svg class="jss-spark" data-spark role="img" aria-label="Jobs in the shop over time"></svg></div>
+  <div class="demo-cols">
+    <div class="demo-col">
+      <div class="jss-shop" data-shop></div>
+      <div class="jss-side">
+        <div class="jss-kpis" data-kpis></div>
+        <div><p class="gpt-note">Jobs in the shop over time</p>
+        <svg class="jss-spark" data-spark role="img" aria-label="Jobs in the shop over time"></svg></div>
+      </div>
+      <p class="gpt-note">The last 60 time units (hatched = machine broken down):</p>
+      <svg class="jss-gantt" data-gantt role="img" aria-label="Rolling Gantt chart"></svg>
+    </div>
+    <div class="demo-col">
+      <div class="jss-poolbox">
+        <p class="jss-poolhead"><i class="fas fa-layer-group" aria-hidden="true"></i> Candidate pool</p>
+        <p class="gpt-note" data-poolnow></p>
+        <p class="gpt-note" data-pool-cap></p>
+        <div class="gpt-cases jss-table"><table data-pool></table></div>
+      </div>
+      <p class="jss-poolhead"><i class="fas fa-truck-loading" aria-hidden="true"></i> Recently arrived jobs <span class="gpt-note">(newest first; faded = done, outlined = current operation)</span></p>
+      <div class="jss-arrivals" data-arrivals></div>
+      <p class="gpt-note"><b>Latest decisions</b> (newest first):</p>
+      <ol class="jss-log" data-log></ol>
     </div>
   </div>
-  <p class="jss-poolhead"><i class="fas fa-truck-loading" aria-hidden="true"></i> Recently arrived jobs <span class="gpt-note">(newest first; block length = processing time, pattern = machine, faded = done, outlined = current operation)</span></p>
-  <div class="jss-arrivals" data-arrivals></div>
-  <div class="jss-poolbox">
-    <p class="jss-poolhead"><i class="fas fa-layer-group" aria-hidden="true"></i> Candidate pool</p>
-    <p class="gpt-note" data-poolnow></p>
-    <p class="gpt-note" data-pool-cap></p>
-    <div class="gpt-cases jss-table"><table data-pool></table></div>
-  </div>
-  <p class="gpt-note">The last 60 time units (hatched = machine broken down):</p>
-  <svg class="jss-gantt" data-gantt role="img" aria-label="Rolling Gantt chart"></svg>
-  <p class="gpt-note"><b>Latest decisions</b> (newest first):</p>
-  <ol class="jss-log" data-log></ol>
 </div>
 
 <div class="gpt-try">
