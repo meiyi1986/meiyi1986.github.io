@@ -23,34 +23,6 @@ redirect_from:
   <a class="announcement-action" href="mailto:yi.mei@ecs.vuw.ac.nz">Email me</a>
 </aside>
 
-<!-- ===================== TUTORIALS ===================== -->
-<section class="content-section" id="tutorials">
-  <div class="section-heading">
-    <p>Learn</p>
-    <h2>Interactive Tutorials</h2>
-  </div>
-  <p class="tutorial-intro">New to my research area? Start here. Hands-on tutorials with step-by-step demos you can play with in the browser, runnable Python code, and a short quiz.</p>
-  <div class="tutorial-grid">
-    <a class="tutorial-card" href="/tutorials/gp-tutorial/">
-      <span class="tutorial-card__art" aria-hidden="true"><svg class="theme-svg" viewBox="0 0 160 110"><line x1="80" y1="22" x2="40" y2="62" class="svg-edge"/><line x1="80" y1="22" x2="120" y2="62" class="svg-edge"/><line x1="120" y1="62" x2="98" y2="96" class="svg-edge"/><line x1="120" y1="62" x2="142" y2="96" class="svg-edge"/><circle cx="80" cy="22" r="14" class="svg-fn"/><text x="80" y="27" text-anchor="middle" class="svg-fn-text">+</text><circle cx="40" cy="62" r="14" class="svg-term"/><text x="40" y="67" text-anchor="middle" class="svg-term-text">x</text><circle cx="120" cy="62" r="14" class="svg-fn"/><text x="120" y="67" text-anchor="middle" class="svg-fn-text">×</text><circle cx="98" cy="96" r="12" class="svg-term"/><text x="98" y="101" text-anchor="middle" class="svg-term-text">x</text><circle cx="142" cy="96" r="12" class="svg-term"/><text x="142" y="101" text-anchor="middle" class="svg-term-text">2</text></svg></span>
-      <span class="tutorial-card__body">
-        <span class="tutorial-card__title">Genetic Programming</span>
-        <span class="tutorial-card__desc">See evolution at work, then evolve programs as trees: random sampling, crossover and mutation, fitness, and a full run that discovers a formula.</span>
-        <span class="tutorial-card__foot"><span class="tutorial-card__go">Start the tutorial <i class="fas fa-arrow-right" aria-hidden="true"></i></span><span class="tutorial-card__meta">5 demos · Python code · quiz</span></span>
-      </span>
-    </a>
-    <a class="tutorial-card tutorial-card--jss" href="/tutorials/jss-tutorial/">
-      <span class="tutorial-card__art" aria-hidden="true"><svg class="theme-svg" viewBox="0 0 160 110"><text x="6" y="27" class="tut-g-label">M1</text><text x="6" y="58" class="tut-g-label">M2</text><text x="6" y="89" class="tut-g-label">M3</text><rect x="28" y="14" width="36" height="18" rx="3" class="tut-g tut-g--1"/><rect x="64" y="14" width="24" height="18" rx="3" class="tut-g tut-g--2"/><rect x="100" y="14" width="22" height="18" rx="3" class="tut-g tut-g--3"/><rect x="28" y="45" width="46" height="18" rx="3" class="tut-g tut-g--3"/><rect x="78" y="45" width="26" height="18" rx="3" class="tut-g tut-g--1"/><rect x="108" y="45" width="44" height="18" rx="3" class="tut-g tut-g--2"/><rect x="64" y="76" width="14" height="18" rx="3" class="tut-g tut-g--2"/><rect x="78" y="76" width="34" height="18" rx="3" class="tut-g tut-g--3"/><rect x="112" y="76" width="24" height="18" rx="3" class="tut-g tut-g--1"/><line x1="28" y1="102" x2="154" y2="102" class="svg-edge"/></svg></span>
-      <span class="tutorial-card__body">
-        <span class="tutorial-card__title">Job Shop Scheduling</span>
-        <span class="tutorial-card__desc">Build schedules on a Gantt chart, see why the problem is hard, then watch dispatching rules run a dynamic shop as new jobs arrive.</span>
-        <span class="tutorial-card__foot"><span class="tutorial-card__go">Start the tutorial <i class="fas fa-arrow-right" aria-hidden="true"></i></span><span class="tutorial-card__meta">6 demos · Python code · quiz</span></span>
-      </span>
-    </a>
-  </div>
-  <a class="text-link" href="/resources/#tutorials">More tutorials, notebooks &amp; talks <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
-</section>
-
 <!-- ===================== NEWS ===================== -->
 <section class="content-section">
   <div class="section-heading">
@@ -122,6 +94,34 @@ redirect_from:
     </article>
   </div>
   <a class="text-link" href="/publications/">View full publication list <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+</section>
+
+<!-- ===================== TUTORIALS ===================== -->
+<section class="content-section" id="tutorials">
+  <div class="section-heading">
+    <p>Learn</p>
+    <h2>Interactive Tutorials</h2>
+  </div>
+  <p class="tutorial-intro">New to my research area? Start here. Hands-on tutorials with step-by-step demos you can play with in the browser, runnable Python code, and a short quiz.</p>
+  <div class="tutorial-grid">
+    <a class="tutorial-card" href="/tutorials/gp-tutorial/">
+      <span class="tutorial-card__art" aria-hidden="true"><svg class="theme-svg" viewBox="0 0 160 110"><line x1="80" y1="22" x2="40" y2="62" class="svg-edge"/><line x1="80" y1="22" x2="120" y2="62" class="svg-edge"/><line x1="120" y1="62" x2="98" y2="96" class="svg-edge"/><line x1="120" y1="62" x2="142" y2="96" class="svg-edge"/><circle cx="80" cy="22" r="14" class="svg-fn"/><text x="80" y="27" text-anchor="middle" class="svg-fn-text">+</text><circle cx="40" cy="62" r="14" class="svg-term"/><text x="40" y="67" text-anchor="middle" class="svg-term-text">x</text><circle cx="120" cy="62" r="14" class="svg-fn"/><text x="120" y="67" text-anchor="middle" class="svg-fn-text">×</text><circle cx="98" cy="96" r="12" class="svg-term"/><text x="98" y="101" text-anchor="middle" class="svg-term-text">x</text><circle cx="142" cy="96" r="12" class="svg-term"/><text x="142" y="101" text-anchor="middle" class="svg-term-text">2</text></svg></span>
+      <span class="tutorial-card__body">
+        <span class="tutorial-card__title">Genetic Programming</span>
+        <span class="tutorial-card__desc">See evolution at work, then evolve programs as trees: random sampling, crossover and mutation, fitness, and a full run that discovers a formula.</span>
+        <span class="tutorial-card__foot"><span class="tutorial-card__go">Start the tutorial <i class="fas fa-arrow-right" aria-hidden="true"></i></span><span class="tutorial-card__meta">5 demos · Python code · quiz</span></span>
+      </span>
+    </a>
+    <a class="tutorial-card tutorial-card--jss" href="/tutorials/jss-tutorial/">
+      <span class="tutorial-card__art" aria-hidden="true"><svg class="theme-svg" viewBox="0 0 160 110"><text x="6" y="27" class="tut-g-label">M1</text><text x="6" y="58" class="tut-g-label">M2</text><text x="6" y="89" class="tut-g-label">M3</text><rect x="28" y="14" width="36" height="18" rx="3" class="tut-g tut-g--1"/><rect x="64" y="14" width="24" height="18" rx="3" class="tut-g tut-g--2"/><rect x="100" y="14" width="22" height="18" rx="3" class="tut-g tut-g--3"/><rect x="28" y="45" width="46" height="18" rx="3" class="tut-g tut-g--3"/><rect x="78" y="45" width="26" height="18" rx="3" class="tut-g tut-g--1"/><rect x="108" y="45" width="44" height="18" rx="3" class="tut-g tut-g--2"/><rect x="64" y="76" width="14" height="18" rx="3" class="tut-g tut-g--2"/><rect x="78" y="76" width="34" height="18" rx="3" class="tut-g tut-g--3"/><rect x="112" y="76" width="24" height="18" rx="3" class="tut-g tut-g--1"/><line x1="28" y1="102" x2="154" y2="102" class="svg-edge"/></svg></span>
+      <span class="tutorial-card__body">
+        <span class="tutorial-card__title">Job Shop Scheduling</span>
+        <span class="tutorial-card__desc">Build schedules on a Gantt chart, see why the problem is hard, then watch dispatching rules run a dynamic shop as new jobs arrive.</span>
+        <span class="tutorial-card__foot"><span class="tutorial-card__go">Start the tutorial <i class="fas fa-arrow-right" aria-hidden="true"></i></span><span class="tutorial-card__meta">6 demos · Python code · quiz</span></span>
+      </span>
+    </a>
+  </div>
+  <a class="text-link" href="/resources/#tutorials">More tutorials, notebooks &amp; talks <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
 </section>
 
 <!-- ===================== BIOGRAPHY ===================== -->
