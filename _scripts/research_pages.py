@@ -533,7 +533,7 @@ theme(
 <li><b>Readable</b> — experts can inspect and trust the evolved rule.</li>
 <li><b>Trained in simulation</b> — learned offline on many scenarios, reused online.</li>
 </ul>
-<p class="gpt-callout"><i class="fas fa-graduation-cap" aria-hidden="true"></i> <b>New to genetic programming?</b> Try the <a href="/tutorials/gp-tutorial/">interactive GP tutorial</a>: build program trees, watch crossover and mutation step by step, and run GP in your browser.</p>
+<p class="gpt-callout"><i class="fas fa-graduation-cap" aria-hidden="true"></i> <b>New to genetic programming?</b> Try the <a href="/tutorials/gp-tutorial/">interactive GP tutorial</a>: build program trees, watch crossover and mutation step by step, and run GP in your browser. Then see how GP learns scheduling rules in the <a href="/tutorials/gp-jss-tutorial/">GP for job shop scheduling tutorial</a>.</p>
 </div>
 </div>
 {fig(fig_gphh(), '<b>Figure 3.</b> A GP hyper-heuristic learns the rule offline in simulation; after a number of generations the best rule is deployed online.')}
@@ -561,7 +561,7 @@ theme(
           match=r"(traffic|cloud|fog|workflow|yard crane|tugboat|dial-a-ride|emergency medical|ambulance|path planning|container|aggregation|project scheduling|appointment)", require=GPX,
           exclude=r"multi-?task|expla|interpretab|surrogate"),
     ],
-    see_also='New to genetic programming? Try my <a href="/tutorials/gp-tutorial/">interactive GP tutorial</a>. Multitask learning, explainability and links with reinforcement learning in GP are covered under the other themes below.')
+    see_also='New to genetic programming? Try my <a href="/tutorials/gp-tutorial/">interactive GP tutorial</a> and <a href="/tutorials/gp-jss-tutorial/">GP for job shop scheduling tutorial</a>. Multitask learning, explainability and links with reinforcement learning in GP are covered under the other themes below.')
 
 theme(
     slug="machine-learning-optimisation", file="research-ml-opt.md",

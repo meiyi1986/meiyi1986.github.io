@@ -43,7 +43,7 @@ author_profile: true
 <li><b>Readable</b> — experts can inspect and trust the evolved rule.</li>
 <li><b>Trained in simulation</b> — learned offline on many scenarios, reused online.</li>
 </ul>
-<p class="gpt-callout"><i class="fas fa-graduation-cap" aria-hidden="true"></i> <b>New to genetic programming?</b> Try the <a href="/tutorials/gp-tutorial/">interactive GP tutorial</a>: build program trees, watch crossover and mutation step by step, and run GP in your browser.</p>
+<p class="gpt-callout"><i class="fas fa-graduation-cap" aria-hidden="true"></i> <b>New to genetic programming?</b> Try the <a href="/tutorials/gp-tutorial/">interactive GP tutorial</a>: build program trees, watch crossover and mutation step by step, and run GP in your browser. Then see how GP learns scheduling rules in the <a href="/tutorials/gp-jss-tutorial/">GP for job shop scheduling tutorial</a>.</p>
 </div>
 </div>
 <figure class="theme-figure">
@@ -116,7 +116,7 @@ author_profile: true
   <li><a class="contrib-list__title" href="/publications/publication-journal.html#sun2024multi">Multi-Tree Genetic Programming Hyper-Heuristic for Dynamic Flexible Workflow Scheduling in Multi-Clouds</a><span class="contrib-list__venue"><i>IEEE Transactions on Services Computing</i>, 2024 · <a href="/publications/publication-journal.html#sun2024multi">list entry</a></span></li>
 </ul>
 
-<p class="contrib-list__extra">New to genetic programming? Try my <a href="/tutorials/gp-tutorial/">interactive GP tutorial</a>. Multitask learning, explainability and links with reinforcement learning in GP are covered under the other themes below.</p>
+<p class="contrib-list__extra">New to genetic programming? Try my <a href="/tutorials/gp-tutorial/">interactive GP tutorial</a> and <a href="/tutorials/gp-jss-tutorial/">GP for job shop scheduling tutorial</a>. Multitask learning, explainability and links with reinforcement learning in GP are covered under the other themes below.</p>
 <a name="output"></a>
 <h2>Research Output</h2>
 <figure class="theme-figure">

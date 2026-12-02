@@ -637,7 +637,7 @@ redirect_from:
 <ul class="gpt-points">
   <li><b>Read the survey:</b> <a href="https://doi.org/10.1109/TEVC.2022.3225509">Explainable Artificial Intelligence by Genetic Programming: A Survey</a>, with references to all the methods mentioned here.</li>
   <li><b>Learn GP first:</b> the <a href="/tutorials/gp-tutorial/">Genetic Programming tutorial</a> explains trees, crossover, mutation and bloat step by step.</li>
-  <li><b>See it applied:</b> the <a href="/tutorials/jss-tutorial/">Job Shop Scheduling tutorial</a> shows the kind of decision rules GP evolves, and my <a href="/research/explainable-ai/">explainable AI research theme</a> lists our papers.</li>
+  <li><b>See it applied:</b> the <a href="/tutorials/gp-jss-tutorial/">Genetic Programming for Job Shop Scheduling tutorial</a> evolves the kind of decision rules discussed here, and my <a href="/research/explainable-ai/">explainable AI research theme</a> lists our papers.</li>
   <li><b>Try it in code:</b> <a href="https://deap.readthedocs.io/en/master/">DEAP</a> (Python) supports multi-objective GP and custom bloat control; <a href="https://github.com/marcovirgolin/pyNSGP">pyNSGP</a> and <a href="https://github.com/marcovirgolin/GP-GOMEA">GP-GOMEA</a> focus on small, interpretable symbolic regression models.</li>
 </ul>
 

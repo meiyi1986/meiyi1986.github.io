@@ -120,6 +120,14 @@ redirect_from:
         <span class="tutorial-card__foot"><span class="tutorial-card__go">Start the tutorial <i class="fas fa-arrow-right" aria-hidden="true"></i></span><span class="tutorial-card__meta">6 demos · Python code · quiz</span></span>
       </span>
     </a>
+    <a class="tutorial-card tutorial-card--gpjss" href="/tutorials/gp-jss-tutorial/">
+      <span class="tutorial-card__art" aria-hidden="true"><svg class="theme-svg" viewBox="0 0 160 110"><line x1="80" y1="18" x2="44" y2="52" class="svg-edge"/><line x1="80" y1="18" x2="116" y2="52" class="svg-edge"/><circle cx="80" cy="18" r="11" class="svg-fn"/><text x="80" y="22" text-anchor="middle" class="svg-fn-text">+</text><circle cx="44" cy="52" r="11" class="svg-term"/><text x="44" y="56" text-anchor="middle" class="svg-term-text">PT</text><circle cx="116" cy="52" r="11" class="svg-term"/><text x="116" y="55" text-anchor="middle" class="svg-term-text" font-size="8">WINQ</text><rect x="14" y="76" width="34" height="12" rx="2" class="tut-g tut-g--1"/><rect x="48" y="76" width="22" height="12" rx="2" class="tut-g tut-g--2"/><rect x="74" y="76" width="40" height="12" rx="2" class="tut-g tut-g--3"/><rect x="30" y="92" width="44" height="12" rx="2" class="tut-g tut-g--3"/><rect x="74" y="92" width="26" height="12" rx="2" class="tut-g tut-g--1"/><rect x="104" y="92" width="40" height="12" rx="2" class="tut-g tut-g--2"/></svg></span>
+      <span class="tutorial-card__body">
+        <span class="tutorial-card__title">Genetic Programming for Job Shop Scheduling</span>
+        <span class="tutorial-card__desc">Learn dispatching rules with a GP hyper-heuristic: the framework, terminal and function sets, fitness evaluation by simulation, choosing training data, and testing and deployment.</span>
+        <span class="tutorial-card__foot"><span class="tutorial-card__go">Start the tutorial <i class="fas fa-arrow-right" aria-hidden="true"></i></span><span class="tutorial-card__meta">6 demos · Python code · quiz</span></span>
+      </span>
+    </a>
     <a class="tutorial-card tutorial-card--xgp" href="/tutorials/xgp-tutorial/">
       <span class="tutorial-card__art" aria-hidden="true"><svg class="theme-svg" viewBox="0 0 160 110"><line x1="20" y1="96" x2="152" y2="96" class="svg-edge"/><line x1="20" y1="8" x2="20" y2="96" class="svg-edge"/><polyline points="28,20 44,52 66,70 96,80 128,86 148,88" class="tut-x-front"/><circle cx="28" cy="20" r="5" class="tut-g--2"/><circle cx="44" cy="52" r="5" class="tut-g--2"/><circle cx="66" cy="70" r="7" class="tut-x-knee"/><circle cx="96" cy="80" r="5" class="tut-g--2"/><circle cx="128" cy="86" r="5" class="tut-g--2"/><circle cx="148" cy="88" r="5" class="tut-g--2"/></svg></span>
       <span class="tutorial-card__body">

@@ -1277,6 +1277,9 @@ body {
   &.tutorial-card--jss { border-left-color: $mx-indigo; background: #f8f9fc; }
   &.tutorial-card--jss:hover, &.tutorial-card--jss:focus-visible { border-color: rgba($mx-indigo, 0.5); border-left-color: $mx-indigo; }
   &.tutorial-card--jss .tutorial-card__go { color: $mx-indigo; }
+  &.tutorial-card--gpjss { border-left-color: #5b7f3a; background: #f9fbf5; }
+  &.tutorial-card--gpjss:hover, &.tutorial-card--gpjss:focus-visible { border-color: rgba(#5b7f3a, 0.55); border-left-color: #5b7f3a; }
+  &.tutorial-card--gpjss .tutorial-card__go { color: #4a6a2e; }
   &.tutorial-card--xgp { border-left-color: $mx-amber; background: #fcfaf5; }
   &.tutorial-card--xgp:hover, &.tutorial-card--xgp:focus-visible { border-color: rgba($mx-amber, 0.6); border-left-color: $mx-amber; }
   &.tutorial-card--xgp .tutorial-card__go { color: #8a5d0c; }
@@ -2755,3 +2758,134 @@ $xgp-lines: ($mx-red, $mx-indigo, $mx-teal, $mx-amber, #7a4fa0, #2e8b57);
   .xgp-vs, .xgp-pair { grid-template-columns: minmax(0, 1fr); }
 }
 .xgp-rowline { stroke: $mx-line; stroke-width: 1; }
+
+/* ======================================================================
+   GP for Job Shop Scheduling tutorial (/tutorials/gp-jss-tutorial/)
+   ====================================================================== */
+.gjs-roadmap {
+  display: grid; gap: 0.5rem; margin: 0.8rem 0 0.2rem;
+  @media (min-width: 800px) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.gjs-roadmap__step {
+  display: flex; flex-direction: column; gap: 0.1rem; padding: 0.55rem 0.7rem; border: 1px solid $mx-line; border-left: 4px solid $mx-teal; border-radius: 8px; background: #f8faf9;
+  span { color: $mx-coral; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
+  b { font-size: 0.95rem; }
+  small { color: $mx-muted; font-size: 0.8rem; line-height: 1.4; }
+  &:nth-child(2) { border-left-color: $mx-indigo; }
+  &:nth-child(3) { border-left-color: $mx-amber; }
+  &:nth-child(4) { border-left-color: $mx-coral; }
+}
+
+.gjs-fig { display: block; margin: 0.6rem 0 1rem; text-align: center; figcaption { color: $mx-muted; font-size: 0.8rem; } }
+.gjs-svg { width: 100%; max-width: 900px; height: auto; }
+.gjs-svg--small { max-width: 260px; }
+.gjs-t { font-size: 13px; fill: $mx-ink; }
+.gjs-b { font-weight: 700; }
+.gjs-s { font-size: 11.5px; fill: $mx-muted; }
+.gjs-teal { fill: $mx-teal-dark; }
+.gjs-amber { fill: #8a5d0c; }
+.gjs-box { fill: #fff; stroke: #b9c6c2; stroke-width: 1.5; }
+.gjs-box--teal { fill: #e8f2f0; stroke: $mx-teal; }
+.gjs-box--amber { fill: #fff4dd; stroke: $mx-amber; }
+.gjs-zone { fill: rgba($mx-teal, 0.04); stroke: rgba($mx-teal, 0.35); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.gjs-zone--amber { fill: rgba($mx-amber, 0.05); stroke: rgba($mx-amber, 0.5); }
+.gjs-arrow { fill: none; stroke: $mx-muted; stroke-width: 2; }
+.gjs-arrow--dash { stroke-dasharray: 5 4; }
+.gjs-flow { fill: none; stroke: #b9c6c2; stroke-width: 2; stroke-dasharray: 4 4; }
+.gjs-mc { fill: #e8f2f0; stroke: $mx-teal; stroke-width: 1.5; }
+.gjs-mc--idle { fill: #fff4dd; stroke: $mx-amber; stroke-width: 2.5; }
+.gjs-j1 { fill: $mx-teal; } .gjs-j2 { fill: $mx-indigo; } .gjs-j3 { fill: $mx-amber; } .gjs-j4 { fill: $mx-coral; }
+.gjs-edge { stroke: #b9c6c2; stroke-width: 2; }
+.gjs-fn { fill: $mx-teal; }
+.gjs-fn-t { fill: #fff; font-size: 15px; font-weight: 800; }
+.gjs-term { fill: #e8f2f0; stroke: $mx-teal; stroke-width: 2; }
+.gjs-term-t { fill: $mx-teal-dark; font-size: 10.5px; font-weight: 800; }
+
+/* demo widgets */
+.gjs-grow { flex: 1 1 18rem; input { width: 100%; } }
+.gpt-controls input[type="text"], .gjs-inputrow input {
+  padding: 0.35rem 0.55rem; border: 1px solid $mx-line-strong; border-radius: 6px; font-family: $monospace; font-size: 0.86rem;
+}
+.gjs-inputrow { display: flex; gap: 0.4rem; input { flex: 1; min-width: 0; } }
+.gjs-err { min-height: 1em; margin: 0.2rem 0; color: $mx-red-dark; font-size: 0.84rem; font-weight: 600; }
+.gjs-scroll { overflow-x: auto; }
+.gjs-table {
+  width: 100%; margin: 0.4rem 0; border-collapse: collapse; font-size: 0.82rem;
+  th, td { padding: 0.28rem 0.4rem; border-bottom: 1px solid $mx-line; text-align: right; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  th { color: $mx-muted; font-size: 0.74rem; }
+  td.is-used { background: rgba($mx-amber, 0.12); font-weight: 700; }
+  tr.is-best td { color: $mx-teal-dark; }
+  tr.is-best td:last-child { font-weight: 800; }
+  tr.is-sel { background: #e8f2f0; }
+  td.is-best { color: $mx-teal-dark; font-weight: 800; }
+  tr.is-mine td { background: #fff4dd; }
+  code { font-size: 0.76rem; }
+  &--click tbody tr { cursor: pointer; }
+  &--click tbody tr:hover { background: #f4f8f7; }
+}
+.gjs-palette { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-bottom: 0.4rem; }
+.gjs-tok {
+  padding: 0.15rem 0.45rem; border: 1px solid $mx-line-strong; border-radius: 5px; background: #fff; cursor: pointer;
+  font-family: $monospace; font-size: 0.78rem; font-weight: 700; color: $mx-teal-dark;
+  &:hover { border-color: $mx-teal; background: #e8f2f0; }
+  &--fn { color: #8a5d0c; }
+}
+.gjs-tree-small { max-height: 220px; }
+.gjs-pair { stroke: rgba(23, 33, 38, 0.18); stroke-width: 1; }
+.gjs-dot-a { fill: $mx-teal; opacity: 0.8; }
+.gjs-dot-b { fill: $mx-amber; opacity: 0.85; }
+.gpt-chart .gpt-line.gjs-ref { stroke: #9aa5a8; stroke-dasharray: 5 4; }
+.gjs-key { display: inline-block; width: 18px; height: 3px; vertical-align: middle; background: $mx-teal; &--ref { background: #9aa5a8; } }
+.gjs-formula code { word-break: break-word; }
+.gjs-termpick { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.6rem; margin: 0.2rem 0 0.6rem; font-size: 0.85rem; }
+.gjs-term { display: inline-flex; align-items: center; gap: 0.2rem; margin-right: 0.35rem; font-family: $monospace; font-weight: 700; cursor: pointer; }
+.gjs-bar { fill: rgba($mx-indigo, 0.5); &.is-gp { fill: $mx-amber; } }
+.gjs-blab { font-size: 12px; fill: $mx-ink; &.is-gp { font-weight: 800; fill: #8a5d0c; } }
+.gjs-bval { font-size: 11px; fill: $mx-muted; }
+.gjs-usage, .gjs-barchart { max-height: 300px; }
+
+.gjs-terms {
+  display: grid; gap: 0.6rem; margin: 0.6rem 0 1rem;
+  @media (min-width: 900px) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.gjs-termgroup {
+  padding: 0.6rem 0.75rem; border: 1px solid $mx-line; border-top: 4px solid $mx-teal; border-radius: 8px; background: #f8faf9;
+  > b { display: block; margin-bottom: 0.3rem; }
+  dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 0.15rem 0.5rem; font-size: 0.84rem; }
+  dt { font-family: $monospace; font-weight: 800; color: $mx-teal-dark; }
+  dd { margin: 0; color: $mx-muted; }
+  &:nth-child(2) { border-top-color: $mx-indigo; }
+  &:nth-child(3) { border-top-color: $mx-amber; }
+  &--fn { border-top-color: $mx-coral; dt { color: #8a5d0c; } }
+}
+.gpt-controls label { max-width: 100%; }
+.gpt-controls select { max-width: 100%; min-width: 0; text-overflow: ellipsis; }
+.gjs-terms--3 { @media (min-width: 900px) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.gjs-termgroup p { margin: 0.2rem 0 0; color: $mx-muted; font-size: 0.86rem; line-height: 1.5; }
+$gjs-lines: ($mx-red, $mx-indigo, $mx-teal, $mx-amber, #7a4fa0, #2e8b57, $mx-coral, #4a4a4a);
+@for $i from 0 through 7 {
+  .gpt-chart .gpt-line.gjs-l#{$i} { stroke: nth($gjs-lines, $i + 1); }
+  .gpt-chart .gjs-dotl.gjs-l#{$i} { fill: nth($gjs-lines, $i + 1); }
+  .gjs-lkey.gjs-l#{$i} { color: nth($gjs-lines, $i + 1); }
+}
+.gjs-legend { display: flex; flex-direction: column; gap: 0.15rem; margin-bottom: 0.3rem; font-size: 0.8rem; color: $mx-muted; }
+.gjs-lkey i { display: inline-block; width: 16px; height: 3px; margin-right: 0.35rem; vertical-align: middle; background: currentColor; }
+.gjs-results { margin: 0.4rem 0 1rem; }
+.gjs-xs { font-size: 11px; }
+.gjs-jt { fill: #fff; font-size: 10px; font-weight: 800; }
+.gjs-jfut { fill: #fff; stroke: #9aa5a8; stroke-width: 1.5; stroke-dasharray: 3 3; }
+.gjs-axis { stroke: $mx-muted; stroke-width: 1.5; }
+.gjs-axis-head { fill: $mx-muted; }
+.gjs-qline { stroke: #c9d4d1; stroke-width: 2; stroke-dasharray: 3 3; }
+.gjs-sep { stroke: $mx-line; stroke-width: 1; }
+.gjs-caveat {
+  margin: 0.5rem 0 1rem; padding: 0.5rem 0.75rem; border: 1px solid rgba($mx-amber, 0.45); border-left: 4px solid $mx-amber; border-radius: 6px;
+  background: #fffaf0; color: #5d4a1e; font-size: 0.84rem; line-height: 1.5;
+  i { color: $mx-amber; }
+}
+.gjs-setup { margin: 0.6rem 0 1rem; padding: 0.6rem 0.8rem; border: 1px solid $mx-line; border-left: 4px solid $mx-indigo; border-radius: 6px; background: #f8f9fc; font-size: 0.88rem; line-height: 1.55; }
+.gjs-tm { fill: #fff; stroke: #9aa5a8; stroke-width: 1.5; }
+
+/* In-page targets clear the sticky top menu when opened directly (e.g. /page/#section). */
+h2[id], h3[id], [id].content-section { scroll-margin-top: 5.5rem; }
