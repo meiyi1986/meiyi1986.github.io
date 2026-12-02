@@ -25,8 +25,8 @@ redirect_from:
   <a href="#framework">5. Framework</a>
   <a href="#terminals">6. Terminals &amp; functions</a>
   <a href="#fitness">7. Fitness evaluation</a>
-  <a href="#evolve">8. Evolve a rule</a>
-  <a href="#training">9. Training data</a>
+  <a href="#training">8. Training instances</a>
+  <a href="#evolve">9. Evolve a rule</a>
   <a href="#deploy">10. Test &amp; deploy</a>
   <a href="#beyond">11. Going further</a>
   <a href="#quiz">12. Quiz</a>
@@ -35,7 +35,7 @@ redirect_from:
 <div class="gjs-roadmap" aria-label="Tutorial roadmap">
   <div class="gjs-roadmap__step"><span>1–2</span><b>The problem</b><small>Dynamic job shop scheduling and dispatching rules</small></div>
   <div class="gjs-roadmap__step"><span>3–4</span><b>The idea</b><small>Hyper-heuristics: let GP design the rule</small></div>
-  <div class="gjs-roadmap__step"><span>5–9</span><b>The design</b><small>Framework, terminals &amp; functions, fitness, evolution, training data</small></div>
+  <div class="gjs-roadmap__step"><span>5–9</span><b>The design</b><small>Framework, terminals &amp; functions, fitness, training instances, evolution</small></div>
   <div class="gjs-roadmap__step"><span>10</span><b>The payoff</b><small>Test on unseen instances and deploy</small></div>
 </div>
 
@@ -211,7 +211,7 @@ redirect_from:
 </div>
 </div>
 
-<p>To use GP for dispatching rules, we must make five design decisions: the overall framework, the terminals and functions, the fitness evaluation, the training simulations, and how to test and deploy the result. The rest of this tutorial walks through each one.</p>
+<p>To use GP for dispatching rules, we must make five design decisions: the overall framework, the terminals and functions, the fitness evaluation, the training instances, and how to test and deploy the result. The rest of this tutorial walks through each one.</p>
 
 <h2 id="framework">5. Design Step 1: The Overall Framework</h2>
 
@@ -271,7 +271,7 @@ redirect_from:
   <li><b>Closure:</b> every function must accept the output of every other function and terminal, which is why division is protected.</li>
   <li><b>Interpretability:</b> simple, meaningful building blocks give rules that people can understand, verify and trust.</li>
 </ul>
-<p>In Demo 4 you can switch terminals off and see how the evolved rules change.</p>
+<p>In Demo 5 (Section 9) you can switch terminals off and see how the evolved rules change.</p>
 
 <h2 id="fitness">7. Design Step 3: Fitness Evaluation</h2>
 
@@ -280,7 +280,7 @@ redirect_from:
   <li><b>Warm-up period:</b> the simulated shop starts empty, which is not representative. The first jobs (here 100 to 200) are discarded, so that statistics are collected closer to <b>steady state</b>.</li>
   <li><b>Simulation length and replications:</b> one simulation run (one random seed) is one sample of job arrivals. Longer runs, or several <b>replications</b> with different random seeds, reduce the variance of the fitness estimate at a higher computational cost.</li>
   <li><b>Common random numbers:</b> evaluate all rules on <b>the same instances</b> (the same random seeds), so that differences in fitness come from the rules rather than from sampling noise.</li>
-  <li><b>Seed rotation:</b> using new training instances in every generation discourages GP from overfitting to one particular set of instances (Section 9).</li>
+  <li><b>Which instances to train on:</b> the scenarios, the instances and how they change during evolution are the next design step (Section 8).</li>
   <li><b>Computational cost:</b> fitness evaluation dominates the cost of GPHH. A run with a population of 60 for 25 generations needs about 1,500 simulation runs. <b>Surrogate-assisted</b> GP reduces this by approximating fitness with cheaper models.</li>
 </ul>
 
@@ -309,48 +309,7 @@ redirect_from:
 </div>
 <p class="gjs-caveat"><i class="fas fa-exclamation-triangle" aria-hidden="true"></i> <b>Caveat:</b> the exact percentages depend on the two rules compared, the simulation set-up and the random seeds; they illustrate the effect of noise rather than general values.</p>
 
-<h2 id="evolve">8. Putting It Together: Evolve a Dispatching Rule</h2>
-
-<p>Here is a complete GPHH running in your browser: ramped half-and-half initialisation, fitness by simulation (200 warm-up jobs, then 1,000 measured jobs), tournament selection of size 5, subtree crossover (80%), subtree mutation (15%), reproduction (5%), elitism of 1, and a maximum tree depth of 6. Because the training instance changes every generation (seed rotation), raw fitness values are not comparable across generations, so the chart shows the best rule's fitness <b>normalised</b> by that of PT+WINQ on the same instance.</p>
-
-<div class="gpt-demo" data-demo="evolve" data-code="gpjss4_gphh.py">
-  <div class="gpt-demo__title"><i class="fas fa-dna" aria-hidden="true"></i> Demo 4 · Evolve a dispatching rule with GP</div>
-  <div class="gpt-controls">
-    <label>Objective <select data-obj><option value="meanFlow" selected>Mean flowtime</option><option value="meanWT">Mean weighted tardiness</option></select></label>
-    <label>Utilisation <select data-util><option value="0.85">0.85</option><option value="0.95" selected>0.95</option></select></label>
-    <label>Population size <input type="range" data-range="pop" min="20" max="150" step="10" value="60"> <output data-out="pop"></output></label>
-    <label>Generations <input type="range" data-range="gens" min="5" max="50" value="25"> <output data-out="gens"></output></label>
-    <label class="gpt-check"><input type="checkbox" data-rotate checked> Seed rotation (new training instance each generation)</label>
-  </div>
-  <div class="gjs-termpick"><span class="gpt-note">Terminal set:</span> <span data-terms></span></div>
-  <div class="demo-cols">
-    <div class="demo-col">
-      <div class="gpt-buttons"><button type="button" class="btn-action btn-action--primary" data-act="run">Evolve</button></div>
-      <p class="gpt-stats" data-status>Press <b>Evolve</b>. The default run takes about 5–15 seconds.</p>
-      <svg class="gpt-chart" data-plot role="img" aria-label="Best training fitness per generation"></svg>
-      <p class="gpt-note"><span class="gjs-key gjs-key--gp"></span> best individual's fitness, normalised by <span class="gjs-key gjs-key--ref"></span> PT+WINQ on the same training instance (= 1). Below 1 means better.</p>
-    </div>
-    <div class="demo-col">
-      <div class="gpt-formula gjs-formula" data-formula></div>
-      <svg class="gpt-tree" data-tree role="img" aria-label="Best evolved rule"></svg>
-      <p class="gpt-note"><b>Terminals used by the 10 best rules:</b></p>
-      <svg class="gpt-chart gjs-usage" data-usage role="img" aria-label="Terminal usage among the best rules"></svg>
-    </div>
-  </div>
-</div>
-
-<div class="gpt-try">
-  <b>Try this:</b>
-  <ul>
-    <li>Run with the defaults. Within a generation or two the best rule outperforms PT+WINQ on the training instance. Look at which terminals the best rules rely on: for flowtime, <code>PT</code> is in nearly every good rule and <code>WINQ</code> in most, while <code>W</code> and <code>rDD</code> are rarely used.</li>
-    <li>Switch the objective to <b>mean weighted tardiness</b>: now <code>W</code> appears in practically every good rule, and <code>rDD</code> appears too. GP identifies which features matter for each objective.</li>
-    <li>Untick <code>PT</code> and run again: without it, GP needs several generations even to match PT+WINQ, and the final rules are clearly worse (sufficiency of the terminal set).</li>
-    <li>How should the training instances be chosen, and does it matter? That is the next design step.</li>
-  </ul>
-</div>
-<p class="gjs-caveat"><i class="fas fa-exclamation-triangle" aria-hidden="true"></i> <b>Caveat:</b> the terminal usage patterns and convergence speed described here were observed in a few runs under the simulation set-up of this tutorial (Section 3). They may not hold for other shop configurations, objectives, terminal sets or GP parameter settings.</p>
-
-<h2 id="training">9. Design Step 4: Choosing the Training Simulations</h2>
+<h2 id="training">8. Design Step 4: Choosing the Training Instances</h2>
 
 <p>In machine learning, a model is only as good as its <b>training data</b>. In GPHH, the training data are the <b>simulation instances</b> used to compute fitness, and they need as much care as the terminal set or the GP parameters. Three questions define them:</p>
 
@@ -370,10 +329,10 @@ redirect_from:
   <li><b>Always keep unseen test instances</b>, including scenarios outside the training range, to measure generalisation.</li>
 </ul>
 
-<p>Try it yourself. Each run below evolves a rule with the same GP parameters as Demo 4 (population size 60, 25 generations, mean flowtime) but a different <b>training design</b>, then evaluates it on 10 unseen test instances at each of five utilisation levels, from 0.80 to 0.97.</p>
+<p>Try it yourself. Each run below evolves a rule with the same GP (population size 60, 25 generations, objective mean flowtime; the full algorithm is shown in Section 9) but a different <b>training design</b>, then evaluates it on 10 unseen test instances at each of five utilisation levels, from 0.80 to 0.97.</p>
 
 <div class="gpt-demo" data-demo="training" data-code="gpjss5_training_data.py">
-  <div class="gpt-demo__title"><i class="fas fa-flask" aria-hidden="true"></i> Demo 5 · How the training instances affect generalisation</div>
+  <div class="gpt-demo__title"><i class="fas fa-flask" aria-hidden="true"></i> Demo 4 · How the training instances affect generalisation</div>
   <div class="gpt-controls">
     <label>Training design <select data-design></select></label>
     <button type="button" class="btn-action btn-action--primary" data-act="run">Train and test</button>
@@ -418,6 +377,47 @@ redirect_from:
 <p class="gjs-caveat"><i class="fas fa-exclamation-triangle" aria-hidden="true"></i> <b>Caveat:</b> these results come from 6 runs per design under the simulation set-up of this tutorial (Section 3), a single objective (mean flowtime) and fixed GP parameters. They may not hold for other shop configurations, objectives, terminal sets, GP parameters or numbers of runs; published studies use larger simulations, more runs and statistical significance tests.</p>
 </div>
 
+<h2 id="evolve">9. Putting It Together: Evolve a Dispatching Rule</h2>
+
+<p>Here is a complete GPHH running in your browser: ramped half-and-half initialisation, fitness by simulation (200 warm-up jobs, then 1,000 measured jobs), tournament selection of size 5, subtree crossover (80%), subtree mutation (15%), reproduction (5%), elitism of 1, and a maximum tree depth of 6. Following Section 8, it uses <b>seed rotation</b> by default. Because the training instance changes every generation, raw fitness values are not comparable across generations, so the chart shows the best rule's fitness <b>normalised</b> by that of PT+WINQ on the same instance.</p>
+
+<div class="gpt-demo" data-demo="evolve" data-code="gpjss4_gphh.py">
+  <div class="gpt-demo__title"><i class="fas fa-dna" aria-hidden="true"></i> Demo 5 · Evolve a dispatching rule with GP</div>
+  <div class="gpt-controls">
+    <label>Objective <select data-obj><option value="meanFlow" selected>Mean flowtime</option><option value="meanWT">Mean weighted tardiness</option></select></label>
+    <label>Utilisation <select data-util><option value="0.85">0.85</option><option value="0.95" selected>0.95</option></select></label>
+    <label>Population size <input type="range" data-range="pop" min="20" max="150" step="10" value="60"> <output data-out="pop"></output></label>
+    <label>Generations <input type="range" data-range="gens" min="5" max="50" value="25"> <output data-out="gens"></output></label>
+    <label class="gpt-check"><input type="checkbox" data-rotate checked> Seed rotation (new training instance each generation)</label>
+  </div>
+  <div class="gjs-termpick"><span class="gpt-note">Terminal set:</span> <span data-terms></span></div>
+  <div class="demo-cols">
+    <div class="demo-col">
+      <div class="gpt-buttons"><button type="button" class="btn-action btn-action--primary" data-act="run">Evolve</button></div>
+      <p class="gpt-stats" data-status>Press <b>Evolve</b>. The default run takes about 5–15 seconds.</p>
+      <svg class="gpt-chart" data-plot role="img" aria-label="Best training fitness per generation"></svg>
+      <p class="gpt-note"><span class="gjs-key gjs-key--gp"></span> best individual's fitness, normalised by <span class="gjs-key gjs-key--ref"></span> PT+WINQ on the same training instance (= 1). Below 1 means better.</p>
+    </div>
+    <div class="demo-col">
+      <div class="gpt-formula gjs-formula" data-formula></div>
+      <svg class="gpt-tree" data-tree role="img" aria-label="Best evolved rule"></svg>
+      <p class="gpt-note"><b>Terminals used by the 10 best rules:</b></p>
+      <svg class="gpt-chart gjs-usage" data-usage role="img" aria-label="Terminal usage among the best rules"></svg>
+    </div>
+  </div>
+</div>
+
+<div class="gpt-try">
+  <b>Try this:</b>
+  <ul>
+    <li>Run with the defaults. Within a generation or two the best rule outperforms PT+WINQ on the training instance. Look at which terminals the best rules rely on: for flowtime, <code>PT</code> is in nearly every good rule and <code>WINQ</code> in most, while <code>W</code> and <code>rDD</code> are rarely used.</li>
+    <li>Switch the objective to <b>mean weighted tardiness</b>: now <code>W</code> appears in practically every good rule, and <code>rDD</code> appears too. GP identifies which features matter for each objective.</li>
+    <li>Untick <code>PT</code> and run again: without it, GP needs several generations even to match PT+WINQ, and the final rules are clearly worse (sufficiency of the terminal set).</li>
+    <li>Untick <b>seed rotation</b>: the run trains on one fixed instance, the "fixed training instance" design of Section 8. Test the result in Demo 6.</li>
+  </ul>
+</div>
+<p class="gjs-caveat"><i class="fas fa-exclamation-triangle" aria-hidden="true"></i> <b>Caveat:</b> the terminal usage patterns and convergence speed described here were observed in a few runs under the simulation set-up of this tutorial (Section 3). They may not hold for other shop configurations, objectives, terminal sets or GP parameter settings.</p>
+
 <h2 id="deploy">10. Design Step 5: Test and Deploy</h2>
 
 <p>A rule is only useful if it performs well on instances it has never seen. Before deployment, a GPHH rule is:</p>
@@ -446,7 +446,7 @@ redirect_from:
 </div>
 
 <div class="gpt-try">
-  <b>Try this:</b> test the example rule, which GP evolved for mean flowtime at utilisation 0.95: on these test instances it outperforms every manual rule at both utilisation levels. Then evolve your own rule in Demo 4 and test it here, or test a mean-flowtime rule on <b>mean weighted tardiness</b>: a rule is only as good as the objective it was trained for.
+  <b>Try this:</b> test the example rule, which GP evolved for mean flowtime at utilisation 0.95: on these test instances it outperforms every manual rule at both utilisation levels. Then evolve your own rule in Demo 5 and test it here, or test a mean-flowtime rule on <b>mean weighted tardiness</b>: a rule is only as good as the objective it was trained for.
 </div>
 <p class="gjs-caveat"><i class="fas fa-exclamation-triangle" aria-hidden="true"></i> <b>Caveat:</b> the example rule was selected from one of our runs and tested on 10 instances of this tutorial's set-up (Section 3). Its advantage over the manual rules may not hold in other shop configurations or objectives, and a different run may evolve a weaker rule.</p>
 
@@ -502,9 +502,9 @@ redirect_from:
   </div>
   <div class="gpt-q" data-q>
     <p><b>6.</b> A shop has low utilisation in the mornings and high utilisation in the afternoons. How should the training scenarios be chosen?</p>
-    <button type="button" class="gpt-chip" data-why="A rule trained only at low utilisation rarely encounters long queues, and performed worse at high utilisation in Demo 5.">Simulate only the low-utilisation mornings: it is cheaper</button>
+    <button type="button" class="gpt-chip" data-why="A rule trained only at low utilisation rarely encounters long queues, and performed worse at high utilisation in Demo 4.">Simulate only the low-utilisation mornings: it is cheaper</button>
     <button type="button" class="gpt-chip" data-correct data-why="Train on both scenarios (normalising each by a reference rule), so that the training data cover the conditions the rule will meet.">Include both low- and high-utilisation scenarios in training</button>
-    <button type="button" class="gpt-chip" data-why="Short runs have high variance and are dominated by the transient phase; in Demo 5 they led to over-optimistic training fitness and worse rules.">Use many very short simulation runs</button>
+    <button type="button" class="gpt-chip" data-why="Short runs have high variance and are dominated by the transient phase; in Demo 4 they led to over-optimistic training fitness and worse rules.">Use many very short simulation runs</button>
     <p class="gpt-feedback" data-feedback aria-live="polite"></p>
   </div>
   <div class="gpt-q" data-q>

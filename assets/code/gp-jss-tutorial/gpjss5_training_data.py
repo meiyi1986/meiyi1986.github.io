@@ -1,6 +1,6 @@
 """
-Demo 5: Train here, test there - choosing the training simulations
-==================================================================
+Demo 4: How the training instances affect generalisation
+========================================================
 
 From the interactive tutorial "Genetic Programming for Job Shop Scheduling"
 by Yi Mei: https://meiyi1986.github.io/tutorials/gp-jss-tutorial/

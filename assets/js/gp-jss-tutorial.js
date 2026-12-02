@@ -380,7 +380,7 @@
     });
   }
 
-  // Shared between demos: the best rule evolved in Demo 4 (used by Demo 5).
+  // Shared between demos: the best rule evolved in Demo 5 (used by Demo 6).
   var SHARED = { evolved: null, listeners: [] };
   var EXAMPLE_RULE = "PT * (PT * max(WKR * NINQ - WINQ, NOR + PT))";
 
@@ -541,7 +541,7 @@
     run();
   }
 
-  /* ========================================= Demo 4: evolve a dispatching rule */
+  /* ========================================= Demo 5: evolve a dispatching rule */
   function demoEvolve(root) {
     var getPop = bindRange(root, "pop"), getGens = bindRange(root, "gens");
     $(root, "[data-terms]").innerHTML = TERMINALS.map(function (t) {
@@ -592,7 +592,7 @@
   }
 
 
-  /* ========================== Demo 5: choosing the training simulations */
+  /* =========================== Demo 4: choosing the training instances */
   var TEST_UTILS = [0.8, 0.85, 0.9, 0.95, 0.97];
   var DESIGNS = {
     fixed:   { label: "Fixed training instance, utilisation 0.95", util: 0.95, rotate: false, jobs: 1000 },
@@ -662,7 +662,7 @@
   function demoDeploy(root) {
     var sel = $(root, "[data-which]");
     function options() {
-      sel.innerHTML = (SHARED.evolved ? '<option value="evolved">Your rule from Demo 4</option>' : "") +
+      sel.innerHTML = (SHARED.evolved ? '<option value="evolved">Your rule from Demo 5</option>' : "") +
         '<option value="example">Example rule evolved by GP (mean flowtime)</option><option value="custom">Type a rule…</option>';
     }
     options();

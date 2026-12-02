@@ -1,5 +1,5 @@
 """
-Demos 4 and 5: Evolve a dispatching rule with GP, then test it
+Demos 5 and 6: Evolve a dispatching rule with GP, then test it
 ==============================================================
 
 From the interactive tutorial "Genetic Programming for Job Shop Scheduling"
