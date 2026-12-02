@@ -30,6 +30,17 @@ author_profile: true
 - 仿真优化(Simulation Optimization)
 - 以及各种现实优化问题
 
+## 互动教程：快速了解我们的研究
+
+想更具体地了解我们在做什么？下面四个互动教程（英文）不需要任何背景知识，每个教程都可以在浏览器里直接运行演示，并附有可下载运行的Python代码：
+
+- [遗传编程（Genetic Programming）](/tutorials/gp-tutorial/)：计算机程序如何通过"进化"自动生成
+- [车间调度（Job Shop Scheduling）](/tutorials/jss-tutorial/)：静态与动态车间调度问题，以及调度规则
+- [遗传编程用于车间调度（GP for Job Shop Scheduling）](/tutorials/gp-jss-tutorial/)：用遗传编程超启发式自动学习调度规则
+- [基于遗传编程的可解释人工智能（Explainable AI by GP）](/tutorials/xgp-tutorial/)：如何让学到的模型简洁、可读、可信
+
+如果你对其中的内容感兴趣，欢迎在联系我时聊聊你的想法。
+
 ## 导师简介
 
 梅一现任新西兰惠灵顿维多利亚大学工程与计算机科学学院正教授（Professor）。他曾在**中国科学技术大学少年班**取得学士学位，中国科学技术大学计算机学院取得博士学位。其研究方向为演化（进化）计算与机器学习、调度与组合优化。他在各大演化计算顶级期刊（包括《IEEE Transactions on Pattern Analysis and Machine Intelligence (TPAMI)》、《IEEE Transactions on Evolutionary Computation (TEVC)》、《IEEE Transactions on Cybernetics (TCYB)》、《 IEEE Transactions on Emerging Topics in Computational Intelligence (TETCI)》、《Evolutionary Computation Journal (MIT Press)》以及人工智能顶会（AAAI，IJCAI）上发表多篇论文（总计发表{{ site.data.stats.publications.total_rounded }}余篇论文，谷歌学术总引用数超过{{ site.data.stats.scholar.citations_zh }}次，h-index {{ site.data.stats.scholar.h_index }}），出版专著1部，并曾荣获2017年IEEE Transactions on Evolutionary Computation Outstanding Paper Award。

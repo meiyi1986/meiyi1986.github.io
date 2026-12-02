@@ -6,6 +6,8 @@ excerpt: "A hands-on introduction to learning dispatching rules for dynamic job 
 author_profile: false
 redirect_from:
   - /gp-jss-tutorial/
+header:
+  image: "https://meiyi1986.github.io/images/tutorials/gp-jss-tutorial.png"
 ---
 
 <p class="theme-lead" data-code-base="/assets/code/gp-jss-tutorial/">A factory floor changes every minute: new orders arrive, machines finish jobs, priorities shift. Each time a machine becomes free, someone must decide <b>which waiting job goes next</b>. Simple <b>dispatching rules</b> make these decisions instantly, but designing a good rule by hand is hard. This tutorial shows how <b>genetic programming (GP)</b> can <b>learn</b> such rules automatically from simulation. It assumes no background in scheduling, evolutionary computation, GP or hyper-heuristics. Every idea comes with a demo you can play with, and every demo has a <b>Show Python code</b> button with a complete, commented program you can copy and run.</p>

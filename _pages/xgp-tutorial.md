@@ -6,6 +6,8 @@ excerpt: "A hands-on introduction to explainable AI and how genetic programming 
 author_profile: false
 redirect_from:
   - /xgp-tutorial/
+header:
+  image: "https://meiyi1986.github.io/images/tutorials/xgp-tutorial.png"
 ---
 
 <p class="theme-lead" data-code-base="/assets/code/xgp-tutorial/">Machine learning models now help decide who gets a loan, which patient is seen first and how a self-driving car brakes. When such a model makes a decision, we want to know <b>why</b>. This tutorial introduces <b>explainable artificial intelligence (XAI)</b> and shows how <b>genetic programming (GP)</b>, a branch of evolutionary computation, can learn models that people can actually read. It assumes no background in XAI, evolutionary computation or GP. Every idea comes with a demo you can play with, and every demo has a <b>Show Python code</b> button with a complete, commented program you can copy and run.</p>

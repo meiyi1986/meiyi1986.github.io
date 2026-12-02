@@ -19,6 +19,7 @@ redirect_from:
     <h2>I am recruiting PhD, MSc, Honours and Summer Research students</h2>
     <p class="announcement-cn"><span lang="zh-Hans">中国国家留学基金委（CSC）联合培养奖学金：请点击<a href="/vuw-csc/">这里</a>了解详情。</span></p>
     <p>If your interests align with my <a href="#research-interests">research themes</a>, please email me with your CV and transcripts.</p>
+    <p class="announcement-tutorials"><i class="fas fa-graduation-cap" aria-hidden="true"></i> New to the area? Try my <a href="#tutorials">interactive tutorials</a> first: no background needed, with demos you can run in your browser.</p>
   </div>
   <a class="announcement-action" href="mailto:yi.mei@ecs.vuw.ac.nz">Email me</a>
 </aside>

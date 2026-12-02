@@ -6,6 +6,8 @@ excerpt: "A hands-on introduction to job shop scheduling and dynamic job shop sc
 author_profile: false
 redirect_from:
   - /jss-tutorial/
+header:
+  image: "https://meiyi1986.github.io/images/tutorials/jss-tutorial.png"
 ---
 
 <p class="theme-lead" data-code-base="/assets/code/jss-tutorial/">Every factory, hospital, print shop and cloud data centre faces the same question many times a day: <b>which job should be done next, and where?</b> Good answers finish work sooner and keep promises to customers; poor answers create queues and missed deadlines. This tutorial introduces <b>job shop scheduling</b> from scratch, then shows what changes when jobs keep arriving in real time: <b>dynamic job shop scheduling</b>. No background is needed. Every idea comes with a demo, and the main demos have a <b>Show Python code</b> button with a complete program you can copy and run.</p>

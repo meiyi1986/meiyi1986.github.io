@@ -76,6 +76,10 @@
   {% if seo_author_twitter %}
     <meta name="twitter:creator" content="@{{ seo_author_twitter }}">
   {% endif %}
+{% elsif page.header.image %}
+  {% comment %}No site Twitter account: still give X/Twitter a large preview card (it reads title and description from the og: tags).{% endcomment %}
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="{% if page.header.image contains "://" %}{{ page.header.image }}{% else %}{{ page.header.image | prepend: "/images/" | prepend: base_path }}{% endif %}">
 {% endif %}
 
 {% if site.facebook %}

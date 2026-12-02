@@ -6,13 +6,15 @@ excerpt: "A hands-on introduction to evolutionary computation and genetic progra
 author_profile: false
 redirect_from:
   - /gp-tutorial/
+header:
+  image: "https://meiyi1986.github.io/images/tutorials/gp-tutorial.png"
 ---
 
 <p class="theme-lead" data-code-base="/assets/code/gp-tutorial/">Can a computer <b>write a program by itself</b>, just by being told what a good answer looks like? Genetic programming (GP) does exactly that, by borrowing a trick from nature: <b>evolution</b>. This tutorial assumes no background in evolutionary computation. Every idea comes with a demo you can play with in your browser, and every demo has a <b>Show Python code</b> button with a complete, commented program you can copy and run yourself.</p>
 
 <section class="home-stats page-highlights" aria-label="About this tutorial">
   <div class="home-stat"><span class="home-stat__value">~30 min</span><span class="home-stat__label">reading and playing time</span></div>
-  <div class="home-stat"><span class="home-stat__value">6</span><span class="home-stat__label">interactive demos</span></div>
+  <div class="home-stat"><span class="home-stat__value">5</span><span class="home-stat__label">interactive demos</span></div>
   <div class="home-stat"><span class="home-stat__value">Python</span><span class="home-stat__label">code for every demo, ready to copy and run</span></div>
   <div class="home-stat"><span class="home-stat__value">Beginner</span><span class="home-stat__label">high-school maths is enough</span></div>
 </section>
