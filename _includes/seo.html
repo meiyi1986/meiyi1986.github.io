@@ -118,9 +118,17 @@
       "@context" : "https://schema.org",
       "@type" : "{% if site.social.type %}{{ site.social.type }}{% else %}Person{% endif %}",
       "name" : {{ site.social.name | default: site.name | jsonify }},
+      {% if site.social.given_name %}"givenName" : {{ site.social.given_name | jsonify }},{% endif %}
+      {% if site.social.family_name %}"familyName" : {{ site.social.family_name | jsonify }},{% endif %}
+      {% if site.social.honorific_prefix %}"honorificPrefix" : {{ site.social.honorific_prefix | jsonify }},{% endif %}
       "url" : {{ seo_url | jsonify }},
+      {% if site.social.description %}"description" : {{ site.social.description | jsonify }},{% endif %}
       {% if site.social.job_title %}"jobTitle" : {{ site.social.job_title | jsonify }},{% endif %}
-      {% if site.author.employer %}"affiliation" : { "@type" : "CollegeOrUniversity", "name" : {{ site.author.employer | jsonify }} },{% endif %}
+      {% if site.author.employer %}"affiliation" : { "@type" : "CollegeOrUniversity", "name" : {{ site.author.employer | jsonify }}{% if site.social.employer_url %}, "url" : {{ site.social.employer_url | jsonify }}{% endif %} },
+      "worksFor" : { "@type" : "CollegeOrUniversity", "name" : {{ site.author.employer | jsonify }}{% if site.social.employer_url %}, "url" : {{ site.social.employer_url | jsonify }}{% endif %} },{% endif %}
+      {% if site.social.alumni_of %}"alumniOf" : { "@type" : "CollegeOrUniversity", "name" : {{ site.social.alumni_of | jsonify }} },{% endif %}
+      {% if site.social.knows_about %}"knowsAbout" : {{ site.social.knows_about | jsonify }},{% endif %}
+      {% if site.social.awards %}"award" : {{ site.social.awards | jsonify }},{% endif %}
       {% if site.og_image %}"image" : {{ site.og_image | prepend: "/images/" | prepend: seo_url | jsonify }},{% endif %}
       "sameAs" : {{ site.social.links | jsonify }}
     }

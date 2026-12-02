@@ -69,6 +69,34 @@ social:
     - "https://orcid.org/0000-0003-0682-1363"
     - "https://www.researchgate.net/profile/Yi-Mei-5"
     - "https://www.linkedin.com/in/yi-mei-0329b83b"
+    - "https://openalex.org/A5073282655"
+    - "https://dblp.org/pid/74/8046-1.html"
+  # Structured data (schema.org Person) for search engines and AI assistants.
+  # Edit these to change how your expertise is described to machines.
+  given_name             : "Yi"
+  family_name            : "Mei"
+  honorific_prefix       : "Prof."
+  description            : "Professor at Victoria University of Wellington specialising in genetic programming hyper-heuristics for dynamic scheduling and routing, evolutionary combinatorial optimisation, and explainable AI by genetic programming."
+  employer_url           : "https://www.wgtn.ac.nz/"
+  alumni_of              : "University of Science and Technology of China"
+  knows_about:
+    - "Genetic programming"
+    - "Hyper-heuristics"
+    - "Evolutionary computation"
+    - "Dynamic job shop scheduling"
+    - "Dispatching rules"
+    - "Arc routing"
+    - "Vehicle routing"
+    - "Combinatorial optimisation"
+    - "Explainable artificial intelligence"
+    - "Learning to optimise"
+    - "Automated algorithm design"
+    - "Multitask and transfer optimisation"
+  awards:
+    - "IEEE Transactions on Evolutionary Computation Outstanding Paper Award (2017)"
+    - "GECCO Best Paper Award (2022, 2023, 2024)"
+    - "EuroGP Best Paper Award (2022)"
+    - "Fellow of Engineering New Zealand"
 
 
 # Analytics

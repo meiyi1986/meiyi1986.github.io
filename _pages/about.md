@@ -4,7 +4,7 @@ title: "Prof. Yi Mei"
 layout: home
 body_class: home-page
 seo_title: "Prof. Yi Mei – Victoria University of Wellington"
-excerpt: "Professor at Victoria University of Wellington, researching evolutionary computation, genetic programming, machine learning and combinatorial optimisation."
+excerpt: "Yi Mei is a Professor at Victoria University of Wellington specialising in genetic programming hyper-heuristics for dynamic scheduling and routing, evolutionary combinatorial optimisation, and explainable AI by genetic programming."
 redirect_from: 
   - /about/
   - /about.html
@@ -148,7 +148,7 @@ redirect_from:
     <h2>Biography</h2>
   </div>
   <div class="bio-text">
-  <p>Yi Mei is a Professor at the School of Engineering and Computer Science, Victoria University of Wellington, Wellington, New Zealand.</p>
+  <p>Yi Mei is a Professor at the School of Engineering and Computer Science, Victoria University of Wellington, Wellington, New Zealand. He specialises in <b>genetic programming hyper-heuristics</b> that learn scheduling and routing heuristics for dynamic environments, such as <b>dynamic job shop scheduling</b> and <b>arc routing</b>; <b>evolutionary combinatorial optimisation</b>; and <b>explainable AI by genetic programming</b>. He is a co-author of the book <i>Genetic Programming for Production Scheduling: An Evolutionary Learning Approach</i> (Springer, 2021) and the lead author of the survey <i>Explainable Artificial Intelligence by Genetic Programming</i> (IEEE Transactions on Evolutionary Computation, 2023).</p>
   <p>His research interests include evolutionary computation for combinatorial optimisation, genetic programming, automatic algorithm design, explainable AI, multi-objective optimisation, transfer/multitask learning and optimisation. He has published in top journals in EC and Operations Research (OR) such as IEEE TEVC, IEEE TCYB, EJOR, IEEE Transactions on Services Computing, and ACM Transactions on Mathematical Software. He won an IEEE Transactions on Evolutionary Computation Outstanding Paper Award 2017, GECCO Best Paper Awards in 2022, 2023, 2024, the EuroGP Best Paper Award 2022, and the EvoStar Best Student Paper Award 2026.</p>
   <p>He is an Associate Editor of IEEE Transactions on Evolutionary Computation, IEEE Computational Intelligence Magazine, IEEE Transactions on Artificial Intelligence, IEEE Computational Intelligence Letters, Journal of Scheduling, and an Editorial Board Member/Associate Editor of four other international journals. He serves as the Chair of IEEE CIS Evolutionary Computation Technical Committee and Education Portal Subcommittee. He is the Chair of IEEE New Zealand Council. He was the Chair of the IEEE CIS Taskforce on Evolutionary Scheduling and Combinatorial Optimisation. He was the Chair of the IEEE CIS Travel Grant Subcommittee, a Vice-Chair of the IEEE CIS Emergent Technologies Technical Committee, a member of three IEEE CIS Task Forces and two IEEE CIS Technical Committees. He has been recognised as one of the Stanford University/Elsevier <b>World's Top 2% Scientists</b> since 2021. He is a <b>Fellow of Engineering New Zealand</b> and an IEEE Senior Member.</p>
   </div>
