@@ -523,6 +523,7 @@ header:
 <ul class="gpt-points">
   <li><b>The building blocks:</b> the <a href="/tutorials/jss-tutorial/">Job Shop Scheduling tutorial</a> and the <a href="/tutorials/gp-tutorial/">Genetic Programming tutorial</a> explain the problem and the method in more depth.</li>
   <li><b>Readable rules:</b> the <a href="/tutorials/xgp-tutorial/">Explainable AI by Genetic Programming tutorial</a> shows how to keep evolved rules small and interpretable.</li>
+  <li><b>The bigger picture:</b> <a href="/tutorials/emlco-tutorial/">Evolutionary Computation Meets Machine Learning for Combinatorial Optimisation</a> places GP hyper-heuristics among LLM-driven design, neural solvers and learning-guided search.</li>
   <li><b>Code:</b> <a href="https://github.com/meiyi1986/GPJSS">GPJSS</a> is a Java framework for evolving dispatching rules for dynamic job shop scheduling with GP.</li>
   <li><b>The book:</b> F. Zhang, S. Nguyen, Y. Mei and M. Zhang, <a href="https://doi.org/10.1007/978-981-16-4859-5">Genetic Programming for Production Scheduling: An Evolutionary Learning Approach</a> (Springer, 2021) covers everything here and much more.</li>
   <li><b>My research:</b> the <a href="/research/genetic-programming/">genetic programming research theme</a> lists our papers on GP for scheduling and routing.</li>

@@ -578,6 +578,7 @@ theme(
 <h3>Learning inside the optimiser</h3>
 <p>Every metaheuristic is built from components — how to initialise, which operator to apply, which neighbourhood to search, when to accept a move. Each is a decision that machine learning can make better than a fixed hand-designed choice, by learning from experience on many problem instances.</p>
 {fig(fig_plugins(), '<b>Figure 1.</b> Where learning plugs into an optimiser. Learned components (gold) replace hand-designed choices; at the highest level, automated algorithm design generates the whole optimiser.')}
+<p class="gpt-callout"><i class="fas fa-graduation-cap" aria-hidden="true"></i> <b>New to learning for optimisation?</b> Try the <a href="/tutorials/emlco-tutorial/">interactive tutorial on evolutionary computation meets machine learning for combinatorial optimisation</a>: evolve a TSP heuristic, train a surrogate and a heatmap, and compare operator-selection and parent-selection schemes in your browser.</p>
 <h3>Two complementary learners</h3>
 <p><b>Deep and reinforcement learning</b> learn flexible policies from data, while <b>genetic programming</b> learns compact, interpretable components. We study both and how they combine.</p>
 """,

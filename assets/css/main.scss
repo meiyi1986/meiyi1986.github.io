@@ -1280,6 +1280,9 @@ body {
   &.tutorial-card--gpjss { border-left-color: #5b7f3a; background: #f9fbf5; }
   &.tutorial-card--gpjss:hover, &.tutorial-card--gpjss:focus-visible { border-color: rgba(#5b7f3a, 0.55); border-left-color: #5b7f3a; }
   &.tutorial-card--gpjss .tutorial-card__go { color: #4a6a2e; }
+  &.tutorial-card--emlco { border-left-color: $mx-coral; background: #fcf8f6; }
+  &.tutorial-card--emlco:hover, &.tutorial-card--emlco:focus-visible { border-color: rgba($mx-coral, 0.55); border-left-color: $mx-coral; }
+  &.tutorial-card--emlco .tutorial-card__go { color: $mx-coral; }
   &.tutorial-card--xgp { border-left-color: $mx-amber; background: #fcfaf5; }
   &.tutorial-card--xgp:hover, &.tutorial-card--xgp:focus-visible { border-color: rgba($mx-amber, 0.6); border-left-color: $mx-amber; }
   &.tutorial-card--xgp .tutorial-card__go { color: #8a5d0c; }
@@ -2889,3 +2892,335 @@ $gjs-lines: ($mx-red, $mx-indigo, $mx-teal, $mx-amber, #7a4fa0, #2e8b57, $mx-cor
 
 /* In-page targets clear the sticky top menu when opened directly (e.g. /page/#section). */
 h2[id], h3[id], [id].content-section { scroll-margin-top: 5.5rem; }
+
+/* ======================================================================
+   EC meets ML for CO tutorial (/tutorials/emlco-tutorial/)
+   ====================================================================== */
+.eml-map { display: block; width: 100%; max-width: 360px; height: auto; margin: 0 auto 0.3rem; }
+.eml-map-bg { fill: #fbfcfb; stroke: $mx-line; }
+.eml-city { fill: #fff; stroke: $mx-teal-dark; stroke-width: 1.8; &.is-start { fill: $mx-amber; stroke: #8a5d0c; } &.is-visited { fill: #e8f2f0; } }
+.eml-city-lab { font-size: 9px; font-weight: 800; fill: $mx-ink; pointer-events: none; }
+.eml-tour { fill: none; stroke: $mx-teal; stroke-width: 2.2; stroke-linejoin: round; }
+.eml-tour--user { stroke: $mx-indigo; }
+.eml-tour--opt { stroke: $mx-ink; stroke-width: 1.4; stroke-dasharray: 5 4; }
+.eml-edge-p { stroke: $mx-amber; }
+.eml-edge-h { stroke: $mx-coral; }
+.eml-edge-w { stroke: $mx-indigo; }
+.eml-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; figure { margin: 0; } figcaption { text-align: center; color: $mx-muted; font-size: 0.78rem; } }
+.eml-formula code { word-break: break-word; }
+.eml-term { display: inline-flex; align-items: center; gap: 0.2rem; margin-right: 0.45rem; font-family: $monospace; font-weight: 700; cursor: pointer; }
+.eml-table {
+  width: 100%; margin: 0.4rem 0; border-collapse: collapse; font-size: 0.82rem;
+  th, td { padding: 0.28rem 0.45rem; border-bottom: 1px solid $mx-line; text-align: left; vertical-align: top; }
+  th { color: $mx-muted; font-size: 0.75rem; }
+  tr.is-ref td { background: #fff4dd; font-weight: 700; }
+  tr.is-out td { opacity: 0.35; }
+  td.is-best { color: #1e6b3a; font-weight: 800; background: #e3f3e8; }
+  .is-case { box-shadow: inset 0 0 0 2px $mx-amber; }
+  &--lex td, &--lex th { text-align: right; } &--lex td:first-child, &--lex th:first-child { text-align: left; }
+  &--compare td:first-child { font-weight: 700; white-space: nowrap; }
+}
+.eml-bar { fill: $mx-teal; &--b { fill: $mx-indigo; } }
+.eml-blab { font-size: 12px; fill: $mx-ink; font-weight: 700; }
+.eml-bval { font-size: 11px; fill: $mx-muted; }
+.eml-dot { fill: rgba($mx-indigo, 0.55); }
+.gpt-chart .gpt-line.eml-ref { stroke: #9aa5a8; stroke-dasharray: 5 4; }
+.gpt-chart .gpt-line.eml-l2 { stroke: $mx-amber; }
+.gpt-chart .gpt-line.eml-l3 { stroke: $mx-coral; }
+.eml-key { display: inline-block; width: 18px; height: 3px; vertical-align: middle; background: $mx-teal; &--2 { background: $mx-amber; } &--3 { background: $mx-coral; } &--ref { background: #9aa5a8; } }
+.eml-cards { @media (min-width: 900px) { grid-template-columns: repeat(3, minmax(0, 1fr)); } .gpt-card p { font-size: 0.86rem; } }
+.eml-feats { @media (min-width: 900px) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* EMLCO Demo 3: GP hyper-parameter grid (label | slider | value, aligned in columns) */
+.gpt-controls.eml-hp {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr));
+  gap: 0.45rem 1.5rem;
+  label { display: grid; grid-template-columns: 8.6rem 1fr 2.6em; gap: 0.4rem; font-size: 0.84rem; }
+  input[type="range"] { width: 100%; min-width: 0; }
+  output { text-align: right; }
+  .btn-action { justify-self: start; }
+  .eml-hp__btns { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  label select { grid-column: 2 / -1; }
+}
+@media (max-width: 30em) {
+  .gpt-controls.eml-hp { grid-template-columns: 1fr; gap: 0.3rem; }
+}
+
+
+/* EMLCO Demo 6: LLM as the variation operator */
+.eml-simnote { margin: 0 0 0.8rem; }
+.eml-llmsteps { margin: 0; padding-left: 1.3rem; font-size: 0.88rem; }
+.eml-llmsteps > li { margin-bottom: 0.6rem; }
+.eml-llmsteps p { margin: 0.2rem 0 0; }
+.eml-prompt {
+  margin: 0.25rem 0 0; padding: 0.5rem 0.65rem; max-height: 230px; overflow: auto;
+  white-space: pre-wrap; word-break: break-word; font-size: 0.72rem; line-height: 1.45;
+  background: #f6f8f7; border: 1px solid $mx-line; border-radius: 6px;
+}
+.eml-prompt--resp { background: #fff8ea; border-color: rgba($mx-amber, 0.45); }
+.eml-table--pop { font-size: 0.8rem; }
+.eml-table--pop td:first-child, .eml-table--pop td:last-child { text-align: center; white-space: nowrap; }
+.eml-table--pop tr.is-new td { background: #fff4dd; font-weight: 700; }
+.eml-w { color: $mx-muted; font-weight: 600; }
+
+
+/* Tutorial headings: the theme sizes h3 at 1em and h4 at 0.75em, below the 1.1rem body text.
+   Keep the hierarchy h2 (1.32rem) > h3 > h4 > body. */
+.archive--tutorial .page-card h3 { font-size: 1.2rem; line-height: 1.3; }
+.archive--tutorial .page-card h4 {
+  margin: 1.6rem 0 0.45rem; padding-left: 0.6rem; border-left: 3px solid $mx-teal;
+  color: $mx-ink; font-family: $mx-sans; font-size: 1.1rem; font-weight: 700; line-height: 1.35;
+}
+
+/* EMLCO: "go deeper" callout, styled like the caveat block */
+.eml-further {
+  margin: 0.8rem 0 1.2rem; padding: 0.6rem 0.85rem 0.5rem; border: 1px solid rgba($mx-indigo, 0.35); border-left: 4px solid $mx-indigo;
+  border-radius: 6px; background: #f6f8fc; color: #26324f; font-size: 0.86rem; line-height: 1.5;
+  i { color: $mx-indigo; }
+  .eml-further__title { margin: 0 0 0.35rem; }
+  ul { margin: 0; padding-left: 1.2rem; }
+  li { margin: 0.2rem 0; }
+}
+
+/* EMLCO: roadmap of the five ways EC and ML meet */
+.eml-roadmap { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 0.8rem 0 0.9rem; }
+@media (max-width: 760px) { .eml-roadmap { grid-template-columns: 1fr; } }
+.eml-roadmap__group {
+  padding: 0.85rem; border: 1px solid $mx-line; border-top: 5px solid $mx-teal; border-radius: 10px; background: #f6faf9;
+  display: flex; flex-direction: column; gap: 0.6rem;
+}
+.eml-roadmap__group--ml { border-top-color: $mx-coral; background: #fcf7f5; }
+.eml-roadmap__head { margin: 0 0 0.1rem; font-family: $mx-sans; line-height: 1.35;
+  > b { display: block; font-size: 1.12rem; color: $mx-teal-dark; }
+  > span { display: block; margin-top: 0.2rem; font-size: 0.84rem; color: $mx-muted; }
+}
+.eml-roadmap__group--ml .eml-roadmap__head > b { color: darken($mx-coral, 12%); }
+.page-card a.eml-road {
+  display: flex; gap: 0.75rem; align-items: flex-start; padding: 0.7rem 0.8rem; border: 1px solid $mx-line; border-radius: 8px;
+  background: #fff; color: $mx-ink; text-decoration: none; transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+  &:hover, &:focus-visible { border-color: $mx-teal; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.07); transform: translateY(-1px); color: $mx-ink; }
+}
+.eml-roadmap__group--ml a.eml-road:hover, .eml-roadmap__group--ml a.eml-road:focus-visible { border-color: $mx-coral; }
+.eml-road__num {
+  flex: 0 0 2.2rem; height: 2.2rem; border-radius: 50%; background: $mx-teal; color: #fff;
+  font-family: $mx-sans; font-size: 1.15rem; font-weight: 800; line-height: 2.2rem; text-align: center;
+}
+.eml-roadmap__group--ml .eml-road__num { background: $mx-coral; }
+.eml-road__body { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; }
+.eml-road__title { font-family: $mx-sans; font-size: 1.02rem; font-weight: 700; line-height: 1.3; i { color: $mx-muted; margin-right: 0.15rem; } }
+.eml-road__text { font-size: 0.86rem; line-height: 1.45; color: #3c474b; }
+.eml-road__demo { align-self: flex-start; margin-top: 0.2rem; padding: 0.05rem 0.5rem; border-radius: 999px; background: #eef3f2; color: $mx-teal-dark; font-size: 0.74rem; font-weight: 600; }
+.eml-roadmap__foot { font-size: 0.92rem; }
+
+/* EMLCO: "How to use this demo" instructions at the top of each demo */
+.eml-howto {
+  margin: 0.2rem 0 0.9rem; padding: 0.55rem 0.85rem 0.45rem; border: 1px solid rgba($mx-teal, 0.3); border-left: 4px solid $mx-teal;
+  border-radius: 6px; background: #f3f9f8; font-size: 0.86rem; line-height: 1.5;
+  i { color: $mx-teal; }
+  .eml-howto__title { margin: 0 0 0.3rem; }
+  ol { margin: 0; padding-left: 1.3rem; }
+  li { margin: 0.2rem 0; }
+}
+
+
+/* EMLCO Demo 1: step-by-step construction */
+.eml-step { margin-top: 1rem; padding: 0.8rem 0.9rem 0.6rem; border: 1px solid $mx-line; border-top: 4px solid $mx-teal; border-radius: 8px; background: #f8fbfa; }
+.eml-step__title { margin: 0 0 0.3rem; font-family: $mx-sans; font-size: 1rem; i { color: $mx-teal-dark; } }
+.eml-step__text { margin: 0 0 0.6rem; font-size: 0.86rem; line-height: 1.5; }
+.eml-step .gpt-buttons { align-items: center; }
+.eml-step__head { margin: 0.4rem 0 0.2rem; text-align: center; font-family: $mx-sans; font-size: 0.86rem; font-weight: 700; color: $mx-teal-dark; }
+.eml-step__head--nn { color: darken($mx-coral, 12%); }
+.eml-tour--nn { stroke: $mx-coral; }
+.eml-next { stroke: $mx-ink; stroke-width: 2; stroke-dasharray: 6 4; }
+.eml-skip { stroke: $mx-coral; stroke-width: 1.6; stroke-dasharray: 1.5 3.5; stroke-linecap: round; }
+.eml-city.is-current { stroke: $mx-ink; stroke-width: 3.4; }
+.eml-table--step { font-size: 0.8rem; caption { caption-side: top; text-align: left; font-size: 0.8rem; color: $mx-muted; padding-bottom: 0.25rem; } }
+.eml-table--step tr.is-chosen td { background: #e3f2ef; font-weight: 700; }
+
+/* EMLCO: map sizes chosen so the two demo columns have similar heights */
+.eml-map--s { max-width: 290px; }
+.eml-map--l { max-width: 400px; }
+.eml-map--xl { max-width: 520px; }
+.gpt-demo[data-demo="aco"] .eml-map { max-width: 330px; }
+.eml-step__formula { margin: 0.6rem 0 1.1rem; font-size: 0.84rem; code { word-break: break-word; } }
+/* step panel: the two maps and the candidate table side by side */
+.eml-step__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.3fr); gap: 0.9rem; align-items: start; margin-bottom: 0.7rem;
+  .eml-fig { margin: 0; }
+  .eml-map { max-width: none; width: 100%; }
+  .eml-tcap { margin-top: 0; }
+}
+@media (max-width: 1199px) { .eml-step__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); .eml-step__cands { grid-column: 1 / -1; } } }
+@media (max-width: 560px) { .eml-step__grid { grid-template-columns: 1fr; } }
+.gpt-demo[data-demo="heatmap"] .gpt-check { display: flex; align-items: center; justify-content: center; gap: 0.4rem; margin: 0.2rem 0; input { display: inline-block; margin: 0; } }
+
+/* EMLCO: the evolved formula beside its tree; the tree sits in a fixed-size box */
+.eml-treerow { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.5rem;
+  margin-top: 0.6rem; padding-top: 0.6rem; border-top: 1px dashed $mx-line;
+  .eml-treerow__text { flex: 1 1 260px; min-width: 0; }
+  .eml-formula { margin-top: 0; }
+}
+.eml-treefig { flex: 1.6 1 380px; min-width: 0; margin: 0; }
+.eml-treebox { height: 320px; display: flex; align-items: center; justify-content: center; overflow: hidden;
+  svg { display: block; width: 100%; height: 100%; margin: 0; }
+}
+
+
+/* EMLCO: figures with captions below, tables with captions above */
+.eml-fig, .eml-treefig { display: block; margin: 0 0 0.5rem; }
+.eml-fig > figcaption, .eml-treefig > figcaption, .eml-pair figcaption { display: block; width: 100%; margin: 0.15rem 0 0; padding: 0; font-family: $mx-sans; font-size: 0.8rem; line-height: 1.4; color: $mx-muted; text-align: center; }
+.eml-tcap { margin: 0.5rem 0 0.25rem; font-size: 0.8rem; line-height: 1.4; color: $mx-muted; font-weight: 600; }
+.eml-step__nn { color: darken($mx-coral, 12%); }
+
+/* EMLCO: legends drawn inside figures */
+.eml-legend-bg { fill: #fff; fill-opacity: 0.92; stroke: $mx-line; }
+.eml-legend-text { font-size: 11px; fill: $mx-ink; font-family: $mx-sans; }
+.eml-legend path, .eml-legend line { fill: none; }
+
+/* EMLCO: placeholders that hold a figure's size before its content exists */
+.eml-ph { fill: #f6f8f7; stroke: $mx-line; stroke-dasharray: 5 4; }
+.eml-ph-text { font-size: 13px; fill: $mx-muted; font-family: $mx-sans; }
+.eml-table--pop tr.is-empty td { color: $mx-muted; font-style: italic; }
+.gpt-demo[data-code^="emlco"] {
+  [data-status] { min-height: 2.9em; }
+  [data-test] { min-height: 6.4em; }
+  [data-smsg] { min-height: 6.6em; }
+  .eml-steptable { min-height: 262px; }
+  .eml-prompt { min-height: 232px; }
+  [data-s4] { min-height: 4.6em; }
+}
+.eml-treefig > figcaption { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 600px) { .eml-treebox { height: 210px; } .eml-treefig > figcaption { white-space: normal; } }
+
+/* EMLCO: in-text citations, set apart from the main text (author–year in brackets) */
+.archive--tutorial cite.eml-cite {
+  font-style: normal; font-family: $mx-sans; font-size: 0.8em; color: $mx-muted; white-space: normal;
+  a { color: $mx-teal-dark; text-decoration: none; border-bottom: 1px dotted rgba($mx-teal-dark, 0.5); }
+  a:hover, a:focus-visible { border-bottom-style: solid; }
+}
+/* EMLCO: reference-list entries (author (year). title. venue.) */
+.eml-ref { font-family: $mx-sans; font-size: 0.88em; color: #3c474b; }
+.eml-ref__au { font-weight: 600; }
+/* EMLCO: design-question tables in Section 2.2 */
+.eml-table--design { font-size: 0.86rem;
+  th[scope="rowgroup"], th[scope="row"] { width: 16%; vertical-align: top; background: #f3f8f7; color: $mx-teal-dark; font-family: $mx-sans; text-align: left; border-right: 1px solid $mx-line; }
+  th[scope="row"] { width: 20%; }
+  &.eml-table--rows td:first-of-type { width: auto; }
+  th small { display: block; margin-top: 0.2rem; font-weight: 400; color: $mx-muted; font-size: 0.78rem; }
+  td { vertical-align: top; line-height: 1.5; }
+  td:first-of-type { width: 20%; }
+}
+
+/* EMLCO Demo 3: training vs deployment stages */
+.eml-stage { margin: 1rem 0 0; padding: 0.75rem 0.9rem 0.6rem; border: 1px solid $mx-line; border-left: 5px solid $mx-teal; border-radius: 8px; background: #fff; }
+.eml-stage--test { border-left-color: $mx-coral; }
+.eml-stage__head { margin: 0 0 0.2rem; font-family: $mx-sans; font-size: 1rem; line-height: 1.4;
+  i { margin: 0 0.15rem 0 0.25rem; color: $mx-teal-dark; }
+}
+.eml-stage__tag { display: inline-block; padding: 0.05rem 0.55rem; border-radius: 999px; background: $mx-teal; color: #fff; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.02em; vertical-align: 1px; }
+.eml-stage--test .eml-stage__tag { background: $mx-coral; }
+.eml-stage--test .eml-stage__head i { color: darken($mx-coral, 12%); }
+.eml-stage__sub { margin: 0 0 0.7rem; color: $mx-muted; font-size: 0.86rem; line-height: 1.45; }
+.eml-stage .eml-formula { margin: 0.2rem 0 0.7rem; }
+.eml-stage .eml-treefig { margin: 0; }
+.eml-stage .eml-treebox { height: 289px; }
+.eml-stage--test .eml-step { margin-top: 0.4rem; }
+
+
+/* EMLCO 2.1: visual fitness example: text left, figure right, one figure column width for all rows */
+.eml-ex { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 460px); gap: 0.6rem 1.6rem; align-items: center; margin: 0.6rem 0 1.1rem;
+  .eml-ex__text p { margin: 0 0 0.6rem; } .eml-ex__text > :last-child { margin-bottom: 0; }
+}
+@media (max-width: 900px) { .eml-ex { grid-template-columns: 1fr; } }
+.eml-ex__fig { margin: 0; .gpt-chart { display: block; width: 100%; height: auto; } }
+.eml-vx-map { max-width: 300px; }
+.eml-ex__pair .eml-map { max-width: none; }
+.eml-ex__list { margin: 0 0 0.6rem; padding-left: 0; list-style: none;
+  li { position: relative; margin: 0.3rem 0; padding-left: 1.3rem; }
+}
+.eml-ex__key { position: absolute; left: 0; top: 0.55em; width: 0.9rem; height: 0; border-top: 2.5px dotted $mx-coral; }
+.eml-ex__key--ev { border-top: 2px dashed $mx-ink; }
+.eml-vx-avg { stroke: #b9c3c1; stroke-width: 0.8; }
+.eml-vx-nn { stroke: $mx-coral; stroke-width: 2; stroke-dasharray: 2 3; stroke-linecap: round; }
+.eml-vx-t { font-family: $mx-sans; font-size: 11.5px; fill: $mx-ink; }
+.eml-vx-s { font-family: $mx-sans; font-size: 10.5px; fill: $mx-muted; }
+.eml-vx-b { font-weight: 700; }
+.eml-vx-v { font-family: $mx-sans; font-size: 10px; fill: $mx-ink; }
+.eml-vx-cnn { fill: $mx-coral; } .eml-vx-cev { fill: $mx-ink; }
+.eml-vx-good { fill: $mx-teal; } .eml-vx-bad { fill: $mx-coral; } .eml-vx-neutral { fill: #9aa5a3; }
+.eml-vx-grid { stroke: #e6ecea; stroke-width: 1; }
+.eml-vx-ref { stroke: $mx-ink; stroke-width: 1.3; stroke-dasharray: 5 4; }
+.eml-vx-mean { stroke: $mx-teal-dark; stroke-width: 2; }
+.eml-stage__note { margin: 0.5rem 0 0.4rem; font-size: 0.88rem; }
+
+/* EMLCO Demo 5 deployment: classic vs evolved penalised edges, and the convergence on that instance */
+.eml-gls-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.3fr); gap: 0.9rem; align-items: start;
+  .eml-fig { margin: 0; } .eml-map { max-width: none; width: 100%; }
+}
+@media (max-width: 1199px) { .eml-gls-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); .eml-fig:last-child { grid-column: 1 / -1; } .gpt-chart { max-width: 420px; margin: 0 auto; } } }
+@media (max-width: 560px) { .eml-gls-grid { grid-template-columns: 1fr; } }
+/* Demo 5: three clearly different hues. Evolved utility = teal, classic utility = purple, penalised edges = orange. */
+$eml-classic: #8e44ad; $eml-pen: #f08c00;
+.eml-tour--classic { stroke: $eml-classic; }
+.eml-edge-pen { stroke: $eml-pen; }
+.eml-gls-c { color: $eml-classic; }
+.gpt-demo[data-demo="gls"] .gpt-chart .gpt-line.eml-l2 { stroke: $eml-classic; } .eml-gls-e { color: $mx-teal-dark; }
+
+/* EMLCO 2.1: one block per fitness-evaluation step */
+.eml-fstep { margin: 0.9rem 0; padding: 0.7rem 0.9rem 0.8rem; border: 1px solid $mx-line; border-left: 5px solid $mx-teal; border-radius: 8px; background: #fbfdfc;
+  .eml-ex { margin: 0; }
+}
+.eml-fstep__head { margin: 0 0 0.5rem; font-family: $mx-sans; font-size: 1.02rem; color: $mx-ink; }
+.eml-fstep__num { display: inline-block; margin-right: 0.35rem; padding: 0.05rem 0.55rem; border-radius: 999px; background: $mx-teal; color: #fff; font-size: 0.78rem; font-weight: 700; vertical-align: 1px; }
+.eml-fstep__rule { padding: 0.45rem 0.65rem; border-radius: 6px; background: #eef5f3; font-size: 0.92rem; }
+
+/* EMLCO Section 5: when each strategy learns */
+.eml-table--when td:nth-of-type(2) { width: 12%; font-size: 0.8rem; line-height: 1.6; }
+.eml-when { display: inline-block; padding: 0 0.4rem; border-radius: 999px; font-family: $mx-sans; font-size: 0.74rem; font-weight: 700; white-space: nowrap;
+  &--off { background: #e6eef9; color: $mx-indigo; } &--on { background: #e3f3ef; color: $mx-teal-dark; }
+}
+
+/* EMLCO Demo 6: two charts (400 x 324) and the map (324 x 324) in one row; columns in proportion to the
+   figures' widths so all three are the same height */
+.eml-aos-grid { display: grid; grid-template-columns: minmax(0, 400fr) minmax(0, 400fr) minmax(0, 324fr); gap: 0.9rem; align-items: start; margin-top: 0.6rem;
+  .eml-fig { margin: 0; } .gpt-chart, .eml-map { display: block; width: 100%; max-width: none; }
+}
+@media (max-width: 1099px) { .eml-aos-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); .eml-fig:last-child { grid-column: 1 / -1; } .eml-map { max-width: 340px; margin: 0 auto; } } }
+@media (max-width: 560px) { .eml-aos-grid { grid-template-columns: 1fr; } }
+
+/* EMLCO Demo 7: charts (400 x 324) and maps (324 x 324) in equal-height rows; columns in proportion to the figures' widths */
+.eml-hm-grid { display: grid; gap: 0.9rem; align-items: start; margin-top: 0.6rem;
+  .eml-fig { margin: 0; } .gpt-chart, .eml-map { display: block; width: 100%; max-width: none; }
+}
+.eml-hm-grid--train { grid-template-columns: minmax(0, 400fr) minmax(0, 324fr); max-width: 820px; }
+.eml-hm-grid--test { grid-template-columns: minmax(0, 324fr) minmax(0, 324fr) minmax(0, 400fr); }
+@media (max-width: 1099px) { .eml-hm-grid--test { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); .eml-fig:last-child { grid-column: 1 / -1; } .gpt-chart { max-width: 480px; margin: 0 auto; } } }
+@media (max-width: 560px) { .eml-hm-grid--train, .eml-hm-grid--test { grid-template-columns: 1fr; } }
+/* Demo 7: classic 1/d^beta in purple (chart line and tour), as in Demo 5 */
+.gpt-demo[data-demo="heatmap"] .gpt-chart .gpt-line.eml-l2 { stroke: $eml-classic; }
+
+/* Section 6.2: learning which part of a solution to change */
+.eml-rb-hull { stroke-width: 26; stroke-linejoin: round; opacity: 0.22;
+  &.eml-rb--a { fill: $mx-teal; stroke: $mx-teal; }
+  &.eml-rb--b { fill: $mx-amber; stroke: $mx-amber; }
+  &.eml-rb--c { fill: #9aa5a3; stroke: #9aa5a3; } }
+.eml-rb-lab { font-family: $mx-sans; font-size: 20px; font-weight: 800; paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; }
+.eml-rb-lab--a { fill: $mx-teal-dark; } .eml-rb-lab--b { fill: #8a5d0c; } .eml-rb-lab--c { fill: #5f6b69; }
+.eml-ex__key.eml-rb-key--a, .eml-ex__key.eml-rb-key--b, .eml-ex__key.eml-rb-key--c { top: 0.25em; height: 0.8rem; width: 0.8rem; border: 0; border-radius: 50%; opacity: 0.45; }
+.eml-rb-key--a { background: $mx-teal; } .eml-rb-key--b { background: $mx-amber; } .eml-rb-key--c { background: #9aa5a3; }
+.eml-rb-ax { font-family: $mx-sans; font-size: 15px; fill: $mx-muted; }
+.eml-rb-dot { fill: $mx-teal; opacity: 0.45; }
+.eml-rb-halo { fill: $mx-teal; opacity: 0.3; }
+.eml-rb-line { fill: none; stroke-width: 2.2; stroke-linejoin: round; }
+.eml-rb-line--learned { stroke: $mx-teal; }
+.eml-rb-line--random { stroke: #9aa5a3; stroke-dasharray: 5 4; }
+.eml-rb-line--best { stroke: $mx-ink; stroke-width: 1.6; stroke-dasharray: 2 3; }
+.eml-rb-formula { font-family: $mx-sans; font-weight: 700; background: #f3f7f6; border-radius: 6px; padding: 0.4rem 0.7rem; }
+
+/* Section 6.3: learned repair on maximum independent set */
+.eml-gn-edge { stroke: #9fb0ad; stroke-width: 1.4; }
+.eml-gn-conf { stroke: $mx-coral; stroke-width: 2.6; }
+.eml-gn { fill: #fff; stroke: $mx-teal-dark; stroke-width: 1.5; &.is-in { fill: $mx-teal; } }
+.eml-gn-p { fill: $mx-teal-dark; }
+.eml-gn-flip { fill: none; stroke: $mx-amber; stroke-width: 1.6; stroke-dasharray: 3 2; }
+.eml-gb--random { fill: #9aa5a3; } .eml-gb--hand { fill: $mx-ink; } .eml-gb--learned { fill: $mx-teal; }

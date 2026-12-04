@@ -56,6 +56,15 @@ author_profile: true
   </article>
   <article class="repo-card repo-card--featured">
     <div class="repo-card__head">
+      <i class="fas fa-project-diagram" aria-hidden="true"></i>
+      <a class="repo-card__name" href="/tutorials/emlco-tutorial/">Evolutionary Computation Meets Machine Learning for Combinatorial Optimisation: An Interactive Tutorial</a>
+      <span class="repo-card__lang repo-card__lang--video">Interactive</span>
+    </div>
+    <p>Based on our GECCO 2026 tutorial with Günther Raidl and extended with recent work: GP-evolved heuristics, surrogates and lexicase selection, LLM-driven algorithm design, adaptive operator selection, learned heatmaps, neural solvers and learning-guided search.</p>
+    <div class="repo-card__foot"><span class="repo-card__badges"></span><span class="repo-card__links"><a href="/tutorials/emlco-tutorial/">Start the tutorial</a></span></div>
+  </article>
+  <article class="repo-card repo-card--featured">
+    <div class="repo-card__head">
       <i class="fab fa-github" aria-hidden="true"></i>
       <a class="repo-card__name" href="https://github.com/meiyi1986/tutorials">AI &amp; Optimisation Notebooks</a>
       <span class="repo-card__lang repo-card__lang--jupyter-notebook">Jupyter Notebook</span>

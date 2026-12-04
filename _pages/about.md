@@ -137,6 +137,14 @@ redirect_from:
         <span class="tutorial-card__foot"><span class="tutorial-card__go">Start the tutorial <i class="fas fa-arrow-right" aria-hidden="true"></i></span><span class="tutorial-card__meta">9 demos · Python code · quiz</span></span>
       </span>
     </a>
+    <a class="tutorial-card tutorial-card--emlco" href="/tutorials/emlco-tutorial/">
+      <span class="tutorial-card__art" aria-hidden="true"><svg class="theme-svg" viewBox="0 0 160 110"><polyline points="14,78 34,52 66,60 94,44 126,56 148,48 150,88 120,98 80,92 44,100 14,78" class="tut-x-front" fill="none"/><circle cx="14" cy="78" r="4" class="tut-g--1"/><circle cx="34" cy="52" r="4" class="tut-g--1"/><circle cx="66" cy="60" r="4" class="tut-g--1"/><circle cx="94" cy="44" r="4" class="tut-g--1"/><circle cx="126" cy="56" r="4" class="tut-g--1"/><circle cx="148" cy="48" r="4" class="tut-g--1"/><circle cx="150" cy="88" r="4" class="tut-g--1"/><circle cx="120" cy="98" r="4" class="tut-g--1"/><circle cx="80" cy="92" r="4" class="tut-g--1"/><circle cx="44" cy="100" r="4" class="tut-g--1"/><line x1="80" y1="14" x2="58" y2="34" class="svg-edge"/><line x1="80" y1="14" x2="102" y2="34" class="svg-edge"/><circle cx="80" cy="14" r="9" class="svg-fn"/><circle cx="58" cy="34" r="8" class="svg-term"/><circle cx="102" cy="34" r="8" class="svg-term"/></svg></span>
+      <span class="tutorial-card__body">
+        <span class="tutorial-card__title">Evolutionary Computation Meets Machine Learning for Combinatorial Optimisation</span>
+        <span class="tutorial-card__desc">How evolution learns heuristics and how learning improves search: GP-evolved heuristics, surrogates and lexicase selection, LLM-driven design, operator selection, heatmaps and neural solvers.</span>
+        <span class="tutorial-card__foot"><span class="tutorial-card__go">Start the tutorial <i class="fas fa-arrow-right" aria-hidden="true"></i></span><span class="tutorial-card__meta">7 demos · Python code · quiz</span></span>
+      </span>
+    </a>
   </div>
   <a class="text-link" href="/resources/#tutorials">More tutorials, notebooks &amp; talks <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
 </section>
