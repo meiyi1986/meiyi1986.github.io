@@ -856,7 +856,9 @@
     var sx = 44, sy = 52, r = 16, w = Math.max(1, leafX) * sx + 8, h = (depth(tree) + 1) * sy;
     svg.setAttribute("viewBox", "0 0 " + w + " " + h);
     // scale the tree to fit its fixed-size box, so the layout does not jump between generations
-    var box = svg.parentNode, bw = (box && box.clientWidth) || 600, bh = (box && box.clientHeight) || 320, sc = Math.min(1.3, bw / w, bh / h);
+    var box = svg.parentNode, bw = (box && box.clientWidth) || 600, bh = (box && parseFloat(getComputedStyle(box).minHeight)) || 320, sc = Math.min(1.05, bw / w, bh / h);
+    // never shrink the labels below about 10 px: a deep tree makes its box taller, a wide one scrolls sideways
+    sc = Math.max(sc, bw < 500 ? 0.8 : 0.85);
     svg.style.maxWidth = "none"; svg.style.width = Math.floor(w * sc) + "px"; svg.style.height = Math.floor(h * sc) + "px";
     function X(n) { return 4 + n._x * sx + sx / 2; }
     function Y(n) { return r + 6 + n._d * sy; }
@@ -870,7 +872,10 @@
   }
   function lineChart(svg, series, o) {
     clear(svg);
-    var W = fitWidth(svg, o.W || 520), H = o.H || 230, L = 52, R = 10, Tp = 10, B = 32;
+    var W0 = o.W || 520, W = fitWidth(svg, W0), H = o.H || 230, L = 52, R = 10, Tp = 10, B = 32;
+    // Tall charts sit beside a map of the same height: when drawn narrower, keep their proportions so the
+    // two still line up. Short, wide charts keep their height instead, so they do not get squashed.
+    if (W !== W0 && H / W0 >= 0.6) H = Math.round(H * W / W0);
     var LG = o.legend ? 18 * legendRows(o.legend, W - R - 8).length : 0;
     svg.setAttribute("viewBox", "0 0 " + W + " " + H);
     var xs = [], ys = [];
@@ -904,12 +909,12 @@
     if (o.legend) legend(svg, o.legend, W - R, Tp + 3);
     return { X: X, Y: Y };
   }
-  // On a narrow screen a chart drawn 520 units wide would shrink its 11 px text to 6 px or less. When the
-  // chart's box is clearly narrower than its nominal width, draw it at the box's own pixel width instead,
-  // so the text keeps its size (the data and scales are the same; only the drawing is narrower).
+  // Draw each chart at its box's own pixel width, so that its 11 px text stays 11 px on every screen and in
+  // every demo: scaled to fit, a 520-unit chart would shrink the text to 6 px on a phone or grow it to 15 px
+  // on a wide screen (the data and scales are the same; only the drawing is narrower or wider).
   function fitWidth(svg, W) {
     var cw = svg.getBoundingClientRect ? svg.getBoundingClientRect().width : 0;
-    return cw > 0 && cw < 0.85 * W ? Math.max(240, Math.round(cw)) : W;
+    return cw > 0 ? Math.max(240, Math.round(cw)) : W;
   }
   // Legend items laid out in as many rows as needed to fit maxW: returns [[index, ...], ...].
   function legendWidth(it) { return 24 + it.label.length * 5.9; }

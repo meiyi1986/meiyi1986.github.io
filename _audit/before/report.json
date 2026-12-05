@@ -1,0 +1,419 @@
+{
+ "report": {
+  "375": {
+   "docW": 375,
+   "vw": 375,
+   "items": [
+    {
+     "name": "fig01",
+     "sec": "1.1 Combinatorial optimisation in a nutshell",
+     "w": 309,
+     "h": 202
+    },
+    {
+     "name": "fig02",
+     "sec": "1.2 Learning meets optimisation",
+     "w": 309,
+     "h": 186
+    },
+    {
+     "name": "fig03",
+     "sec": "2. Genetic Programming Learns a Construction Heuristic",
+     "w": 309,
+     "h": 167
+    },
+    {
+     "name": "fig04",
+     "sec": "Fitness: how good is a heuristic?",
+     "w": 274,
+     "h": 369
+    },
+    {
+     "name": "fig05",
+     "sec": "Fitness: how good is a heuristic?",
+     "w": 274,
+     "h": 232
+    },
+    {
+     "name": "fig06",
+     "sec": "Fitness: how good is a heuristic?",
+     "w": 274,
+     "h": 215
+    },
+    {
+     "name": "fig07",
+     "sec": "Fitness: how good is a heuristic?",
+     "w": 274,
+     "h": 99
+    },
+    {
+     "name": "fig08",
+     "sec": "Fitness: how good is a heuristic?",
+     "w": 309,
+     "h": 152
+    },
+    {
+     "name": "fig09",
+     "sec": "3.1 Guided local search in a nutshell",
+     "w": 309,
+     "h": 135
+    },
+    {
+     "name": "fig10",
+     "sec": "4. Large Language Models Replace the Genetic Operators",
+     "w": 309,
+     "h": 183
+    },
+    {
+     "name": "fig11",
+     "sec": "Example: learning where to rebuild a tour",
+     "w": 274,
+     "h": 214
+    },
+    {
+     "name": "fig12",
+     "sec": "Example: learning where to rebuild a tour",
+     "w": 274,
+     "h": 215
+    },
+    {
+     "name": "fig13",
+     "sec": "Example: learning where to rebuild a tour",
+     "w": 274,
+     "h": 189
+    },
+    {
+     "name": "demo1-tsp",
+     "sec": "1.1 Combinatorial optimisation in a nutshell",
+     "w": 309,
+     "h": 1830
+    },
+    {
+     "name": "demo2-aco",
+     "sec": "1.2 Learning meets optimisation",
+     "w": 309,
+     "h": 1593
+    },
+    {
+     "name": "demo3-gp",
+     "sec": "Fitness: how good is a heuristic?",
+     "w": 309,
+     "h": 5540
+    },
+    {
+     "name": "demo4-gls",
+     "sec": "3.2 Example: GP learns the GLS utility function for the TSP",
+     "w": 309,
+     "h": 4530
+    },
+    {
+     "name": "demo5-llm",
+     "sec": "4. Large Language Models Replace the Genetic Operators",
+     "w": 309,
+     "h": 2651
+    },
+    {
+     "name": "demo6-aos",
+     "sec": "5. Machine Learning Selects, Composes and Configures EC Solvers",
+     "w": 309,
+     "h": 2293
+    },
+    {
+     "name": "demo7-heatmap",
+     "sec": "How a heatmap is obtained",
+     "w": 309,
+     "h": 3436
+    },
+    {
+     "name": "demo8-rebuild",
+     "sec": "Example: learning where to rebuild a tour",
+     "w": 309,
+     "h": 2892
+    },
+    {
+     "name": "demo9-llmx",
+     "sec": "Example: an LLM as the crossover operator for the TSP",
+     "w": 309,
+     "h": 2545
+    }
+   ]
+  },
+  "768": {
+   "docW": 768,
+   "vw": 768,
+   "items": [
+    {
+     "name": "fig01",
+     "sec": "1.1 Combinatorial optimisation in a nutshell",
+     "w": 694,
+     "h": 374
+    },
+    {
+     "name": "fig02",
+     "sec": "1.2 Learning meets optimisation",
+     "w": 694,
+     "h": 386
+    },
+    {
+     "name": "fig03",
+     "sec": "2. Genetic Programming Learns a Construction Heuristic",
+     "w": 694,
+     "h": 272
+    },
+    {
+     "name": "fig04",
+     "sec": "Fitness: how good is a heuristic?",
+     "w": 656,
+     "h": 366
+    },
+    {
+     "name": "fig05",
+     "sec": "Fitness: how good is a heuristic?",
+     "w": 656,
+     "h": 374
+    },
+    {
+     "name": "fig06",
+     "sec": "Fitness: how good is a heuristic?",
+     "w": 656,
+     "h": 422
+    },
+    {
+     "name": "fig07",
+     "sec": "Fitness: how good is a heuristic?",
+     "w": 656,
+     "h": 166
+    },
+    {
+     "name": "fig08",
+     "sec": "Fitness: how good is a heuristic?",
+     "w": 694,
+     "h": 263
+    },
+    {
+     "name": "fig09",
+     "sec": "3.1 Guided local search in a nutshell",
+     "w": 694,
+     "h": 224
+    },
+    {
+     "name": "fig10",
+     "sec": "4. Large Language Models Replace the Genetic Operators",
+     "w": 694,
+     "h": 309
+    },
+    {
+     "name": "fig11",
+     "sec": "Example: learning where to rebuild a tour",
+     "w": 656,
+     "h": 374
+    },
+    {
+     "name": "fig12",
+     "sec": "Example: learning where to rebuild a tour",
+     "w": 656,
+     "h": 422
+    },
+    {
+     "name": "fig13",
+     "sec": "Example: learning where to rebuild a tour",
+     "w": 656,
+     "h": 366
+    },
+    {
+     "name": "demo1-tsp",
+     "sec": "1.1 Combinatorial optimisation in a nutshell",
+     "w": 694,
+     "h": 1430
+    },
+    {
+     "name": "demo2-aco",
+     "sec": "1.2 Learning meets optimisation",
+     "w": 694,
+     "h": 1000
+    },
+    {
+     "name": "demo3-gp",
+     "sec": "Fitness: how good is a heuristic?",
+     "w": 694,
+     "h": 3959
+    },
+    {
+     "name": "demo4-gls",
+     "sec": "3.2 Example: GP learns the GLS utility function for the TSP",
+     "w": 694,
+     "h": 3771
+    },
+    {
+     "name": "demo5-llm",
+     "sec": "4. Large Language Models Replace the Genetic Operators",
+     "w": 694,
+     "h": 2280
+    },
+    {
+     "name": "demo6-aos",
+     "sec": "5. Machine Learning Selects, Composes and Configures EC Solvers",
+     "w": 694,
+     "h": 1570
+    },
+    {
+     "name": "demo7-heatmap",
+     "sec": "How a heatmap is obtained",
+     "w": 694,
+     "h": 2496
+    },
+    {
+     "name": "demo8-rebuild",
+     "sec": "Example: learning where to rebuild a tour",
+     "w": 694,
+     "h": 2809
+    },
+    {
+     "name": "demo9-llmx",
+     "sec": "Example: an LLM as the crossover operator for the TSP",
+     "w": 694,
+     "h": 2321
+    }
+   ]
+  },
+  "1440": {
+   "docW": 1440,
+   "vw": 1440,
+   "items": [
+    {
+     "name": "fig01",
+     "sec": "1.1 Combinatorial optimisation in a nutshell",
+     "w": 660,
+     "h": 357
+    },
+    {
+     "name": "fig02",
+     "sec": "1.2 Learning meets optimisation",
+     "w": 660,
+     "h": 368
+    },
+    {
+     "name": "fig03",
+     "sec": "2. Genetic Programming Learns a Construction Heuristic",
+     "w": 1344,
+     "h": 313
+    },
+    {
+     "name": "fig04",
+     "sec": "Fitness: how good is a heuristic?",
+     "w": 460,
+     "h": 366
+    },
+    {
+     "name": "fig05",
+     "sec": "Fitness: how good is a heuristic?",
+     "w": 460,
+     "h": 297
+    },
+    {
+     "name": "fig06",
+     "sec": "Fitness: how good is a heuristic?",
+     "w": 460,
+     "h": 309
+    },
+    {
+     "name": "fig07",
+     "sec": "Fitness: how good is a heuristic?",
+     "w": 460,
+     "h": 144
+    },
+    {
+     "name": "fig08",
+     "sec": "Fitness: how good is a heuristic?",
+     "w": 1344,
+     "h": 331
+    },
+    {
+     "name": "fig09",
+     "sec": "3.1 Guided local search in a nutshell",
+     "w": 1344,
+     "h": 281
+    },
+    {
+     "name": "fig10",
+     "sec": "4. Large Language Models Replace the Genetic Operators",
+     "w": 1344,
+     "h": 361
+    },
+    {
+     "name": "fig11",
+     "sec": "Example: learning where to rebuild a tour",
+     "w": 460,
+     "h": 297
+    },
+    {
+     "name": "fig12",
+     "sec": "Example: learning where to rebuild a tour",
+     "w": 460,
+     "h": 309
+    },
+    {
+     "name": "fig13",
+     "sec": "Example: learning where to rebuild a tour",
+     "w": 460,
+     "h": 269
+    },
+    {
+     "name": "demo1-tsp",
+     "sec": "1.1 Combinatorial optimisation in a nutshell",
+     "w": 1344,
+     "h": 884
+    },
+    {
+     "name": "demo2-aco",
+     "sec": "1.2 Learning meets optimisation",
+     "w": 1344,
+     "h": 959
+    },
+    {
+     "name": "demo3-gp",
+     "sec": "Fitness: how good is a heuristic?",
+     "w": 1344,
+     "h": 2659
+    },
+    {
+     "name": "demo4-gls",
+     "sec": "3.2 Example: GP learns the GLS utility function for the TSP",
+     "w": 1344,
+     "h": 2318
+    },
+    {
+     "name": "demo5-llm",
+     "sec": "4. Large Language Models Replace the Genetic Operators",
+     "w": 1344,
+     "h": 1339
+    },
+    {
+     "name": "demo6-aos",
+     "sec": "5. Machine Learning Selects, Composes and Configures EC Solvers",
+     "w": 1344,
+     "h": 1090
+    },
+    {
+     "name": "demo7-heatmap",
+     "sec": "How a heatmap is obtained",
+     "w": 1344,
+     "h": 1932
+    },
+    {
+     "name": "demo8-rebuild",
+     "sec": "Example: learning where to rebuild a tour",
+     "w": 1344,
+     "h": 1728
+    },
+    {
+     "name": "demo9-llmx",
+     "sec": "Example: an LLM as the crossover operator for the TSP",
+     "w": 1344,
+     "h": 1397
+    }
+   ]
+  }
+ },
+ "logs": []
+}
