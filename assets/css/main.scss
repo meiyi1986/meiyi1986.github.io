@@ -2780,6 +2780,19 @@ $xgp-lines: ($mx-red, $mx-indigo, $mx-teal, $mx-amber, #7a4fa0, #2e8b57);
 }
 
 .gjs-fig { display: block; margin: 0.6rem 0 1rem; text-align: center; figcaption { color: $mx-muted; font-size: 0.8rem; } }
+/* EMLCO static diagrams: the same sans caption as the charts and demos; labels that sit on lines get a white halo.
+   On phones the 900-wide diagrams keep a readable size and scroll sideways instead of shrinking to 4 px text. */
+.eml-diag figcaption { max-width: 46rem; margin: 0.35rem auto 0; font-family: $mx-sans; font-size: 0.85rem; line-height: 1.45; color: $mx-muted;
+  code { white-space: nowrap; } }
+.gjs-halo { paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; }
+@media (max-width: 720px) {
+  .eml-diag--wide { overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 0.3rem;
+    .gjs-svg { min-width: 720px; }
+    figcaption { position: sticky; left: 0; max-width: calc(100vw - 3rem); margin-left: 0; text-align: left; }
+    &::before { content: "Scroll sideways to see the whole diagram →"; display: block; position: sticky; left: 0; margin-bottom: 0.2rem; font-family: $mx-sans; font-size: 0.75rem; color: $mx-muted; text-align: left; }
+  }
+}
+@media (max-width: 600px) { .gpt-demo figcaption, .eml-fig > figcaption { font-size: 0.8rem; } }
 .gjs-svg { width: 100%; max-width: 900px; height: auto; }
 .gjs-svg--small { max-width: 260px; }
 .gjs-t { font-size: 13px; fill: $mx-ink; }
@@ -2909,6 +2922,12 @@ h2[id], h3[id], [id].content-section { scroll-margin-top: 5.5rem; }
 .eml-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; figure { margin: 0; } figcaption { text-align: center; color: $mx-muted; font-size: 0.78rem; } }
 .eml-formula code { word-break: break-word; }
 .eml-term { display: inline-flex; align-items: center; gap: 0.2rem; margin-right: 0.45rem; font-family: $monospace; font-weight: 700; cursor: pointer; }
+.eml-term-key { display: block; margin-top: 0.2rem; font-size: 0.8rem; line-height: 1.45; color: $mx-muted; b { font-family: $monospace; color: $mx-ink; } }
+.gjs-termpick input[type="checkbox"] { width: 1.05rem; height: 1.05rem; }
+/* Reduced motion: no transitions or hover lifts in the tutorial (the demos also skip the pauses between frames). */
+@media (prefers-reduced-motion: reduce) {
+  .archive--tutorial *, .archive--tutorial *::before, .archive--tutorial *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
 .eml-table {
   width: 100%; margin: 0.4rem 0; border-collapse: collapse; font-size: 0.82rem;
   th, td { padding: 0.28rem 0.45rem; border-bottom: 1px solid $mx-line; text-align: left; vertical-align: top; }
@@ -2924,9 +2943,18 @@ h2[id], h3[id], [id].content-section { scroll-margin-top: 5.5rem; }
 .eml-blab { font-size: 12px; fill: $mx-ink; font-weight: 700; }
 .eml-bval { font-size: 11px; fill: $mx-muted; }
 .eml-dot { fill: rgba($mx-indigo, 0.55); }
-.gpt-chart .gpt-line.eml-ref { stroke: #9aa5a8; stroke-dasharray: 5 4; }
-.gpt-chart .gpt-line.eml-l2 { stroke: $mx-amber; }
-.gpt-chart .gpt-line.eml-l3 { stroke: $mx-coral; }
+/* EMLCO chart encoding, the same in every demo:
+   method (learned / evolved / adaptive / LLM) = teal, solid ($mx-teal, the default .gpt-line);
+   baseline it is compared with (classic, uniform, blind) = purple, dashed;
+   reference line (nearest neighbour = 1, Pmax / Pmin) = grey, thin, dashed;
+   unordered categories (operators) = indigo / amber / coral. */
+$eml-base: #8e44ad; $eml-refc: #6b777a;
+.gpt-chart .gpt-line.eml-ref { stroke: $eml-refc; stroke-width: 1.4; stroke-dasharray: 5 4; }
+.gpt-chart .gpt-line.eml-base { stroke: $eml-base; stroke-dasharray: 7 4; }
+.gpt-chart .gpt-line.eml-faint { stroke: $mx-teal; stroke-width: 1.4; stroke-opacity: 0.5; }
+.gpt-chart .gpt-line.eml-cat1 { stroke: $mx-indigo; }
+.gpt-chart .gpt-line.eml-cat2 { stroke: $mx-amber; stroke-dasharray: 7 4; }
+.gpt-chart .gpt-line.eml-cat3 { stroke: $mx-coral; stroke-dasharray: 2 3; }
 .eml-key { display: inline-block; width: 18px; height: 3px; vertical-align: middle; background: $mx-teal; &--2 { background: $mx-amber; } &--3 { background: $mx-coral; } &--ref { background: #9aa5a8; } }
 .eml-cards { @media (min-width: 900px) { grid-template-columns: repeat(3, minmax(0, 1fr)); } .gpt-card p { font-size: 0.86rem; } }
 .eml-feats { @media (min-width: 900px) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -3042,7 +3070,6 @@ h2[id], h3[id], [id].content-section { scroll-margin-top: 5.5rem; }
 .eml-map--s { max-width: 290px; }
 .eml-map--l { max-width: 400px; }
 .eml-map--xl { max-width: 520px; }
-.gpt-demo[data-demo="aco"] .eml-map { max-width: 330px; }
 .eml-step__formula { margin: 0.6rem 0 1.1rem; font-size: 0.84rem; code { word-break: break-word; } }
 /* step panel: the two maps and the candidate table side by side */
 .eml-step__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.3fr); gap: 0.9rem; align-items: start; margin-bottom: 0.7rem;
@@ -3164,7 +3191,7 @@ $eml-classic: #8e44ad; $eml-pen: #f08c00;
 .eml-tour--classic { stroke: $eml-classic; }
 .eml-edge-pen { stroke: $eml-pen; }
 .eml-gls-c { color: $eml-classic; }
-.gpt-demo[data-demo="gls"] .gpt-chart .gpt-line.eml-l2 { stroke: $eml-classic; } .eml-gls-e { color: $mx-teal-dark; }
+.eml-gls-e { color: $mx-teal-dark; }
 
 /* EMLCO 2.1: one block per fitness-evaluation step */
 .eml-fstep { margin: 0.9rem 0; padding: 0.7rem 0.9rem 0.8rem; border: 1px solid $mx-line; border-left: 5px solid $mx-teal; border-radius: 8px; background: #fbfdfc;
@@ -3188,6 +3215,12 @@ $eml-classic: #8e44ad; $eml-pen: #f08c00;
 @media (max-width: 1099px) { .eml-aos-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); .eml-fig:last-child { grid-column: 1 / -1; } .eml-map { max-width: 340px; margin: 0 auto; } } }
 @media (max-width: 560px) { .eml-aos-grid { grid-template-columns: 1fr; } }
 
+/* EMLCO Demo 2: map (324 x 346) and chart (520 x 346) share a height; columns in proportion to their widths */
+.eml-aco-grid { display: grid; grid-template-columns: minmax(0, 324fr) minmax(0, 520fr); gap: 1.4rem; align-items: start; margin: 0.6rem auto 0; max-width: 900px;   /* about 360px tall */
+  .eml-fig { margin: 0; } .gpt-chart, .eml-map { display: block; width: 100%; max-width: none; margin: 0; }
+}
+@media (max-width: 760px) { .eml-aco-grid { grid-template-columns: minmax(0, 1fr); .eml-map { max-width: 360px; margin: 0 auto; } } }
+
 /* EMLCO Demo 7: charts (400 x 324) and maps (324 x 324) in equal-height rows; columns in proportion to the figures' widths */
 .eml-hm-grid { display: grid; gap: 0.9rem; align-items: start; margin-top: 0.6rem;
   .eml-fig { margin: 0; } .gpt-chart, .eml-map { display: block; width: 100%; max-width: none; }
@@ -3197,7 +3230,6 @@ $eml-classic: #8e44ad; $eml-pen: #f08c00;
 @media (max-width: 1099px) { .eml-hm-grid--test { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); .eml-fig:last-child { grid-column: 1 / -1; } .gpt-chart { max-width: 480px; margin: 0 auto; } } }
 @media (max-width: 560px) { .eml-hm-grid--train, .eml-hm-grid--test { grid-template-columns: 1fr; } }
 /* Demo 7: classic 1/d^beta in purple (chart line and tour), as in Demo 5 */
-.gpt-demo[data-demo="heatmap"] .gpt-chart .gpt-line.eml-l2 { stroke: $eml-classic; }
 
 /* Section 6.2: learning which part of a solution to change */
 .eml-rb-hull { stroke-width: 26; stroke-linejoin: round; opacity: 0.22;
@@ -3213,14 +3245,16 @@ $eml-classic: #8e44ad; $eml-pen: #f08c00;
 .eml-rb-halo { fill: $mx-teal; opacity: 0.3; }
 .eml-rb-line { fill: none; stroke-width: 2.2; stroke-linejoin: round; }
 .eml-rb-line--learned { stroke: $mx-teal; }
-.eml-rb-line--random { stroke: #9aa5a3; stroke-dasharray: 5 4; }
+.eml-rb-line--random { stroke: $eml-base; stroke-dasharray: 7 4; }
 .eml-rb-line--best { stroke: $mx-ink; stroke-width: 1.6; stroke-dasharray: 2 3; }
+/* EMLCO Demos 8 and 9: charts sized like the 324 x 346 maps beside them */
+.gpt-demo[data-demo="rebuild"], .gpt-demo[data-demo="llmx"] { .gpt-chart, .eml-map { display: block; width: 100%; max-width: 380px; margin: 0 auto 0.3rem; } }
+.eml-rb-dot--hi { fill: $mx-amber; opacity: 0.95; stroke: #fff; stroke-width: 0.8; }
+.eml-rb-lab--sm { font-size: 13px; font-weight: 700; stroke-width: 3.5px; }
+.eml-rb-key { width: 26px; height: 10px; vertical-align: middle; .eml-rb-line { stroke-width: 2.6; } }
+.eml-table--rblog { font-size: 0.86rem;
+  th[scope="row"] { white-space: nowrap; small { display: block; font-weight: 400; color: $mx-muted; white-space: normal; max-width: 15rem; } }
+  td:nth-child(3), td:nth-child(4) { text-align: right; white-space: nowrap; } }
+.eml-rb-done { display: inline-block; background: $mx-teal; color: #fff; font-weight: 700; border-radius: 4px; padding: 0.05rem 0.5rem; margin-right: 0.3rem; }
 .eml-rb-formula { font-family: $mx-sans; font-weight: 700; background: #f3f7f6; border-radius: 6px; padding: 0.4rem 0.7rem; }
 
-/* Section 6.3: learned repair on maximum independent set */
-.eml-gn-edge { stroke: #9fb0ad; stroke-width: 1.4; }
-.eml-gn-conf { stroke: $mx-coral; stroke-width: 2.6; }
-.eml-gn { fill: #fff; stroke: $mx-teal-dark; stroke-width: 1.5; &.is-in { fill: $mx-teal; } }
-.eml-gn-p { fill: $mx-teal-dark; }
-.eml-gn-flip { fill: none; stroke: $mx-amber; stroke-width: 1.6; stroke-dasharray: 3 2; }
-.eml-gb--random { fill: #9aa5a3; } .eml-gb--hand { fill: $mx-ink; } .eml-gb--learned { fill: $mx-teal; }

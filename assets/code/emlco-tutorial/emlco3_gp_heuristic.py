@@ -75,7 +75,11 @@ def make_instance(n, seed=1, kind="uniform"):
 
 
 def tour_length(dist, tour):
-    return sum(dist[tour[i]][tour[(i + 1) % len(tour)]] for i in range(len(tour)))
+    """Adds the edges in the same order as the browser, so the totals agree to the last digit."""
+    total, n = 0.0, len(tour)
+    for i in range(n):
+        total += dist[tour[i]][tour[(i + 1) % n]]
+    return total
 
 
 def nearest_neighbour(dist, start=0):

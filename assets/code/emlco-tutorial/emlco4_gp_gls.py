@@ -1,5 +1,5 @@
 """
-Demo 5: GP evolves the utility function of guided local search
+Demo 4: GP evolves the utility function of guided local search
 ==============================================================
 
 From the interactive tutorial "Evolutionary Computation Meets Machine Learning
@@ -29,11 +29,11 @@ The best utility is then compared with the classic one on unseen instances.
 Run it with Python 3.8 or newer (no extra packages needed). The default run
 takes under a minute; larger settings take proportionally longer.
 
-    python emlco5_gp_gls.py
-    python emlco5_gp_gls.py --kind uniform --seed 2
-    python emlco5_gp_gls.py --population 30 --generations 15 --train 10   # closer to the browser demo
-    python emlco5_gp_gls.py --terminals C,P,1                                # without the neighbour rank
-    python emlco5_gp_gls.py --help                                           # list all options
+    python emlco4_gp_gls.py
+    python emlco4_gp_gls.py --kind uniform --seed 2
+    python emlco4_gp_gls.py --population 30 --generations 15 --train 10   # closer to the browser demo
+    python emlco4_gp_gls.py --terminals C,P,1                                # without the neighbour rank
+    python emlco4_gp_gls.py --help                                           # list all options
 
 Caveat: small random instances, a short GLS budget and a short GP run; results
 vary between runs and may not hold for other instances or problems.
@@ -78,7 +78,11 @@ def make_instance(n, seed=1, kind="uniform"):
 
 
 def tour_length(dist, tour):
-    return sum(dist[tour[i]][tour[(i + 1) % len(tour)]] for i in range(len(tour)))
+    """Adds the edges in the same order as the browser, so the totals agree to the last digit."""
+    total, n = 0.0, len(tour)
+    for i in range(n):
+        total += dist[tour[i]][tour[(i + 1) % n]]
+    return total
 
 
 def nearest_neighbour(dist, start=0):

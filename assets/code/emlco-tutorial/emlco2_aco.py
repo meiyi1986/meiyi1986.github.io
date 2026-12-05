@@ -22,15 +22,15 @@ Run it with Python 3.8 or newer (no extra packages needed):
 
 Caveat: a simple ACO variant on a few small instances; other variants
 (e.g. MAX-MIN Ant System) and parameter settings behave differently.
-The three instances are the browser demo's first instance and the next two; the
-ants use Python's random numbers, so single runs differ from the browser's, and
-the script averages several runs per instance.
+The three instances are the browser demo's first instance and the next two. The
+ants use the browser's random-number generator, so a run gives exactly the same
+tours as the browser with the same seed; single runs vary a lot, so the script
+averages several runs per instance (use --runs 20 for the tutorial's caveat).
 """
 
 import argparse
 import itertools
 import math
-import random
 
 # ---------------------------------------------------------------- TSP basics
 def mulberry32(seed):
@@ -67,7 +67,11 @@ def make_instance(n, seed=1, kind="uniform"):
 
 
 def tour_length(dist, tour):
-    return sum(dist[tour[i]][tour[(i + 1) % len(tour)]] for i in range(len(tour)))
+    """Adds the edges in the same order as the browser, so the totals agree to the last digit."""
+    total, n = 0.0, len(tour)
+    for i in range(n):
+        total += dist[tour[i]][tour[(i + 1) % n]]
+    return total
 
 
 def nearest_neighbour(dist, start=0):
@@ -115,8 +119,33 @@ def held_karp(dist):
     return [0] + tour[::-1], length
 
 
+def ri(n, rand):
+    """A random integer in 0..n-1, as in the browser."""
+    return int(rand() * n)
+
+
+def pick_weighted(weights, seen, rand):
+    """An unvisited city, chosen with probability proportional to its weight, exactly
+    as in the browser (visited cities have weight 0)."""
+    x = rand() * sum_plain(weights)
+    for q, w in enumerate(weights):
+        if q in seen:
+            continue
+        x -= w
+        if x <= 0:
+            return q
+    return max(q for q in range(len(weights)) if q not in seen)
+
+
+def sum_plain(values):
+    total = 0.0
+    for v in values:
+        total += v
+    return total
+
+
 def aco(dist, alpha=1.0, beta=3.0, rho=0.1, ants=20, iterations=100, seed=1):
-    rng, n = random.Random(seed), len(dist)
+    rand, n = mulberry32(seed), len(dist)
     tau0 = 1 / (n * tour_length(dist, nearest_neighbour(dist)))
     tau = [[tau0] * n for _ in range(n)]
     eta = [[0 if i == j else 1 / dist[i][j] for j in range(n)] for i in range(n)]
@@ -124,17 +153,16 @@ def aco(dist, alpha=1.0, beta=3.0, rho=0.1, ants=20, iterations=100, seed=1):
     for _ in range(iterations):
         tours = []
         for _ in range(ants):
-            start = rng.randrange(n)
+            start = ri(n, rand)
             tour, seen = [start], {start}
             while len(tour) < n:
                 c = tour[-1]
-                cand = [j for j in range(n) if j not in seen]
-                weights = [tau[c][j] ** alpha * eta[c][j] ** beta for j in cand]
-                nxt = rng.choices(cand, weights=weights)[0]
+                weights = [0.0 if j in seen else math.pow(tau[c][j], alpha) * math.pow(eta[c][j], beta) for j in range(n)]
+                nxt = pick_weighted(weights, seen, rand)
                 tour.append(nxt)
                 seen.add(nxt)
             tours.append((tour_length(dist, tour), tour))
-        tours.sort()
+        tours.sort(key=lambda x: x[0])                       # stable, as in the browser
         if tours[0][0] < best_len:
             best_len, best = tours[0]
         for i in range(n):                                   # evaporation

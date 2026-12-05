@@ -23,8 +23,10 @@ Stage 2 - deployment: on unseen, larger instances, ACO uses the heatmap as
   its heuristic information eta, compared with the classic 1/d^beta and with
   no heuristic at all.
 
-Run it with Python 3.8 or newer (no extra packages needed; about 15 seconds
-with the defaults, the same sizes as the browser demo):
+Run it with Python 3.8 or newer (no extra packages needed; about 25 seconds
+with the defaults, the same sizes as the browser demo). It uses the browser's
+instances and random-number generator, so it gives exactly the browser's
+weights and tours:
 
     python emlco7_heatmap.py
     python emlco7_heatmap.py --kind clustered --beta 6
@@ -36,7 +38,6 @@ can learn far richer patterns.
 
 import argparse
 import math
-import random
 
 NF = 3  # number of edge features
 
@@ -76,7 +77,11 @@ def make_instance(n, seed=1, kind="uniform"):
 
 
 def tour_length(dist, tour):
-    return sum(dist[tour[i]][tour[(i + 1) % len(tour)]] for i in range(len(tour)))
+    """Adds the edges in the same order as the browser, so the totals agree to the last digit."""
+    total, n = 0.0, len(tour)
+    for i in range(n):
+        total += dist[tour[i]][tour[(i + 1) % n]]
+    return total
 
 
 def nearest_neighbour(dist, start=0):
@@ -90,6 +95,31 @@ def nearest_neighbour(dist, start=0):
 
 
 # ---------------------------------------------------------------- the heatmap
+def ri(n, rand):
+    """A random integer in 0..n-1, as in the browser."""
+    return int(rand() * n)
+
+
+def pick_weighted(weights, seen, rand):
+    """An unvisited city, chosen with probability proportional to its weight, exactly
+    as in the browser (visited cities have weight 0)."""
+    x = rand() * sum_plain(weights)
+    for q, w in enumerate(weights):
+        if q in seen:
+            continue
+        x -= w
+        if x <= 0:
+            return q
+    return max(q for q in range(len(weights)) if q not in seen)
+
+
+def sum_plain(values):
+    total = 0.0
+    for v in values:
+        total += v
+    return total
+
+
 def edge_features(dist):
     """X[i][j] = [log relative length, 1 / smaller rank, 1 / larger rank] (symmetric)."""
     n = len(dist)
@@ -112,31 +142,42 @@ def edge_features(dist):
 
 def logits(X, w):
     n = len(X)
-    return [[0.0 if i == j else sum(w[d] * X[i][j][d] for d in range(NF)) for j in range(n)] for i in range(n)]
+    Z = [[0.0] * n for _ in range(n)]
+    for i in range(n):
+        for j in range(n):
+            if i != j:
+                z = 0.0
+                for d in range(NF):
+                    z += w[d] * X[i][j][d]
+                Z[i][j] = z
+    return Z
 
 
-def sample_tour(dist, Z, X, rng):
+def sample_tour(dist, Z, X, rand):
     """One ant builds a tour from the heatmap alone; also returns d log P(tour) / d w."""
     n = len(dist)
-    start = rng.randrange(n)
-    tour, unvisited, grad = [start], set(range(n)) - {start}, [0.0] * NF
-    while unvisited:
+    start = ri(n, rand)
+    tour, seen, grad = [start], {start}, [0.0] * NF
+    for _ in range(n - 1):
         c = tour[-1]
-        cand = list(unvisited)
-        m = max(Z[c][q] for q in cand)
-        p = [math.exp(Z[c][q] - m) for q in cand]
-        s = sum(p)
-        nxt = rng.choices(cand, weights=p)[0]
+        m = max(Z[c][q] for q in range(n) if q not in seen)
+        p = [0.0 if q in seen else math.exp(Z[c][q] - m) for q in range(n)]
+        s = sum_plain(p)
+        nxt = pick_weighted(p, seen, rand)
         for d in range(NF):                      # gradient of log softmax: chosen feature - expected feature
-            grad[d] += X[c][nxt][d] - sum(pq / s * X[c][q][d] for pq, q in zip(p, cand))
+            e = 0.0
+            for q in range(n):
+                if q not in seen:
+                    e += p[q] / s * X[c][q][d]
+            grad[d] += X[c][nxt][d] - e
         tour.append(nxt)
-        unvisited.remove(nxt)
+        seen.add(nxt)
     return tour, grad
 
 
 def train(instances, epochs, ants, lr=1.0, seed=7):
     """REINFORCE with the batch-average tour length as the baseline."""
-    rng, w = random.Random(seed), [0.0] * NF
+    rand, w = mulberry32(seed), [0.0] * NF
     Xs = [edge_features(dist) for dist in instances]
     nn_len = [tour_length(dist, nearest_neighbour(dist)) for dist in instances]
     for ep in range(1, epochs + 1):
@@ -145,9 +186,9 @@ def train(instances, epochs, ants, lr=1.0, seed=7):
             Z = logits(X, w)
             batch = []
             for _ in range(ants):
-                tour, g = sample_tour(dist, Z, X, rng)
+                tour, g = sample_tour(dist, Z, X, rand)
                 batch.append((tour_length(dist, tour), g))
-            mean_L = sum(L for L, _ in batch) / ants
+            mean_L = sum_plain(L for L, _ in batch) / ants
             ratio += mean_L / L_nn
             for L, g in batch:
                 adv = (mean_L - L) / mean_L          # shorter than average: positive
@@ -166,8 +207,8 @@ def heuristic(dist, kind, w=None, beta=2.0):
     n = len(dist)
     if kind == "none":
         return [[0.0 if i == j else 1.0 for j in range(n)] for i in range(n)]
-    if kind == "classic":
-        return [[0.0 if i == j else (1 / dist[i][j]) ** beta for j in range(n)] for i in range(n)]
+    if kind == "classic":                        # (1/d)^beta, computed as in the browser
+        return [[0.0 if i == j else math.pow(1 / dist[i][j], beta) for j in range(n)] for i in range(n)]
     Z = logits(edge_features(dist), w)
     eta = []
     for i in range(n):
@@ -178,21 +219,21 @@ def heuristic(dist, kind, w=None, beta=2.0):
 
 def aco(dist, eta, ants=10, iterations=50, alpha=1.0, rho=0.1, seed=1):
     """Ant system: iteration-best and best-so-far ants deposit pheromone. Returns best length per iteration."""
-    rng, n = random.Random(seed), len(dist)
+    rand, n = mulberry32(seed), len(dist)
     nn_len = tour_length(dist, nearest_neighbour(dist))
     tau = [[1 / (n * nn_len)] * n for _ in range(n)]
     best, best_len, hist = None, math.inf, []
     for _ in range(iterations):
         tours = []
         for _ in range(ants):
-            start = rng.randrange(n)
-            tour, unvisited = [start], set(range(n)) - {start}
-            while unvisited:
+            start = ri(n, rand)
+            tour, seen = [start], {start}
+            while len(tour) < n:
                 c = tour[-1]
-                cand = list(unvisited)
-                nxt = rng.choices(cand, weights=[tau[c][q] ** alpha * eta[c][q] for q in cand])[0]
+                weights = [0.0 if q in seen else math.pow(tau[c][q], alpha) * eta[c][q] for q in range(n)]
+                nxt = pick_weighted(weights, seen, rand)
                 tour.append(nxt)
-                unvisited.remove(nxt)
+                seen.add(nxt)
             tours.append((tour_length(dist, tour), tour))
         tours.sort(key=lambda x: x[0])
         if tours[0][0] < best_len:

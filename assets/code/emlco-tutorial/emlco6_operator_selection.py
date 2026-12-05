@@ -26,6 +26,10 @@ Run it with Python 3.8 or newer (no extra packages needed):
     python emlco6_operator_selection.py --kind clustered
     python emlco6_operator_selection.py --beta 0.02 --pmin 0.05
     python emlco6_operator_selection.py --reward success
+    python emlco6_operator_selection.py --runs 20      # the numbers in the tutorial's caveat
+
+Run k uses the browser demo's k-th instance (50 cities) and its random-number
+generator, so it gives exactly the browser's tours for that instance.
 
 Caveat: the benefit of adaptive operator selection depends on the operator
 set, the reward, the parameters and the budget, and results vary across
@@ -35,7 +39,6 @@ instances and seeds; try several settings and more --runs.
 import argparse
 import itertools
 import math
-import random
 
 # ---------------------------------------------------------------- TSP basics
 def mulberry32(seed):
@@ -72,7 +75,11 @@ def make_instance(n, seed=1, kind="uniform"):
 
 
 def tour_length(dist, tour):
-    return sum(dist[tour[i]][tour[(i + 1) % len(tour)]] for i in range(len(tour)))
+    """Adds the edges in the same order as the browser, so the totals agree to the last digit."""
+    total, n = 0.0, len(tour)
+    for i in range(n):
+        total += dist[tour[i]][tour[(i + 1) % n]]
+    return total
 
 
 def nearest_neighbour(dist, start=0):
@@ -120,36 +127,91 @@ def held_karp(dist):
     return [0] + tour[::-1], length
 
 
+def ri(n, rand):
+    """A random integer in 0..n-1, as in the browser."""
+    return int(rand() * n)
+
+
+def pick_weighted(weights, seen, rand):
+    """An unvisited city, chosen with probability proportional to its weight, exactly
+    as in the browser (visited cities have weight 0)."""
+    x = rand() * sum_plain(weights)
+    for q, w in enumerate(weights):
+        if q in seen:
+            continue
+        x -= w
+        if x <= 0:
+            return q
+    return max(q for q in range(len(weights)) if q not in seen)
+
+
+def sum_plain(values):
+    total = 0.0
+    for v in values:
+        total += v
+    return total
+
+
 def local_search(dist, mode, moves=20000, seed=1, alpha=0.1, beta=0.005, pmin=0.1, reward="improve",
                  checkpoints=(2000, 5000, 20000)):
-    rng, n = random.Random(seed), len(dist)
+    """Uses the browser's random-number generator and the same sequence of random
+    choices, so it gives exactly the browser demo's tours for the same instance and seed."""
+    rand, n = mulberry32(seed), len(dist)
     tour = list(range(n))
-    rng.shuffle(tour)
+    for i in range(n - 1, 0, -1):                                # Fisher-Yates shuffle, as in the browser
+        j = ri(i + 1, rand)
+        tour[i], tour[j] = tour[j], tour[i]
     length = tour_length(dist, tour)
     q, p, use, out = [1.0] * 3, [1 / 3] * 3, [0] * 3, {}
-    for step in range(1, moves + 1):
-        op = rng.randrange(3) if mode == "uniform" else rng.choices(range(3), weights=p)[0]
-        a, b = sorted((rng.randrange(n), rng.randrange(n)))
-        new = tour[:]
+
+    def at(i):
+        return tour[(i + n) % n]
+
+    def try_move(op):
+        """One random move with the operator; returns the gain (0 if it is not kept)."""
+        nonlocal tour
+        a, b = ri(n, rand), ri(n, rand)
         if a == b:
-            pass                                                 # not a move (as in the browser)
-        elif op == 0:
-            new[a + 1:b + 1] = reversed(new[a + 1:b + 1])        # 2-opt
-        elif op == 1:
-            new[a], new[b] = new[b], new[a]                      # swap
+            return 0.0                                           # not a move
+        a, b = min(a, b), max(a, b)
+        if op == 0:                                              # 2-opt: reverse tour[a+1..b]
+            if b - a < 2 or (a == 0 and b == n - 1):
+                return 0.0
+            delta = dist[at(a)][at(b)] + dist[at(a + 1)][at(b + 1)] - dist[at(a)][at(a + 1)] - dist[at(b)][at(b + 1)]
+            if delta < -1e-12:
+                tour[a + 1:b + 1] = tour[a + 1:b + 1][::-1]
+                return -delta
+            return 0.0
+        new = tour[:]
+        if op == 1:
+            new[a], new[b] = new[b], new[a]                      # swap two cities
         else:
-            new.insert(b, new.pop(a))                            # relocate
-        gain = length - tour_length(dist, new)
-        if gain > 1e-12:
-            tour, length = new, length - gain
+            new.insert(b, new.pop(a))                            # relocate a city
+        delta = tour_length(dist, new) - length
+        if delta < -1e-12:
+            tour = new
+            return -delta
+        return 0.0
+
+    for step in range(1, moves + 1):
+        if mode == "uniform":
+            op = ri(3, rand)
         else:
-            gain = 0.0
+            x, s, op = rand(), 0.0, 2
+            for o in range(3):
+                s += p[o]
+                if x <= s:
+                    op = o
+                    break
+        gain = try_move(op)
+        length -= gain
         use[op] += 1
         if mode == "adaptive":
-            r = (1.0 if gain > 0 else 0.0) if reward == "success" else gain / length * 100
+            r = (1.0 if gain > 0 else 0.0) if reward == "success" else (gain / length * 100 if gain > 0 else 0.0)
             q[op] += alpha * (r - q[op])                          # quality estimate
             top = max(q)
-            best = rng.choice([i for i in range(3) if q[i] == top])
+            ties = [i for i in range(3) if q[i] == top]
+            best = ties[ri(len(ties), rand)] if len(ties) > 1 else ties[0]
             pmax = 1 - 2 * pmin                                   # K = 3 operators
             p = [pi + beta * ((pmax if i == best else pmin) - pi) for i, pi in enumerate(p)]
         if step in checkpoints:
@@ -160,7 +222,7 @@ def local_search(dist, mode, moves=20000, seed=1, alpha=0.1, beta=0.005, pmin=0.
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Uniform vs adaptive operator selection")
     parser.add_argument("--kind", choices=["uniform", "clustered"], default="uniform")
-    parser.add_argument("--runs", type=int, default=5)
+    parser.add_argument("--runs", type=int, default=5, help="number of instances (the browser's first ones)")
     parser.add_argument("--alpha", type=float, default=0.1, help="quality learning rate (0-1)")
     parser.add_argument("--beta", type=float, default=0.005, help="pursuit rate (0-1)")
     parser.add_argument("--pmin", type=float, default=0.1, help="minimum probability (0-1/3)")

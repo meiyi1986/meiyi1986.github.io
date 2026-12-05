@@ -583,15 +583,243 @@
     return edges.sort(function (a, b) { return a[2] - b[2]; });
   }
 
+  /* ======================= Learning which region of a tour to rebuild (Section 6.2)
+     A region is a city and its nearest cities (6 in all). Rebuilding removes them
+     from the tour and puts them back one by one where each adds the least length,
+     trying every insertion order. A linear model of two cheap features predicts how
+     much a rebuild will shorten the tour, so the search can rebuild the best-looking
+     region first. */
+  var RB_K = 6, RB_NAMES = ["detour", "crossings"];
+  function rbRegion(I, c) {
+    var ord = Array.from({ length: I.n }, function (_, j) { return j; }).sort(function (a, b) { return I.D[c][a] - I.D[c][b]; });
+    return ord.slice(0, RB_K);
+  }
+  function rbPerms(k) {                          // all orders of 0..k-1, in lexicographic order
+    var out = [];
+    (function go(pre, rest) {
+      if (!rest.length) { out.push(pre); return; }
+      for (var i = 0; i < rest.length; i++) go(pre.concat([rest[i]]), rest.slice(0, i).concat(rest.slice(i + 1)));
+    })([], Array.from({ length: k }, function (_, i) { return i; }));
+    return out;
+  }
+  var RB_PERMS = null;
+  function rbRebuild(I, t, R) {
+    var D = I.D, inR = {}, best = Infinity, bt = null;
+    R.forEach(function (c) { inR[c] = 1; });
+    var base = t.filter(function (c) { return !inR[c]; });
+    RB_PERMS = RB_PERMS || rbPerms(RB_K);
+    for (var p = 0; p < RB_PERMS.length; p++) {
+      var u = base.slice(), order = RB_PERMS[p];
+      for (var q = 0; q < order.length; q++) {
+        var c = R[order[q]], bk = 0, bd = Infinity, m = u.length;
+        for (var i = 0; i < m; i++) { var a = u[i], b = u[(i + 1) % m], d = D[a][c] + D[c][b] - D[a][b]; if (d < bd) { bd = d; bk = i; } }
+        u.splice(bk + 1, 0, c);
+      }
+      var L = tourLen(I, u);
+      if (L < best) { best = L; bt = u; }
+    }
+    return { tour: bt, len: best };
+  }
+  function rbCross(P, a, b, c, d) {
+    function o(p, q, r) { return (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]); }
+    var A = P[a], B = P[b], C = P[c], E = P[d];
+    return o(A, B, C) * o(A, B, E) < 0 && o(C, E, A) * o(C, E, B) < 0;
+  }
+  // features of a region in the current tour: [mean detour / mean nearest-neighbour distance, number of crossings]
+  function rbFeatures(I, t, R) {
+    var n = t.length, D = I.D, pos = new Int32Array(n), i, j;
+    for (i = 0; i < n; i++) pos[t[i]] = i;
+    var dnn = 0;
+    for (i = 0; i < n; i++) { var m = Infinity; for (j = 0; j < n; j++) if (j !== i && D[i][j] < m) m = D[i][j]; dnn += m; }
+    dnn /= n;
+    var det = 0, edges = {}, E = [];
+    R.forEach(function (c) {
+      var k = pos[c], p = t[(k - 1 + n) % n], q = t[(k + 1) % n];
+      det += (D[p][c] + D[c][q] - D[p][q]) / dnn;
+      [[p, c], [c, q]].forEach(function (e) { var key = e[0] + "," + e[1]; if (!edges[key]) { edges[key] = 1; E.push(e); } });
+    });
+    var seen = {}, nc = 0;
+    E.forEach(function (e) {
+      for (var k = 0; k < n; k++) {
+        var f = [t[k], t[(k + 1) % n]];
+        if (e[0] === f[0] || e[0] === f[1] || e[1] === f[0] || e[1] === f[1]) continue;
+        if (!rbCross(I.pts, e[0], e[1], f[0], f[1])) continue;
+        var u = [Math.min(e[0], e[1]), Math.max(e[0], e[1])].join("-"), v = [Math.min(f[0], f[1]), Math.max(f[0], f[1])].join("-");
+        var key = u < v ? u + "|" + v : v + "|" + u;
+        if (!seen[key]) { seen[key] = 1; nc++; }
+      }
+    });
+    return [det / R.length, nc];
+  }
+  // Stage 1 data: on each training instance, the nearest-neighbour tour and every region, rebuilt; label = improvement (fraction)
+  function rbExamples(I) {
+    var t = nearestNeighbour(I, 0), L0 = tourLen(I, t), rows = [];
+    for (var c = 0; c < I.n; c++) {
+      var R = rbRegion(I, c), r = rbRebuild(I, t, R);
+      rows.push({ c: c, R: R, x: rbFeatures(I, t, R), y: Math.max(0, L0 - r.len) / L0, after: r.tour });
+    }
+    return { tour: t, L0: L0, rows: rows };
+  }
+  // least squares: y ~ w0 + sum_k w_k x_k over the chosen features
+  function rbFit(rows, use) {
+    var X = rows.map(function (r) { return [1].concat(use.map(function (k) { return r.x[k]; })); }), y = rows.map(function (r) { return r.y; });
+    var n = X[0].length, A = [], b = [], i, j, k;
+    for (i = 0; i < n; i++) { A.push([]); b.push(0); for (j = 0; j < n; j++) A[i].push(0); }
+    X.forEach(function (x, r) { for (i = 0; i < n; i++) { b[i] += x[i] * y[r]; for (j = 0; j < n; j++) A[i][j] += x[i] * x[j]; } });
+    for (i = 0; i < n; i++) for (j = i + 1; j < n; j++) { var f = A[j][i] / A[i][i]; for (k = 0; k < n; k++) A[j][k] -= f * A[i][k]; b[j] -= f * b[i]; }
+    var w = new Array(n).fill(0);
+    for (i = n - 1; i >= 0; i--) { var s = b[i]; for (j = i + 1; j < n; j++) s -= A[i][j] * w[j]; w[i] = s / A[i][i]; }
+    var full = [w[0], 0, 0]; use.forEach(function (k, q) { full[k + 1] = w[q + 1]; });
+    return full;                                  // [intercept, weight of detour, weight of crossings]
+  }
+  function rbScore(w, x) { return w[0] + w[1] * x[0] + w[2] * x[1]; }
+  // Stage 2: improve a tour by repeated rebuilds. mode: "learned" (top score), "random" or "best" (rebuild all, keep the best).
+  // A region that gives no improvement is skipped until the tour changes.
+  function rbSearch(I, mode, w, r) {
+    var t = nearestNeighbour(I, 0), L = tourLen(I, t), L0 = L, tried = {}, rebuilds = 0;
+    function step() {
+      var cands = []; for (var c = 0; c < I.n; c++) if (!tried[c]) cands.push(c);
+      if (!cands.length) return { L: L, before: L, ratio: L / L0, rebuilds: rebuilds, c: -1, improved: false, cands: 0 };
+      var before = L;
+      var pickC, res;
+      if (mode === "learned") {
+        var bs = -Infinity; cands.forEach(function (c) { var s = rbScore(w, rbFeatures(I, t, rbRegion(I, c))); if (s > bs) { bs = s; pickC = c; } });
+      } else if (mode === "random") pickC = pick(cands, r);
+      else {
+        var bl = Infinity; cands.forEach(function (c) { var q = rbRebuild(I, t, rbRegion(I, c)); rebuilds++; if (q.len < bl) { bl = q.len; pickC = c; res = q; } });
+        rebuilds--;                               // counted once more below
+      }
+      res = res || rbRebuild(I, t, rbRegion(I, pickC)); rebuilds++;
+      var improved = res.len < L - 1e-12;
+      if (improved) { t = res.tour; L = res.len; tried = {}; }
+      else if (mode === "best") cands.forEach(function (c) { tried[c] = 1; });   // no region improves: a local optimum
+      else tried[pickC] = 1;
+      return { L: L, before: before, ratio: L / L0, rebuilds: rebuilds, c: pickC, improved: improved, cands: cands.length };
+    }
+    return { step: step, tour: function () { return t; }, tried: function (c) { return !!tried[c]; }, L0: L0 };
+  }
+
+  /* ===================== An LLM as the crossover operator of an EA (Section 6.3, simulated)
+     A steady-state EA on one TSP instance: pick two parents by tournament, make a child,
+     and let it replace the worst tour if it is better and new. The blind operator is order
+     crossover followed by a random reversal. The LLM operator sends a prompt with the
+     cities and both parents and parses the tour in the answer. No LLM runs in the
+     browser: a simulator answers as an LLM might, by keeping the hops that both parents
+     share and joining the pieces with short hops, sometimes choosing a longer hop, and
+     sometimes forgetting or repeating a city. */
+  function lxPrompt(I, A, B) {
+    var s = "You are given " + I.n + " cities with (x, y) coordinates:\n";
+    s += I.pts.map(function (p, i) { return i + ": (" + p[0].toFixed(2) + ", " + p[1].toFixed(2) + ")"; }).join("\n");
+    s += "\n\nHere are two tours that visit every city once and return to the start, with their lengths (lower is better):\n";
+    s += "Tour A (length " + A.L.toFixed(3) + "): " + A.t.join(",") + "\n";
+    s += "Tour B (length " + B.L.toFixed(3) + "): " + B.t.join(",") + "\n\n";
+    s += "Write a new tour that is shorter than both. Visit every city exactly once. Answer with one line, the tour as a comma-separated list of city numbers.";
+    return s;
+  }
+  function lxParse(text, n) {                    // returns the tour, or null if it is not a permutation of 0..n-1
+    var nums = (text.match(/\d+/g) || []).map(Number), seen = new Uint8Array(n);
+    if (nums.length !== n) return null;
+    for (var i = 0; i < n; i++) { if (nums[i] >= n || seen[nums[i]]) return null; seen[nums[i]] = 1; }
+    return nums;
+  }
+  function lxShared(A, B) {                      // undirected edges that both tours use
+    var n = A.length, inB = {}, out = [];
+    for (var i = 0; i < n; i++) { var a = B[i], b = B[(i + 1) % n]; inB[Math.min(a, b) + "-" + Math.max(a, b)] = 1; }
+    for (i = 0; i < n; i++) { a = A[i]; b = A[(i + 1) % n]; if (inB[Math.min(a, b) + "-" + Math.max(a, b)]) out.push([a, b]); }
+    return out;
+  }
+  // the simulated LLM: returns { text, kept } where text is its answer
+  function lxSimLLM(I, A, B, r, cfg) {
+    var n = I.n, D = I.D, shared = lxShared(A.t, B.t), adj = [], i;
+    for (i = 0; i < n; i++) adj.push([]);
+    shared.forEach(function (e) { adj[e[0]].push(e[1]); adj[e[1]].push(e[0]); });
+    // walk the pieces: from a city, follow shared hops to the other end of its piece
+    var used = new Uint8Array(n), t = [], cur = A.t[0];
+    function follow(c) {
+      var prev = -1;
+      while (true) {
+        t.push(c); used[c] = 1;
+        var nx = adj[c].filter(function (x) { return x !== prev && !used[x]; })[0];
+        if (nx === undefined) return c;
+        prev = c; c = nx;
+      }
+    }
+    cur = follow(cur);
+    while (t.length < n) {
+      // candidates: unused cities that start a piece (at most one shared hop already used, i.e. ends or loose cities)
+      var cand = [];
+      for (var j = 0; j < n; j++) if (!used[j] && adj[j].filter(function (x) { return !used[x]; }).length <= 1) cand.push(j);
+      cand.sort(function (a, b) { return D[cur][a] - D[cur][b]; });
+      var k = 0; while (k < cand.length - 1 && r() < cfg.slip) k++;   // now and then a longer hop than the shortest
+      cur = follow(cand[k]);
+    }
+    var bug = null;
+    if (r() < cfg.bugRate) {                     // an invalid answer: a city missing, or one city twice
+      var at = 1 + ri(n - 1, r);
+      if (r() < 0.5) { bug = "missing city " + t[at]; t.splice(at, 1); }
+      else { var dupe = t[ri(n, r)]; bug = "city " + dupe + " twice"; t.splice(at, 0, dupe); }
+    }
+    return { text: t.join(","), kept: shared.length, bug: bug };
+  }
+  function lxOrderCrossover(A, B, r) {           // copy a slice of A, fill the rest in B's order
+    var n = A.length, i = ri(n, r), j = ri(n, r), lo = Math.min(i, j), hi = Math.max(i, j), child = new Array(n).fill(-1), inC = new Uint8Array(n);
+    for (var k = lo; k <= hi; k++) { child[k] = A[k]; inC[A[k]] = 1; }
+    var pos = (hi + 1) % n;
+    for (k = 0; k < n; k++) { var c = B[(hi + 1 + k) % n]; if (inC[c]) continue; child[pos] = c; inC[c] = 1; pos = (pos + 1) % n; }
+    return child;
+  }
+  function lxReverse(t, r) {                     // a random reversal (2-opt move), without checking the length
+    var n = t.length, i = ri(n, r), j = ri(n, r), lo = Math.min(i, j), hi = Math.max(i, j), u = t.slice();
+    for (; lo < hi; lo++, hi--) { var x = u[lo]; u[lo] = u[hi]; u[hi] = x; }
+    return u;
+  }
+  // One EA run. cfg: { op: "llm" | "blind", pop, tour, bugRate, slip, seed }
+  function lxEA(I, cfg) {
+    var r = mulberry32(cfg.seed), init = mulberry32(cfg.initSeed || 1), pop = [], calls = 0, invalid = 0, better = 0, accepted = 0, hist = [];
+    for (var i = 0; i < cfg.pop; i++) { var t = shuffle(Array.from({ length: I.n }, function (_, j) { return j; }), init); pop.push({ t: t, L: tourLen(I, t) }); }
+    pop.sort(function (a, b) { return a.L - b.L; });
+    hist.push([0, pop[0].L]);
+    function tourn() { var b = null; for (var k = 0; k < cfg.tour; k++) { var c = pick(pop, r); if (!b || c.L < b.L) b = c; } return b; }
+    function step() {
+      var A = tourn(), B = tourn(); if (B === A) B = pick(pop.filter(function (p) { return p !== A; }), r);
+      var res = { A: A, B: B }, child;
+      calls++;
+      if (cfg.op === "llm") {
+        res.prompt = lxPrompt(I, A, B);
+        var ans = lxSimLLM(I, A, B, r, cfg);
+        res.answer = ans.text; res.kept = ans.kept; res.bug = ans.bug;
+        child = lxParse(ans.text, I.n);
+      } else child = r() < 0.5 ? lxReverse(lxOrderCrossover(A.t, B.t, r), r) : lxOrderCrossover(A.t, B.t, r);
+      if (!child) { invalid++; res.outcome = "invalid"; }
+      else {
+        var L = tourLen(I, child), worst = pop[pop.length - 1];
+        res.child = child; res.L = L;
+        if (L < Math.min(A.L, B.L) - 1e-12) better++;
+        if (pop.some(function (p) { return Math.abs(p.L - L) < 1e-12; })) res.outcome = "duplicate";
+        else if (L < worst.L) { pop[pop.length - 1] = { t: child, L: L }; pop.sort(function (a, b) { return a.L - b.L; }); accepted++; res.outcome = "accepted"; }
+        else res.outcome = "rejected";
+      }
+      hist.push([calls, pop[0].L]);
+      return res;
+    }
+    return { step: step, pop: function () { return pop; }, hist: hist, stats: function () { return { calls: calls, invalid: invalid, better: better, accepted: accepted }; } };
+  }
+
   var CORE = { mulberry32: mulberry32, instance: instance, tourLen: tourLen, nearestNeighbour: nearestNeighbour, twoOpt: twoOpt, heldKarp: heldKarp,
     construct: construct, ratioOn: ratioOn, GP: GP, compile: compile, str: str, size: size, F: F, T: T, FKEYS: FKEYS, ACO: ACO, localSearch: localSearch,
-    hmFeatures: hmFeatures, hmLogits: hmLogits, hmSample: hmSample, hmTrainer: hmTrainer, hmEta: hmEta, hmDisplay: hmDisplay, mean: mean, factorialCount: factorialCount, LLMEvo: LLMEvo, simulatedLLM: simulatedLLM, llmCompile: llmCompile, gpData: gpData, gls: gls, glsRatio: glsRatio, glsData: glsData, GLS_CLASSIC: GLS_CLASSIC, GLS_KEYS: GLS_KEYS };
+    hmFeatures: hmFeatures, hmLogits: hmLogits, hmSample: hmSample, hmTrainer: hmTrainer, hmEta: hmEta, hmDisplay: hmDisplay, mean: mean, factorialCount: factorialCount, LLMEvo: LLMEvo, simulatedLLM: simulatedLLM, llmCompile: llmCompile, gpData: gpData, gls: gls, glsRatio: glsRatio, glsData: glsData, GLS_CLASSIC: GLS_CLASSIC, GLS_KEYS: GLS_KEYS,
+    rbRegion: rbRegion, rbRebuild: rbRebuild, rbFeatures: rbFeatures, rbExamples: rbExamples, rbFit: rbFit, rbScore: rbScore, rbSearch: rbSearch,
+    lxPrompt: lxPrompt, lxParse: lxParse, lxShared: lxShared, lxSimLLM: lxSimLLM, lxEA: lxEA };
   if (typeof document === "undefined") { if (typeof module !== "undefined") module.exports = CORE; return; }
 
 
   /* ========================================================= DOM helpers */
   function $(root, sel) { return root.querySelector(sel); }
   function $$(root, sel) { return Array.prototype.slice.call(root.querySelectorAll(sel)); }
+  // With "reduce motion" set in the operating system, animated runs skip the pauses between frames:
+  // the same steps are computed in the same order, so the results are unchanged; only the waiting goes.
+  var REDUCED = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  function later(f, ms) { return setTimeout(f, REDUCED ? 0 : ms); }
   function clear(e) { while (e.firstChild) e.removeChild(e.firstChild); }
   function svgEl(tag, attrs, text) {
     var e = document.createElementNS("http://www.w3.org/2000/svg", tag);
@@ -600,6 +828,16 @@
     return e;
   }
   function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+  // Terminal checkboxes, with what each terminal means written out below them (not only on hover,
+  // which touch screens and keyboards cannot reach).
+  function termPicker(list) {
+    return list.map(function (f) { return '<label class="eml-term" title="' + esc(f.d) + '"><input type="checkbox" data-term="' + esc(f.k) + '" checked> ' + esc(f.k) + "</label>"; }).join("") +
+      '<span class="eml-term-key">' + list.map(function (f) { return "<b>" + esc(f.k) + "</b>: " + esc(f.d); }).join("; ") + ".</span>";
+  }
+  // Status lines and message boxes are announced to screen readers when they change.
+  function announce(root) {
+    $$(root, "[data-status], [data-msg], .gpt-stats, .gpt-explain--box").forEach(function (e) { if (!e.hasAttribute("aria-live")) e.setAttribute("aria-live", "polite"); });
+  }
   function bindRange(root, name, cb) {
     var input = $(root, '[data-range="' + name + '"]'), out = $(root, '[data-out="' + name + '"]');
     function update() { if (out) out.textContent = input.value; if (cb) cb(+input.value); }
@@ -632,9 +870,13 @@
   }
   function lineChart(svg, series, o) {
     clear(svg);
-    var W = o.W || 520, H = o.H || 230, L = 52, R = 10, Tp = 10, B = 32, LG = o.legend ? 18 : 0;
+    var W = fitWidth(svg, o.W || 520), H = o.H || 230, L = 52, R = 10, Tp = 10, B = 32;
+    var LG = o.legend ? 18 * legendRows(o.legend, W - R - 8).length : 0;
     svg.setAttribute("viewBox", "0 0 " + W + " " + H);
     var xs = [], ys = [];
+    // Before a run there is nothing to plot: show the empty frame and a prompt instead of made-up y values.
+    var empty = !series.some(function (s) { return !/\beml-ref\b/.test(s.cls) && s.pts.some(function (p) { return isFinite(p[1]); }); });
+    if (empty) series = [];
     series.forEach(function (s) { s.pts.forEach(function (p) { if (isFinite(p[1])) { xs.push(p[0]); ys.push(p[1]); } }); });
     if (!xs.length) { xs = [0, 1]; ys = [0, 1]; }
     var xmin = o.xmin !== undefined ? o.xmin : Math.min.apply(null, xs), xmax = o.xmax !== undefined ? o.xmax : Math.max.apply(null, xs);
@@ -646,10 +888,12 @@
     for (var i = 0; i <= 4; i++) {
       var gv = ymin + (ymax - ymin) * i / 4, gy = Y(gv);
       svg.appendChild(svgEl("line", { x1: L, x2: W - R, y1: gy, y2: gy, "class": "gpt-grid" }));
-      svg.appendChild(svgEl("text", { x: L - 5, y: gy + 4, "text-anchor": "end", "class": "gpt-axis" }, fmt(gv, o.yd === undefined ? 2 : o.yd)));
+      if (!empty) svg.appendChild(svgEl("text", { x: L - 5, y: gy + 4, "text-anchor": "end", "class": "gpt-axis" }, fmt(gv, o.yd === undefined ? 2 : o.yd)));
     }
+    if (empty) svg.appendChild(svgEl("text", { x: (L + W - R) / 2, y: Tp + LG + (H - Tp - LG - B) / 2 + 4, "text-anchor": "middle", "class": "eml-ph-text" }, o.empty || "Run the demo to see the curves"));
     if (!o.noX) [xmin, (xmin + xmax) / 2, xmax].forEach(function (v) { svg.appendChild(svgEl("text", { x: X(v), y: H - B + 15, "text-anchor": "middle", "class": "gpt-axis" }, o.xfmt ? o.xfmt(v) : String(Math.round(v)))); });
     if (o.xlabel) svg.appendChild(svgEl("text", { x: (L + W - R) / 2, y: H - 3, "text-anchor": "middle", "class": "gpt-axis" }, o.xlabel));
+    if (o.ylabel) { var ym = Tp + LG + (H - Tp - LG - B) / 2; svg.appendChild(svgEl("text", { x: 11, y: ym, "text-anchor": "middle", transform: "rotate(-90 11 " + ym + ")", "class": "gpt-axis" }, o.ylabel)); }
     series.forEach(function (s) {
       if (s.kind === "dots") s.pts.forEach(function (p) { svg.appendChild(svgEl("circle", { cx: X(p[0]), cy: Y(p[1]), r: s.r || 3, "class": s.cls })); });
       else {
@@ -660,16 +904,39 @@
     if (o.legend) legend(svg, o.legend, W - R, Tp + 3);
     return { X: X, Y: Y };
   }
+  // On a narrow screen a chart drawn 520 units wide would shrink its 11 px text to 6 px or less. When the
+  // chart's box is clearly narrower than its nominal width, draw it at the box's own pixel width instead,
+  // so the text keeps its size (the data and scales are the same; only the drawing is narrower).
+  function fitWidth(svg, W) {
+    var cw = svg.getBoundingClientRect ? svg.getBoundingClientRect().width : 0;
+    return cw > 0 && cw < 0.85 * W ? Math.max(240, Math.round(cw)) : W;
+  }
+  // Legend items laid out in as many rows as needed to fit maxW: returns [[index, ...], ...].
+  function legendWidth(it) { return 24 + it.label.length * 5.9; }
+  function legendRows(items, maxW) {
+    var rows = [[]], w = 0;
+    items.forEach(function (it, i) {
+      var iw = legendWidth(it) + (rows[rows.length - 1].length ? 10 : 0);
+      if (rows[rows.length - 1].length && w + iw + 12 > maxW) { rows.push([]); w = 0; iw = legendWidth(it); }
+      rows[rows.length - 1].push(i); w += iw;
+    });
+    return rows;
+  }
   // A legend drawn inside a figure: items [{cls, label}] (a line sample) or {ring: true, label}, right-aligned at x.
   function legend(svg, items, xRight, yTop) {
-    var cw = 5.9, widths = items.map(function (it) { return 24 + it.label.length * cw; }), total = widths.reduce(function (a, b) { return a + b; }, 0) + 10 * (items.length - 1);
-    var x = xRight - total - 8, y = yTop + 8, g = svgEl("g", { "class": "eml-legend" });
-    g.appendChild(svgEl("rect", { x: x - 6, y: yTop - 2, width: total + 12, height: 20, rx: 4, "class": "eml-legend-bg" }));
-    items.forEach(function (it, i) {
-      if (it.ring) g.appendChild(svgEl("circle", { cx: x + 9, cy: y, r: 5, "class": "eml-city is-current" }));
-      else g.appendChild(svgEl("path", { d: "M" + x + "," + y + "h18", "class": it.cls, "stroke-width": it.w || 2.2 }));
-      g.appendChild(svgEl("text", { x: x + 23, y: y + 4, "class": "eml-legend-text" }, it.label));
-      x += widths[i] + 10;
+    var g = svgEl("g", { "class": "eml-legend" });
+    legendRows(items, xRight - 8).forEach(function (row, r) {
+      var total = row.reduce(function (a, i) { return a + legendWidth(items[i]); }, 0) + 10 * (row.length - 1);
+      var x = xRight - total - 8, top = yTop + 18 * r, y = top + 8;
+      g.appendChild(svgEl("rect", { x: x - 6, y: top - 2, width: total + 12, height: 20, rx: 4, "class": "eml-legend-bg" }));
+      row.forEach(function (i) {
+        var it = items[i];
+        if (it.ring) g.appendChild(svgEl("circle", { cx: x + 9, cy: y, r: 5, "class": "eml-city is-current" }));
+        else if (it.dot) g.appendChild(svgEl("circle", { cx: x + 9, cy: y, r: 3.4, "class": it.dot }));
+        else g.appendChild(svgEl("path", { d: "M" + x + "," + y + "h18", "class": it.cls, "stroke-width": it.w || 2.2 }));
+        g.appendChild(svgEl("text", { x: x + 23, y: y + 4, "class": "eml-legend-text" }, it.label));
+        x += legendWidth(it) + 10;
+      });
     });
     svg.appendChild(g);
   }
@@ -769,9 +1036,9 @@
       var nn = tourLen(I, nearestNeighbour(I, 0));
       lineChart($(root, "[data-plot]"), [
         { pts: [[0, nn], [Math.max(1, hist.length), nn]], cls: "gpt-line eml-ref" },
-        { pts: hist.map(function (h) { return [h.it, h.iterBest]; }), cls: "gpt-line eml-l2" },
+        { pts: hist.map(function (h) { return [h.it, h.iterBest]; }), cls: "gpt-line eml-faint" },
         { pts: hist.map(function (h) { return [h.it, h.bestLen]; }), cls: "gpt-line" }
-      ], { xmin: 0, xmax: 100, xlabel: "iteration", H: 290, legend: [{ cls: "gpt-line", label: "best so far" }, { cls: "gpt-line eml-l2", label: "best of the iteration" }, { cls: "gpt-line eml-ref", label: "nearest neighbour" }] });
+      ], { xmin: 0, xmax: 100, xlabel: "iteration", H: 346, legend: [{ cls: "gpt-line", label: "best so far" }, { cls: "gpt-line eml-faint", label: "best of the iteration" }, { cls: "gpt-line eml-ref", label: "nearest neighbour" }] });
       var last = hist[hist.length - 1];
       $(root, "[data-status]").innerHTML = last ? "Iteration <b>" + last.it + "</b> · best tour <b>" + fmt(last.bestLen, 3) + "</b> (nearest neighbour: " + fmt(nn, 3) + ", " + fmt(100 * (1 - last.bestLen / nn), 1) + "% shorter)" : "Press <b>Run</b>.";
     }
@@ -780,7 +1047,7 @@
       if (timer) { stop(); return; }
       aco = ACO(I, { alpha: getA(), beta: getB(), rho: getRho(), ants: 20 }, mulberry32(seed++)); hist = [];
       $(root, "[data-act=run]").textContent = "Stop";
-      (function loop() { hist.push(aco.iterate()); draw(); if (hist.length < 100) timer = setTimeout(loop, 30); else stop(); })();
+      (function loop() { hist.push(aco.iterate()); draw(); if (hist.length < 100) timer = later(loop, 30); else stop(); })();
     }
     $(root, "[data-act=run]").addEventListener("click", run);
     $(root, "[data-act=new]").addEventListener("click", function () { stop(); I = instance(30, 41 + seed * 7); aco = null; hist = []; draw(); });
@@ -910,7 +1177,7 @@
   }
   function demoGP(root) {
     $(root, "[data-funcs]").innerHTML = OPKEYS.map(function (k) { return '<label class="eml-term"><input type="checkbox" data-fn="' + esc(k) + '" checked> ' + esc(OPS[k].s) + "</label>"; }).join("");
-    $(root, "[data-terms]").innerHTML = FEATURES.map(function (f) { return '<label class="eml-term" title="' + esc(f.d) + '"><input type="checkbox" data-term="' + f.k + '" checked> ' + f.k + "</label>"; }).join("");
+    $(root, "[data-terms]").innerHTML = termPicker(FEATURES);
     var timer = null, hist = [], G = 20, sp = stepper(root), instIdx = 0;
     function showInst() { sp.setInstance(gpData().test[instIdx]); $(root, "[data-sinstlab]").textContent = "Unseen 30-city instance " + (instIdx + 1) + " of 20"; }
     sp.cfg.next = function () { instIdx = (instIdx + 1) % 20; showInst(); };
@@ -935,7 +1202,7 @@
         onGen: function (rec, pop) { hist.push(rec); drawProgress(rec); } });
       $(root, "[data-act=run]").textContent = "Stop";
       sp.clear("Evolving… the best heuristic will appear here when evolution ends (or when you press <b>Stop</b>).");
-      (function loop() { if (gp.step()) timer = setTimeout(loop, 10); else { stop(); finish(hist[hist.length - 1]); } })();
+      (function loop() { if (gp.step()) timer = later(loop, 10); else { stop(); finish(hist[hist.length - 1]); } })();
     }
     function drawProgress(rec) {
       lineChart($(root, "[data-plot]"), [
@@ -965,7 +1232,7 @@
     });
   }
 
-  /* ============================== Demo 4: an LLM as the variation operator (simulated) */
+  /* ============================== Demo 5: an LLM as the variation operator (simulated) */
   function demoLLM(root) {
     var E = null, timer = null, d = null, lastBest = null, ready = false;
     var getPop = bindRange(root, "pop", function () { if (ready) reset(); }), getBug = bindRange(root, "bug", function () { if (ready) reset(); });
@@ -1022,19 +1289,19 @@
     $(root, "[data-act=run]").addEventListener("click", function () {
       if (timer) { stopRun(); return; }
       var left = 20; $(root, "[data-act=run]").textContent = "Stop";
-      (function loop() { show(E.step()); if (--left > 0) timer = setTimeout(loop, 250); else stopRun(); })();
+      (function loop() { show(E.step()); if (--left > 0) timer = later(loop, 250); else stopRun(); })();
     });
     setTimeout(function () { reset(); ready = true; }, 60);
   }
 
-  /* ============== Demo 5: GP evolves the utility function of guided local search */
+  /* ============== Demo 4: GP evolves the utility function of guided local search */
   function demoGLS(root) {
     $(root, "[data-funcs]").innerHTML = OPKEYS.map(function (k) { return '<label class="eml-term"><input type="checkbox" data-fn="' + esc(k) + '" checked> ' + esc(OPS[k].s) + "</label>"; }).join("");
-    $(root, "[data-terms]").innerHTML = GLS_FEATURES.map(function (f) { return '<label class="eml-term" title="' + esc(f.d) + '"><input type="checkbox" data-term="' + esc(f.k) + '" checked> ' + esc(f.k) + "</label>"; }).join("");
+    $(root, "[data-terms]").innerHTML = termPicker(GLS_FEATURES);
     var timer = null, hist = [], G = 15, classicTrain = 1, kind = "clustered";
     // Tall enough to match the two maps beside it (maps 324×346 in columns 1fr 1fr 1.3fr).
     var GLS_CONV_H = 427;
-    var CONVLEG = [{ cls: "gpt-line", label: "evolved utility" }, { cls: "gpt-line eml-l2", label: "classic utility" }];
+    var CONVLEG = [{ cls: "gpt-line", label: "evolved utility" }, { cls: "gpt-line eml-base", label: "classic utility" }];
     function skeleton() {
       $(root, "[data-table]").innerHTML = '<table class="eml-table"><thead><tr><th>Unseen instances</th><th>Classic utility</th><th>Evolved utility</th></tr></thead><tbody><tr><td>30 × 40 cities (training size)</td><td>–</td><td>–</td></tr><tr><td>10 × 80 cities (larger)</td><td>–</td><td>–</td></tr></tbody></table>';
       lineChart($(root, "[data-plot]"), [], { xmin: 0, xmax: get.gens ? get.gens() : 15, ymin: 0.96, ymax: 1, xlabel: "generation", H: 200, yd: 3, legend: [{ cls: "gpt-line", label: "best evolved utility" }, { cls: "gpt-line eml-ref", label: "classic utility" }] });
@@ -1062,7 +1329,7 @@
         onGen: function (rec) { hist.push(rec); progress(rec); } });
       $(root, "[data-act=run]").textContent = "Stop";
       $(root, "[data-status]").innerHTML = "Evaluating the initial population…";
-      timer = setTimeout(function loop() { if (gp.step()) timer = setTimeout(loop, 10); else { stop(); finish(hist[hist.length - 1]); } }, 20);
+      timer = later(function loop() { if (gp.step()) timer = later(loop, 10); else { stop(); finish(hist[hist.length - 1]); } }, 20);
     }
     function progress(rec) {
       var ys = hist.map(function (h) { return h.best; }).concat([classicTrain]);
@@ -1081,7 +1348,7 @@
       var c40 = glsCurve(f, d.test), c80 = glsCurve(f, d.big), e40 = c40[GLS_K][1], e80 = c80[GLS_K][1];
       [["m40", c40, d.classic.testCurve], ["m80", c80, d.classic.bigCurve]].forEach(function (m) {
         var ys = m[1].concat(m[2]).map(function (q) { return q[1]; });
-        lineChart($(root, "[data-plot=" + m[0] + "]"), [{ pts: m[2], cls: "gpt-line eml-l2" }, { pts: m[1], cls: "gpt-line" }],
+        lineChart($(root, "[data-plot=" + m[0] + "]"), [{ pts: m[2], cls: "gpt-line eml-base" }, { pts: m[1], cls: "gpt-line" }],
           { xmin: 0, xmax: GLS_K, ymin: Math.min.apply(null, ys) - 0.003, ymax: 1.002, xlabel: "penalties applied (GLS iterations)", H: 200, yd: 3, legend: CONVLEG });
       });
       $(root, "[data-v=m40e]").textContent = fmt(e40, 4); $(root, "[data-v=m40c]").textContent = fmt(d.classic.test, 4);
@@ -1104,7 +1371,7 @@
       $(root, "[data-v=pc]").textContent = drawPen("[data-map=c]", rc, "eml-tour eml-tour--classic");
       $(root, "[data-v=pe]").textContent = drawPen("[data-map=e]", re, "eml-tour");
       lineChart($(root, "[data-plot=conv]"), [
-        { pts: rc.hist, cls: "gpt-line eml-l2" },
+        { pts: rc.hist, cls: "gpt-line eml-base" },
         { pts: re.hist, cls: "gpt-line" }
       ], { xmin: 0, xmax: GLS_K, xlabel: "penalties applied (GLS iterations)", H: GLS_CONV_H, yd: 2, legend: CONVLEG });
       $(root, "[data-v=e]").textContent = fmt(re.bestL, 3); $(root, "[data-v=c]").textContent = fmt(rc.bestL, 3); $(root, "[data-v=l0]").textContent = fmt(re.L0, 3);
@@ -1123,9 +1390,9 @@
     var get = {}; ["alpha", "beta", "pmin"].forEach(function (k) { get[k] = bindRange(root, k); });
     function kfmt(v) { return Math.round(v / 1000) + "k"; }
     function charts(hu, ha, hp, total, pmin) {
-      lineChart($(root, "[data-plot=len]"), [{ pts: hu, cls: "gpt-line eml-l2" }, { pts: ha, cls: "gpt-line" }], { xmin: 0, xmax: total, xlabel: "moves tried", W: AOS_W, H: AOS_H, xfmt: kfmt, ymin: hu.length ? undefined : 0, ymax: hu.length ? undefined : 1, legend: [{ cls: "gpt-line", label: "adaptive selection" }, { cls: "gpt-line eml-l2", label: "uniform random selection" }] });
+      lineChart($(root, "[data-plot=len]"), [{ pts: hu, cls: "gpt-line eml-base" }, { pts: ha, cls: "gpt-line" }], { xmin: 0, xmax: total, xlabel: "moves tried", W: AOS_W, H: AOS_H, xfmt: kfmt, ymin: hu.length ? undefined : 0, ymax: hu.length ? undefined : 1, legend: [{ cls: "gpt-line", label: "adaptive selection" }, { cls: "gpt-line eml-base", label: "uniform random selection" }] });
       var refs = pmin === undefined ? [] : [{ pts: [[0, 1 - 2 * pmin], [total, 1 - 2 * pmin]], cls: "gpt-line eml-ref" }, { pts: [[0, pmin], [total, pmin]], cls: "gpt-line eml-ref" }];
-      lineChart($(root, "[data-plot=prob]"), refs.concat([{ pts: hp[0], cls: "gpt-line" }, { pts: hp[1], cls: "gpt-line eml-l2" }, { pts: hp[2], cls: "gpt-line eml-l3" }]), { xmin: 0, xmax: total, ymin: 0, ymax: 1, xlabel: "moves tried", W: AOS_W, H: AOS_H, xfmt: kfmt, legend: [{ cls: "gpt-line", label: "2-opt" }, { cls: "gpt-line eml-l2", label: "swap" }, { cls: "gpt-line eml-l3", label: "relocate" }, { cls: "gpt-line eml-ref", label: "Pmax, Pmin" }] });
+      lineChart($(root, "[data-plot=prob]"), refs.concat([{ pts: hp[0], cls: "gpt-line eml-cat1" }, { pts: hp[1], cls: "gpt-line eml-cat2" }, { pts: hp[2], cls: "gpt-line eml-cat3" }]), { xmin: 0, xmax: total, ymin: 0, ymax: 1, xlabel: "moves tried", W: AOS_W, H: AOS_H, xfmt: kfmt, legend: [{ cls: "gpt-line eml-cat1", label: "2-opt" }, { cls: "gpt-line eml-cat2", label: "swap" }, { cls: "gpt-line eml-cat3", label: "relocate" }, { cls: "gpt-line eml-ref", label: "Pmax, Pmin" }] });
     }
     charts([], [], [[], [], []], 20000);
     placeholder($(root, "[data-map]"), 324, 324, "Press Run");
@@ -1146,7 +1413,7 @@
         charts(hu, ha, hp, total, cfg.pmin);
         drawMap($(root, "[data-map]"), I, { tour: A.tour() });
         $(root, "[data-status]").innerHTML = "After <b>" + ev.toLocaleString() + "</b> moves (" + setting + "): uniform random selection <b>" + fmt(su.L, 3) + "</b> · adaptive selection <b>" + fmt(sa.L, 3) + "</b>. Adaptive operator use so far: 2-opt " + sa.use[0] + ", swap " + sa.use[1] + ", relocate " + sa.use[2] + ".";
-        if (ev < total) timer = setTimeout(loop, 15); else stop();
+        if (ev < total) timer = later(loop, 15); else stop();
       })();
     }
     $(root, "[data-act=run]").addEventListener("click", function () { run(false); });
@@ -1162,7 +1429,7 @@
     var CH_W = 400, CH_H = 324, TRAIN_N = 30, TEST_N = 50, N_TRAIN = 20, ITERS = 100;
     var getEp = bindRange(root, "epochs"), getBeta = bindRange(root, "beta");
     var trainer = null, w = null, hist = [], trainI = [], timer = null, kind = "uniform", next = 0, cur = null;
-    var VERS = [{ key: "learned", label: "learned heatmap", cls: "gpt-line" }, { key: "classic", label: "classic 1/dᵝ", cls: "gpt-line eml-l2" }];
+    var VERS = [{ key: "learned", label: "learned heatmap", cls: "gpt-line" }, { key: "classic", label: "classic 1/dᵝ", cls: "gpt-line eml-base" }];
     function wfmt(v) { return (v < 0 ? "− " : "+ ") + fmt(Math.abs(v), 2); }
     function setV(k, text) { $$(root, '[data-v="' + k + '"]').forEach(function (e) { e.textContent = text; }); }
     function formula() {
@@ -1204,7 +1471,7 @@
         w = ww; formula(); w = hist.length < total ? null : ww;   // Stage 2 stays locked until training ends
         drawMap($(root, "[data-map=train]"), trainI[0], { edges: shading(trainI[0], ww) });
         $(root, "[data-status=train]").innerHTML = "Epoch <b>" + hist.length + "</b> of " + total + ": the ants' tours, sampled from the heatmap alone, average <b>" + fmt(hist[hist.length - 1][1], 2) + "×</b> the nearest-neighbour tour on the " + N_TRAIN + " training instances.";
-        if (hist.length < total) { timer = setTimeout(loop, 20); return; }
+        if (hist.length < total) { timer = later(loop, 20); return; }
         timer = null; btn.disabled = false; btn.textContent = "Retrain"; setButtons(false);
         testSkeleton("Press Run on a new instance");
         $(root, "[data-status=test]").innerHTML = "The heatmap is trained. Press <b>Run on a new instance</b>.";
@@ -1239,7 +1506,7 @@
         var rl = h.learned[it - 1][1], rc = h.classic[it - 1][1];
         $(root, "[data-status=test]").innerHTML = "Unseen instance <b>#" + (cur.idx + 1) + "</b> (" + TEST_N + " cities, " + kind + "), iteration <b>" + it + "</b> of " + ITERS + ". Best tour so far ÷ nearest-neighbour tour: learned heatmap <b>" + rl.toFixed(3) + "</b> · classic 1/<i>d</i><sup>β</sup> (β = " + fmt(beta, 1) + ") <b>" + rc.toFixed(3) + "</b>." +
           (it === ITERS ? (rl < rc ? " The learned heatmap found the shorter tour." : rl > rc ? " The classic heuristic found the shorter tour." : " Both found tours of the same length.") : "");
-        if (it < ITERS) timer = setTimeout(loop, 30); else { timer = null; setButtons(false); }
+        if (it < ITERS) timer = later(loop, 30); else { timer = null; setButtons(false); }
       })();
     }
     trainChart(); formula(); testSkeleton("Train first"); setButtons(false);
@@ -1250,12 +1517,216 @@
     $(root, "[data-kind]").addEventListener("change", function () { if (w) $(root, "[data-status=train]").innerHTML = "Instance type changed: press <b>Retrain</b> to train on the new type."; });
   }
 
+  /* =================== Demo 8: learn which region of a tour to rebuild (Section 6.2) */
+  // map coordinates used by drawMap
+  function mapXY(p) { return [12 + p[0] * 300, 12 + (1 - p[1]) * 300]; }
+  function hullPath(pts) {
+    pts = pts.slice().sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
+    function cr(o, a, b) { return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]); }
+    var lo = [], up = [], i;
+    for (i = 0; i < pts.length; i++) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], pts[i]) <= 0) lo.pop(); lo.push(pts[i]); }
+    for (i = pts.length - 1; i >= 0; i--) { while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], pts[i]) <= 0) up.pop(); up.push(pts[i]); }
+    var h = lo.slice(0, -1).concat(up.slice(0, -1));
+    return "M" + h.map(function (q) { return q[0].toFixed(1) + "," + q[1].toFixed(1); }).join("L") + "Z";
+  }
+  // halos (radius grows with value; none for values <= 0), drawn under the tour
+  function rbHalos(svg, I, vals) {
+    var mx = Math.max.apply(null, vals.map(function (v) { return v === null ? 0 : Math.max(0, v); })) || 1, under = svg.children[1] || null;
+    vals.forEach(function (v, c) {
+      if (v === null || v <= 0) return;
+      var q = mapXY(I.pts[c]);
+      svg.insertBefore(svgEl("circle", { cx: q[0], cy: q[1], r: 6.5 + 10 * Math.sqrt(v / mx), "class": "eml-rb-halo" }), under);
+    });
+  }
+  // an outlined region with a short label, drawn under the tour
+  function rbHull(svg, I, R, cls, label) {
+    var q = R.map(function (c) { return mapXY(I.pts[c]); });
+    svg.insertBefore(svgEl("path", { d: hullPath(q), "class": "eml-rb-hull eml-rb--" + cls }), svg.children[1]);
+    var top = q.reduce(function (a, b) { return b[1] < a[1] ? b : a; }), cx = mean(q.map(function (p) { return p[0]; }));
+    svg.appendChild(svgEl("text", { x: Math.max(30, Math.min(294, cx)), y: Math.max(26, top[1] - 16), "text-anchor": "middle", "class": "eml-rb-lab eml-rb-lab--sm eml-rb-lab--" + cls }, label));
+  }
+  function demoRebuild(root) {
+    var getN = bindRange(root, "ntrain"), w = null, rows = null, train = [], idx = 0, S = null, hist = null, timer = null, STEPS = 12;
+    var MODES = [{ k: "learned", cls: "eml-rb-line eml-rb-line--learned", label: "Learned score", how: "rebuild the untried region with the highest score", short: "learned" },
+      { k: "random", cls: "eml-rb-line eml-rb-line--random", label: "Random region", how: "rebuild an untried region chosen at random", short: "random" },
+      { k: "best", cls: "eml-rb-line eml-rb-line--best", label: "Try all 30", how: "rebuild every untried region, keep the best", short: "try all 30" }];
+    function use() { return $$(root, "[data-feat]").filter(function (b) { return b.checked; }).map(function (b) { return +b.dataset.feat; }); }
+    function corr(a, b) {
+      var ma = mean(a), mb = mean(b), s = 0, sa = 0, sb = 0;
+      for (var i = 0; i < a.length; i++) { s += (a[i] - ma) * (b[i] - mb); sa += (a[i] - ma) * (a[i] - ma); sb += (b[i] - mb) * (b[i] - mb); }
+      return sa && sb ? s / Math.sqrt(sa * sb) : 0;
+    }
+    function formula(w) {
+      var parts = [];
+      if (w[1]) parts.push(fmt(100 * w[1], 1) + " × detour");
+      if (w[2]) parts.push(fmt(100 * w[2], 1) + " × crossings");
+      var c = 100 * w[0];
+      return "predicted improvement (%) = " + (parts.length ? parts.join(" + ") + (c < 0 ? " − " : " + ") + fmt(Math.abs(c), 1) : fmt(c, 1));
+    }
+    function train1() {
+      var u = use();
+      if (!u.length) { $(root, "[data-status=train]").innerHTML = "Tick at least one feature."; return; }
+      var nt = getN();
+      while (train.length < nt) train.push(rbExamples(instance(30, 5000 + train.length)));
+      rows = []; train.slice(0, nt).forEach(function (e) { rows = rows.concat(e.rows); });
+      w = rbFit(rows, u);
+      var pred = rows.map(function (r) { return 100 * rbScore(w, r.x); }), act = rows.map(function (r) { return 100 * r.y; });
+      $(root, "[data-formula]").textContent = formula(w);
+      var mx = Math.ceil(Math.max(Math.max.apply(null, pred), Math.max.apply(null, act)) / 5) * 5;
+      // the 30 regions of the training instance on the map are highlighted, to link the plot to the map
+      var k0 = Math.min(3, nt) - 1, hi = k0 * 30;
+      lineChart($(root, "[data-plot=fit]"), [{ pts: [[0, 0], [mx, mx]], cls: "gpt-line eml-ref" },
+        { kind: "dots", pts: pred.map(function (p, i) { return [Math.max(0, p), act[i]]; }).filter(function (q, i) { return i < hi || i >= hi + 30; }), cls: "eml-rb-dot", r: 2.6 },
+        { kind: "dots", pts: pred.slice(hi, hi + 30).map(function (p, i) { return [Math.max(0, p), act[hi + i]]; }), cls: "eml-rb-dot eml-rb-dot--hi", r: 3.4 }],
+        { xmin: 0, xmax: mx, ymin: 0, ymax: mx, yd: 0, xfmt: function (v) { return fmt(v, 0) + "%"; }, xlabel: "predicted improvement", ylabel: "actual improvement", W: 324, H: 346,
+          legend: [{ dot: "eml-rb-dot eml-rb-dot--hi", label: "instance " + (k0 + 1) }, { dot: "eml-rb-dot", label: "other instances" }] });
+      var e0 = train[k0], I0 = instance(30, 5000 + k0), nImp = e0.rows.filter(function (r) { return r.y > 0; }).length;
+      drawMap($(root, "[data-map=train]"), I0, { tour: e0.tour });
+      rbHalos($(root, "[data-map=train]"), I0, e0.rows.map(function (r) { return r.y; }));
+      var bestRow = e0.rows.reduce(function (a, b) { return b.y > a.y ? b : a; });
+      rbHull($(root, "[data-map=train]"), I0, bestRow.R, "a", "largest gain: " + fmt(100 * bestRow.y, 1) + "%");
+      mapLegend($(root, "[data-map=train]"), [{ cls: "eml-tour", label: "nearest-neighbour tour" }]);
+      $(root, "[data-train-note]").innerHTML = "On training instance " + (k0 + 1) + (k0 === 2 ? " (the one in Step 1 above)" : "") + ", rebuilding <b>" + nImp + "</b> of the 30 regions makes the tour shorter. These are the <b>labels</b>: the model never sees them on new instances, it must predict them from the features.";
+      $(root, "[data-status=train]").innerHTML = "<b>" + rows.length + "</b> examples from " + nt + " training instance" + (nt > 1 ? "s" : "") + " (" + Math.round(100 * rows.filter(function (r) { return r.y > 0; }).length / rows.length) + "% of the regions improve the tour). Correlation between predicted and actual improvement: <b>" + fmt(corr(pred, act), 2) + "</b>.";
+      newRun(false);
+    }
+    function finished() {
+      var n = hist.learned.length - 1;
+      return n >= STEPS || MODES.every(function (m) { var h = hist[m.k][n]; return h.c === -1; });
+    }
+    function describe(m, h) {
+      if (!h.step) return "Not started.";
+      if (h.c === -1) return "<b>Stopped:</b> every region has been rebuilt without improvement, so the tour is a local optimum for this move.";
+      var reg = "the region around city <b>" + h.c + "</b>";
+      if (m.k === "best") {
+        if (h.improved) return "Rebuilt " + h.cands + " untried regions and kept the best, " + reg + ": length " + fmt(h.before, 3) + " → <b>" + fmt(h.L, 3) + "</b> (−" + fmt(100 * (1 - h.L / h.before), 1) + "%).";
+        return "Rebuilt all " + h.cands + " untried regions: <b>none</b> makes the tour shorter, so it is a local optimum. Nothing is left to try.";
+      }
+      if (h.improved) return "Rebuilt " + reg + ": length " + fmt(h.before, 3) + " → <b>" + fmt(h.L, 3) + "</b> (−" + fmt(100 * (1 - h.L / h.before), 1) + "%). All regions become untried again, as the tour has changed.";
+      return "Rebuilt " + reg + ": <b>no shorter tour</b> found, so the tour is unchanged and the rebuild was wasted. This region is skipped until the tour changes.";
+    }
+    function drawUse() {
+      var I = S.I, run = S.runs.learned, t = run.tour(), sc = [], i, n = hist.learned.length - 1, last = hist.learned[n], done = finished();
+      for (i = 0; i < I.n; i++) sc.push(run.tried(i) ? null : rbScore(w, rbFeatures(I, t, rbRegion(I, i))));
+      var best = -Infinity, top = -1;
+      sc.forEach(function (v, c) { if (v !== null && v > best) { best = v; top = c; } });
+      var svg = $(root, "[data-map=use]");
+      drawMap(svg, I, { tour: t });
+      rbHalos(svg, I, sc.map(function (v) { return v === null ? null : Math.max(v, 0.002); }));
+      if (last.step && last.c >= 0) rbHull(svg, I, rbRegion(I, last.c), last.improved ? "a" : "c", last.improved ? "just rebuilt: shorter" : "just rebuilt: no gain");
+      if (top >= 0 && !done && top !== last.c) rbHull(svg, I, rbRegion(I, top), "b", "next");
+      mapLegend(svg, [{ cls: "eml-tour", label: "tour of the learned-score run" }]);
+      lineChart($(root, "[data-plot=use]"), MODES.map(function (m) { return { pts: hist[m.k].map(function (h, j) { return [j, h.ratio]; }), cls: m.cls }; }),
+        { xmin: 0, xmax: STEPS, ymin: 0.75, ymax: 1, xlabel: "rebuild step", W: 324, H: 346, legend: MODES.map(function (m) { return { cls: m.cls, label: m.short }; }) });
+      $(root, "[data-log]").innerHTML = '<table class="eml-table eml-table--rblog"><thead><tr><th>Strategy</th><th>' + (n ? "What happened in step " + n : "Before the first step") + '</th><th>Tour ÷ start</th><th>Rebuilds so far</th></tr></thead><tbody>' +
+        MODES.map(function (m) {
+          var h = hist[m.k][n];
+          return '<tr><th scope="row"><svg class="eml-rb-key" viewBox="0 0 26 10" aria-hidden="true"><path d="M1,5h24" class="' + m.cls + '"/></svg> ' + m.label + '<small>' + m.how + '</small></th><td>' + describe(m, h) + '</td><td>' + fmt(h.ratio, 3) + '</td><td>' + h.rebuilds + '</td></tr>';
+        }).join("") + '</tbody></table>';
+      var msg = "Unseen instance <b>#" + (idx + 1) + "</b>, step <b>" + n + "</b> of " + STEPS + ".";
+      if (done) msg = '<span class="eml-rb-done"><i class="fas fa-flag-checkered" aria-hidden="true"></i> Finished</span> Unseen instance <b>#' + (idx + 1) + "</b>: " + (n >= STEPS ? "all " + STEPS + " steps done" : "no strategy can improve its tour further") + ". Press <b>Restart</b> to replay this instance, or <b>New instance</b> to try another.";
+      $(root, "[data-status=use]").innerHTML = msg;
+      $$(root, "[data-act=step], [data-act=run]").forEach(function (b) { b.disabled = done; });
+    }
+    function stop() { if (timer) clearTimeout(timer); timer = null; $(root, "[data-act=run]").textContent = "Run 12 steps"; }
+    function newRun(next) {
+      stop(); if (!w) return;
+      if (next) idx++;
+      var I = instance(30, 6000 + idx);
+      S = { I: I, runs: {} }; hist = {};
+      MODES.forEach(function (m) { S.runs[m.k] = rbSearch(I, m.k, w, mulberry32(idx + 1)); hist[m.k] = [{ ratio: 1, rebuilds: 0, step: 0 }]; });
+      $$(root, "[data-act=restart], [data-act=next]").forEach(function (b) { b.disabled = false; });
+      drawUse();
+    }
+    function step() {
+      if (finished()) return false;
+      var n = hist.learned.length;
+      MODES.forEach(function (m) { var h = S.runs[m.k].step(); h.step = n; hist[m.k].push(h); });
+      drawUse();
+      return !finished();
+    }
+    $(root, "[data-act=train]").addEventListener("click", function () { $(root, "[data-status=train]").textContent = "Rebuilding every region of the training tours…"; setTimeout(train1, 30); });
+    $(root, "[data-act=step]").addEventListener("click", function () { stop(); step(); });
+    $(root, "[data-act=run]").addEventListener("click", function () {
+      if (timer) { stop(); return; }
+      $(root, "[data-act=run]").textContent = "Stop";
+      (function loop() { if (step()) timer = later(loop, 400); else stop(); })();
+    });
+    $(root, "[data-act=restart]").addEventListener("click", function () { newRun(false); });
+    $(root, "[data-act=next]").addEventListener("click", function () { newRun(true); });
+    placeholder($(root, "[data-map=train]"), 324, 346, "Press Collect and fit");
+    placeholder($(root, "[data-plot=fit]"), 324, 346, "Press Collect and fit");
+    placeholder($(root, "[data-map=use]"), 324, 346, "Train the model first");
+    placeholder($(root, "[data-plot=use]"), 324, 346, "Train the model first");
+    $$(root, "[data-act=step], [data-act=run], [data-act=restart], [data-act=next]").forEach(function (b) { b.disabled = true; });
+  }
+
+  /* ============ Demo 9: an LLM as the crossover operator of an EA (Section 6.3, simulated) */
+  function demoLLMX(root) {
+    var getBug = bindRange(root, "bug", function () { if (ready) reset(false); }), I = null, nn = 0, E = {}, idx = 0, timer = null, ready = false, target = 0;
+    function sharedEdges(A, B) { return lxShared(A.t, B.t).map(function (e) { return [e[0], e[1], 1, "eml-edge-p"]; }); }
+    function draw(res) {
+      var h = E.llm.hist, g = E.blind.hist, xmax = Math.max(200, h[h.length - 1][0]);
+      lineChart($(root, "[data-plot]"), [
+        { pts: [[0, 1], [xmax, 1]], cls: "gpt-line eml-ref" },
+        { pts: g.map(function (p) { return [p[0], p[1] / nn]; }), cls: "gpt-line eml-base" },
+        { pts: h.map(function (p) { return [p[0], p[1] / nn]; }), cls: "gpt-line" }
+      ], { xmin: 0, xmax: xmax, ymin: 0.8, ymax: Math.ceil(Math.max(h[0][1], g[0][1]) / nn * 5) / 5, yd: 1, xlabel: "offspring (LLM calls for the LLM version)", W: 324, H: 346, legend: [{ cls: "gpt-line", label: "LLM" }, { cls: "gpt-line eml-base", label: "blind" }, { cls: "gpt-line eml-ref", label: "NN" }] });
+      var a = E.llm.stats(), b = E.blind.stats(), bestL = E.llm.pop()[0], bestB = E.blind.pop()[0];
+      function pc(x, n) { return n ? fmt(100 * x / n, 0) + "%" : "–"; }
+      $(root, "[data-status]").innerHTML = "Offspring <b>" + a.calls + "</b>. Best tour ÷ nearest neighbour's: LLM crossover <b>" + fmt(bestL.L / nn, 3) + "</b>, blind crossover <b>" + fmt(bestB.L / nn, 3) + "</b>. Offspring shorter than both parents: LLM <b>" + pc(a.better, a.calls) + "</b>, blind <b>" + pc(b.better, b.calls) + "</b>. Invalid LLM answers: <b>" + a.invalid + "</b>.";
+      if (!res) {
+        drawMap($(root, "[data-map]"), I, { tour: bestL.t, labels: false });
+        mapLegend($(root, "[data-map]"), [{ cls: "eml-tour", label: "best tour (LLM crossover)" }]);
+        return;
+      }
+      $(root, "[data-s1]").innerHTML = "Two parents chosen by tournament: tour A (length <b>" + fmt(res.A.L, 3) + "</b>) and tour B (length <b>" + fmt(res.B.L, 3) + "</b>). They share <b>" + res.kept + "</b> of their " + I.n + " hops (amber on the map).";
+      $(root, "[data-prompt]").textContent = res.prompt;
+      $(root, "[data-resp]").textContent = res.answer;
+      var msg, better = res.child && res.L < Math.min(res.A.L, res.B.L) - 1e-12;
+      if (res.outcome === "invalid") msg = "The answer is <b>not a valid tour</b> (" + esc(res.bug || "wrong number of cities") + "), so it is discarded. The LLM call was wasted.";
+      else {
+        msg = "A valid tour of length <b>" + fmt(res.L, 3) + "</b>: " + (better ? "<b>shorter than both parents</b>" : res.L < Math.max(res.A.L, res.B.L) ? "between the two parents" : "longer than both parents") + ". ";
+        msg += res.outcome === "accepted" ? "It replaces the worst tour in the population." : res.outcome === "duplicate" ? "The same tour is already in the population, so it is discarded." : "It is not shorter than the worst tour in the population, so it is discarded.";
+      }
+      $(root, "[data-s4]").innerHTML = msg;
+      drawMap($(root, "[data-map]"), I, { edges: sharedEdges(res.A, res.B), tour: res.child || null });
+      mapLegend($(root, "[data-map]"), [{ cls: "eml-edge-p", label: "hops both parents share", w: 3 }, { cls: "eml-tour", label: "child" }]);
+    }
+    function stop() { if (timer) clearTimeout(timer); timer = null; target = 0; $$(root, "[data-act=run]").forEach(function (b) { b.textContent = b.dataset.label; }); }
+    function reset(next) {
+      stop(); if (next) idx++;
+      I = instance(20, 7000 + idx); nn = tourLen(I, nearestNeighbour(I, 0));
+      ["llm", "blind"].forEach(function (op) { E[op] = lxEA(I, { op: op, pop: 8, tour: 2, bugRate: getBug(), slip: 0.3, seed: idx + 1, initSeed: idx + 100 }); });
+      $(root, "[data-s1]").innerHTML = "Press <b>Next offspring</b>. The population starts with 8 random tours of the 20 cities.";
+      $(root, "[data-prompt]").textContent = "…"; $(root, "[data-resp]").textContent = "…"; $(root, "[data-s4]").textContent = "…";
+      draw(null);
+    }
+    function one() { var r = E.llm.step(); E.blind.step(); return r; }
+    $(root, "[data-act=step]").addEventListener("click", function () { stop(); draw(one()); });
+    $$(root, "[data-act=run]").forEach(function (btn) {
+      btn.dataset.label = btn.textContent;
+      btn.addEventListener("click", function () {
+        if (timer) { stop(); return; }
+        target = +btn.dataset.to; btn.textContent = "Stop";
+        (function loop() {
+          var r = null, k = 0, per = target > 500 ? 40 : 2;
+          while (k++ < per && E.llm.stats().calls < target) r = one();
+          if (r) draw(r);
+          if (E.llm.stats().calls < target) timer = later(loop, 40); else stop();
+        })();
+      });
+    });
+    $(root, "[data-act=new]").addEventListener("click", function () { reset(true); });
+    setTimeout(function () { reset(false); ready = true; }, 60);
+  }
+
   /* =================================================================== boot */
   function boot() {
-    var map = { tsp: demoTSP, aco: demoACO, gp: demoGP, gls: demoGLS, aos: demoAOS, heatmap: demoHeatmap, llm: demoLLM };
+    var map = { tsp: demoTSP, aco: demoACO, gp: demoGP, gls: demoGLS, aos: demoAOS, heatmap: demoHeatmap, llm: demoLLM, rebuild: demoRebuild, llmx: demoLLMX };
     document.querySelectorAll("[data-demo]").forEach(function (e) {
       var f = map[e.getAttribute("data-demo")];
-      if (f) { try { f(e); } catch (err) { console.error("EMLCO tutorial demo failed:", err); } }
+      if (f) { try { announce(e); f(e); } catch (err) { console.error("EMLCO tutorial demo failed:", err); } }
     });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();

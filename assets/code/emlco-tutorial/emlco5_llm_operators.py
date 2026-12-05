@@ -1,5 +1,5 @@
 """
-Demo 4: An LLM as the variation operator
+Demo 5: An LLM as the variation operator
 ========================================
 
 From the interactive tutorial "Evolutionary Computation Meets Machine Learning
@@ -20,14 +20,14 @@ By default the LLM is SIMULATED: it reads the parents' code and edits it using
 a fixed set of ideas an LLM might suggest, and sometimes writes buggy code.
 It needs no packages and no API key:
 
-    python emlco4_llm_operators.py
-    python emlco4_llm_operators.py --calls 60 --population 8 --bug-rate 0.3
+    python emlco5_llm_operators.py
+    python emlco5_llm_operators.py --calls 60 --population 8 --bug-rate 0.3
 
 To use a real LLM (Claude), install the SDK, set your API key and run:
 
     pip install anthropic
     export ANTHROPIC_API_KEY=...
-    python emlco4_llm_operators.py --llm claude --calls 20
+    python emlco5_llm_operators.py --llm claude --calls 20
 
 Each real call costs money and takes seconds. WARNING: the script runs the code
 the LLM writes with exec(). The restricted namespace below is NOT a security
@@ -77,7 +77,11 @@ def make_instance(n, seed=1, kind="uniform"):
 
 
 def tour_length(dist, tour):
-    return sum(dist[tour[i]][tour[(i + 1) % len(tour)]] for i in range(len(tour)))
+    """Adds the edges in the same order as the browser, so the totals agree to the last digit."""
+    total, n = 0.0, len(tour)
+    for i in range(n):
+        total += dist[tour[i]][tour[(i + 1) % n]]
+    return total
 
 
 def nearest_neighbour(dist):
