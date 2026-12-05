@@ -534,5 +534,5 @@ header:
   <a class="btn-action" href="/resources/#tutorials"><i class="fas fa-graduation-cap" aria-hidden="true"></i> More tutorials</a>
 </nav>
 
-<script src="/assets/js/tutorial-common.js" defer></script>
-<script src="/assets/js/gp-jss-tutorial.js" defer></script>
+<script src="/assets/js/tutorial-common.js?v={{ site.time | date: '%s' }}" defer></script>
+<script src="/assets/js/gp-jss-tutorial.js?v={{ site.time | date: '%s' }}" defer></script>

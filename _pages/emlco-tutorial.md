@@ -1342,5 +1342,5 @@ Answer with one line, the tour as a comma-separated list of city numbers.</pre>
   <a class="btn-action" href="/resources/#tutorials"><i class="fas fa-graduation-cap" aria-hidden="true"></i> More tutorials</a>
 </nav>
 
-<script src="/assets/js/tutorial-common.js" defer></script>
-<script src="/assets/js/emlco-tutorial.js" defer></script>
+<script src="/assets/js/tutorial-common.js?v={{ site.time | date: '%s' }}" defer></script>
+<script src="/assets/js/emlco-tutorial.js?v={{ site.time | date: '%s' }}" defer></script>

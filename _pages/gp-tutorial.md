@@ -342,5 +342,5 @@ header:
   <a class="btn-action" href="/resources/"><i class="fas fa-toolbox" aria-hidden="true"></i> Resources</a>
 </nav>
 
-<script src="/assets/js/tutorial-common.js" defer></script>
-<script src="/assets/js/gp-tutorial.js" defer></script>
+<script src="/assets/js/tutorial-common.js?v={{ site.time | date: '%s' }}" defer></script>
+<script src="/assets/js/gp-tutorial.js?v={{ site.time | date: '%s' }}" defer></script>
