@@ -12,6 +12,7 @@ redirect_from:
 <!-- Layout: _layouts/home.html (profile card and at-a-glance rail are in _includes/home-profile.html and _includes/home-side.html). -->
 
 <!-- ===================== JOIN ===================== -->
+<div class="home-banner-wrap" markdown="0">
 <aside class="recruiting-announcement" id="join" aria-label="Prospective students">
   <div class="announcement-icon" aria-hidden="true"><i class="fas fa-bullhorn"></i></div>
   <div class="announcement-copy">
@@ -23,6 +24,28 @@ redirect_from:
   </div>
   <a class="announcement-action" href="mailto:yi.mei@ecs.vuw.ac.nz">Email me</a>
 </aside>
+
+<!-- ===================== TUTORIALS SPOTLIGHT ===================== -->
+<aside class="tutorial-spotlight" aria-labelledby="tutorial-spotlight-title">
+  <div class="tutorial-spotlight__head">
+    <div class="tutorial-spotlight__icon" aria-hidden="true"><i class="fas fa-graduation-cap"></i></div>
+    <div class="tutorial-spotlight__copy">
+      <p class="section-label">Learn by doing · free, no sign-up</p>
+      <h2 id="tutorial-spotlight-title">Interactive tutorials</h2>
+      <p>No background needed: play with live demos in your browser, copy runnable Python code, and check yourself with a short quiz.</p>
+    </div>
+    <a class="tutorial-spotlight__action" href="#tutorials">Browse all <i class="fas fa-arrow-down" aria-hidden="true"></i></a>
+  </div>
+  <ul class="tutorial-spotlight__list">
+    <li><a class="tut-chip" href="/tutorials/gp-tutorial/">Genetic Programming</a></li>
+    <li><a class="tut-chip tut-chip--jss" href="/tutorials/jss-tutorial/">Job Shop Scheduling</a></li>
+    <li><a class="tut-chip tut-chip--gpjss" href="/tutorials/gp-jss-tutorial/">GP for Job Shop Scheduling</a></li>
+    <li><a class="tut-chip tut-chip--xgp" href="/tutorials/xgp-tutorial/">Explainable AI by GP</a></li>
+    <li><a class="tut-chip tut-chip--emlco" href="/tutorials/emlco-tutorial/">EC + ML for Combinatorial Optimisation</a></li>
+  </ul>
+</aside>
+
+</div>
 
 <!-- ===================== NEWS ===================== -->
 <section class="content-section">

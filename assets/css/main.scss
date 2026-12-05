@@ -1009,6 +1009,10 @@ body {
 }
 
 /* recruiting banner */
+// the banners at the top of the main column pick their layout from their own width:
+// the column is narrow between the $large breakpoint and wide desktop screens
+.home-banner-wrap { container-type: inline-size; }
+
 .recruiting-announcement {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -1021,8 +1025,6 @@ body {
   border-radius: 12px;
   background: linear-gradient(90deg, rgba($mx-red, 0.08), #fffaf0 54%, rgba(219, 234, 242, 0.62));
   box-shadow: $mx-shadow-soft;
-
-  @include breakpoint($medium) { grid-template-columns: auto minmax(0, 1fr) auto; }
 
   h2 {
     margin: 0 0 0.3rem;
@@ -1065,8 +1067,11 @@ body {
   white-space: nowrap;
 
   &:hover { background: $mx-red-dark; color: #fff; }
+}
 
-  @include breakpoint($medium) { grid-column: auto; justify-self: end; }
+@container (min-width: 560px) {
+  .recruiting-announcement { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .home-main__body a.announcement-action { grid-column: auto; justify-self: end; }
 }
 
 /* cards */
@@ -1243,6 +1248,113 @@ body {
   }
 }
 
+/* homepage tutorials spotlight (top of the main column) */
+.tutorial-spotlight {
+  margin: 0 0 1.4rem;
+  padding: 1.1rem 1.2rem 1.15rem;
+  border: 1px solid rgba($mx-teal, 0.3);
+  border-left: 5px solid $mx-teal;
+  border-radius: 12px;
+  background: linear-gradient(90deg, rgba($mx-teal, 0.1), #f6fbf9 55%, rgba(219, 234, 242, 0.62));
+  box-shadow: $mx-shadow-soft;
+
+  &__head {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.8rem 1rem;
+    align-items: center;
+  }
+
+  &__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    border-radius: 50%;
+    background: $mx-teal;
+    color: #fff;
+    box-shadow: 0 8px 18px rgba($mx-teal, 0.25);
+  }
+
+  .section-label { color: $mx-teal; }
+
+  h2 {
+    margin: 0 0 0.3rem;
+    color: $mx-teal-dark;
+    font-size: 1.18rem;
+    font-weight: 800;
+    line-height: 1.3;
+  }
+
+  p { margin: 0; font-size: 0.92rem; line-height: 1.6; }
+
+  &__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin: 0.9rem 0 0;
+    padding: 0;
+    list-style: none;
+    li { margin: 0; }
+  }
+}
+
+.home-main__body a.tutorial-spotlight__action {
+  grid-column: 1 / -1;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.95rem;
+  border-radius: 6px;
+  background: $mx-teal;
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+
+  &:hover, &:focus-visible { background: $mx-teal-dark; color: #fff; }
+}
+
+@container (min-width: 560px) {
+  .tutorial-spotlight__head { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .home-main__body a.tutorial-spotlight__action { grid-column: auto; justify-self: end; }
+}
+
+// one chip per tutorial, coloured like its card further down the page
+.home-main__body a.tut-chip {
+  --tc: #{$mx-teal};
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.38rem 0.8rem 0.38rem 0.65rem;
+  border: 1px solid rgba($mx-ink, 0.14);
+  border-radius: 999px;
+  background: #fff;
+  color: $mx-ink;
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.3;
+  text-decoration: none;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+
+  &::before { content: ""; flex: none; width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--tc); }
+
+  &:hover, &:focus-visible {
+    transform: translateY(-1px);
+    border-color: var(--tc);
+    box-shadow: 0 6px 14px rgba(23, 33, 38, 0.1);
+    color: $mx-ink;
+  }
+
+  &.tut-chip--jss { --tc: #{$mx-indigo}; }
+  &.tut-chip--gpjss { --tc: #5b7f3a; }
+  &.tut-chip--xgp { --tc: #{$mx-amber}; }
+  &.tut-chip--emlco { --tc: #{$mx-coral}; }
+}
+
 /* homepage tutorials */
 .tutorial-intro { margin: 0 0 0.9rem; color: $mx-muted; font-size: 0.93rem; line-height: 1.6; }
 
@@ -1398,6 +1510,10 @@ strong.accolade {
 
       i { color: $mx-teal; }
       &:hover { background: rgba($mx-teal, 0.07); color: $mx-teal-dark; }
+
+      // the tutorials link is highlighted so it stands out from the plain list
+      &.glance-card__feature { background: rgba($mx-teal, 0.1); color: $mx-teal-dark; }
+      &.glance-card__feature:hover, &.glance-card__feature:focus-visible { background: rgba($mx-teal, 0.17); }
     }
   }
 }
