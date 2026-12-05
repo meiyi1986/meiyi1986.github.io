@@ -7,10 +7,10 @@ author_profile: false
 redirect_from:
   - /xgp-tutorial/
 header:
-  image: "https://meiyi1986.github.io/images/tutorials/xgp-tutorial.png"
+  image: "https://meiyi1986.github.io/images/tutorials/tutorial-xgp.png"
 ---
 
-<p class="theme-lead" data-code-base="/assets/code/xgp-tutorial/">Machine learning models now help decide who gets a loan, which patient is seen first and how a self-driving car brakes. When such a model makes a decision, we want to know <b>why</b>. This tutorial introduces <b>explainable artificial intelligence (XAI)</b> and shows how <b>genetic programming (GP)</b>, a branch of evolutionary computation, can learn models that people can actually read. It assumes no background in XAI, evolutionary computation or GP. Every idea comes with a demo you can play with, and every demo has a <b>Show Python code</b> button with a complete, commented program you can copy and run.</p>
+<p class="theme-lead" data-code-base="/assets/code/tutorial-xgp/">Machine learning models now help decide who gets a loan, which patient is seen first and how a self-driving car brakes. When such a model makes a decision, we want to know <b>why</b>. This tutorial introduces <b>explainable artificial intelligence (XAI)</b> and shows how <b>genetic programming (GP)</b>, a branch of evolutionary computation, can learn models that people can actually read. It assumes no background in XAI, evolutionary computation or GP. Every idea comes with a demo you can play with, and every demo has a <b>Show Python code</b> button with a complete, commented program you can copy and run.</p>
 
 <div class="gpt-callout"><b>Based on our survey.</b> This tutorial follows the structure of <a href="https://doi.org/10.1109/TEVC.2022.3225509">Y. Mei, Q. Chen, A. Lensen, B. Xue and M. Zhang, "Explainable Artificial Intelligence by Genetic Programming: A Survey", <i>IEEE Transactions on Evolutionary Computation</i>, 27(3):621–641, 2023</a>, which reviews more than 200 studies. Diagrams marked "adapted from the survey" are simplified redrawings of its figures. <a href="#cite">How to cite</a>.</div>
 
@@ -663,4 +663,4 @@ header:
 </nav>
 
 <script src="/assets/js/tutorial-common.js?v={{ site.time | date: '%s' }}" defer></script>
-<script src="/assets/js/xgp-tutorial.js?v={{ site.time | date: '%s' }}" defer></script>
+<script src="/assets/js/tutorial-xgp.js?v={{ site.time | date: '%s' }}" defer></script>

@@ -7,10 +7,10 @@ author_profile: false
 redirect_from:
   - /emlco-tutorial/
 header:
-  image: "https://meiyi1986.github.io/images/tutorials/emlco-tutorial.png"
+  image: "https://meiyi1986.github.io/images/tutorials/tutorial-emlco.png"
 ---
 
-<p class="theme-lead" data-code-base="/assets/code/emlco-tutorial/">Delivery routes, factory schedules, cloud resource allocation: many of the hardest decisions in industry are <b>combinatorial optimisation</b> problems. For decades they were tackled with hand-designed algorithms. Today, <b>evolutionary computation (EC)</b> and <b>machine learning (ML)</b> increasingly work together: evolution can <b>learn</b> new heuristics, and learning can make evolutionary and other search methods smarter. This tutorial is a gentle, hands-on introduction for newcomers to all three fields. Every demo runs real computations in your browser, and every demo has a <b>Show Python code</b> button with a complete program you can copy and run.</p>
+<p class="theme-lead" data-code-base="/assets/code/tutorial-emlco/">Delivery routes, factory schedules, cloud resource allocation: many of the hardest decisions in industry are <b>combinatorial optimisation</b> problems. For decades they were tackled with hand-designed algorithms. Today, <b>evolutionary computation (EC)</b> and <b>machine learning (ML)</b> increasingly work together: evolution can <b>learn</b> new heuristics, and learning can make evolutionary and other search methods smarter. This tutorial is a gentle, hands-on introduction for newcomers to all three fields. Every demo runs real computations in your browser, and every demo has a <b>Show Python code</b> button with a complete program you can copy and run.</p>
 
 <div class="gpt-callout"><b>Based on our GECCO 2026 tutorial.</b> This page follows the structure of the tutorial <i>Evolutionary Computation Meets Machine Learning for Combinatorial Optimisation</i> by Yi Mei and Günther Raidl <cite class="eml-cite">[<a href="https://doi.org/10.1145/3795101.3807746">Mei &amp; Raidl, 2026</a>, GECCO '26 Companion]</cite>, and extends it with work published since, in particular on large language models, neural solvers and their generalisation.</div>
 
@@ -1343,4 +1343,4 @@ Answer with one line, the tour as a comma-separated list of city numbers.</pre>
 </nav>
 
 <script src="/assets/js/tutorial-common.js?v={{ site.time | date: '%s' }}" defer></script>
-<script src="/assets/js/emlco-tutorial.js?v={{ site.time | date: '%s' }}" defer></script>
+<script src="/assets/js/tutorial-emlco.js?v={{ site.time | date: '%s' }}" defer></script>
