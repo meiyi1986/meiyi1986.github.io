@@ -105,6 +105,10 @@ author_profile: true
 <h3 class="theme-sub"><span class="theme-sub__num">5</span> Real-time decisions beyond the factory</h3>
 <p>The same approach powers real-time decisions in many domains.</p>
 <div class="theme-apps"><span class="badge">Traffic signal control</span><span class="badge">Cloud &amp; fog workflow scheduling</span><span class="badge">Air traffic flow management</span><span class="badge">Yard crane scheduling</span><span class="badge">Emergency medical dispatch</span><span class="badge">Multi-agent path planning</span></div>
+<ul aria-label="Interactive research demos">
+  <li><a href="/demos/ambulance-dispatch/">Run the emergency medical dispatch demo</a> · Compare queueing, crew dispatch and first-response times on a synthetic Wellington day. <a href="https://doi.org/10.1145/3583131.3590434">Related paper (GECCO 2023)</a></li>
+  <li><a href="/demos/air-traffic-flow-management/">Run the air traffic flow management demo</a> · Inspect routing and flight release decisions as weather changes corridor capacity in a synthetic New Zealand replay. <a href="https://doi.org/10.1109/TEVC.2026.3691342">Related paper (IEEE TEVC)</a></li>
+</ul>
 <ul class="contrib-list">
   <li><a class="contrib-list__title" href="https://doi.org/10.1145/3638529.3654037">Learning Traffic Signal Control via Genetic Programming</a><span class="contrib-list__venue"><i>ACM Genetic and Evolutionary Computation Conference (GECCO)</i>, 2024 · <a href="/publications/publication-conf.html#liao2024learning">list entry</a></span> <span class="badge badge--award">GP Track Best Paper Award, GECCO 2024</span></li>
   <li><a class="contrib-list__title" href="https://doi.org/10.1109/TEVC.2026.3721249">Semantic-Guided Memetic Genetic Programming for Evolving Scheduling Rules for Online Yard Crane Scheduling</a><span class="contrib-list__venue"><i>IEEE Transactions on Evolutionary Computation</i>, 2026 · <a href="/publications/publication-journal.html#jin2026semantic">list entry</a></span></li>

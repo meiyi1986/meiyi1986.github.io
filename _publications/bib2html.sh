@@ -1,7 +1,7 @@
  
 bibtex2html/bibtex2html -nf pdf "PDF" -nf url_code "Code" -nf codec "C Code" -nf codecpp "C++ Code" -nf codemat "Matlab Code" -nf codejava "Java Code" -nf results Results publication-book.bib
-bibtex2html/bibtex2html -nf pdf "PDF" -nf url_code "Code" -nf codec "C Code" -nf codecpp "C++ Code" -nf codemat "Matlab Code" -nf codejava "Java Code" -nf results Results publication-journal.bib
-bibtex2html/bibtex2html -nf pdf "PDF" -nf url_code "Code" -nf codec "C Code" -nf codecpp "C++ Code" -nf codemat "Matlab Code" -nf codejava "Java Code" -nf results Results publication-conf.bib
+bibtex2html/bibtex2html -nf pdf "PDF" -nf url_code "Code" -nf codec "C Code" -nf codecpp "C++ Code" -nf codemat "Matlab Code" -nf codejava "Java Code" -nf results Results -nf demo "Interactive demo" publication-journal.bib
+bibtex2html/bibtex2html -nf pdf "PDF" -nf url_code "Code" -nf codec "C Code" -nf codecpp "C++ Code" -nf codemat "Matlab Code" -nf codejava "Java Code" -nf results Results -nf demo "Interactive demo" publication-conf.bib
 bibtex2html/bibtex2html -nf pdf "PDF" -nf url_code "Code" -nf codec "C Code" -nf codecpp "C++ Code" -nf codemat "Matlab Code" -nf codejava "Java Code" -nf results Results publication-chapter.bib
 chmod go+r *.html
 

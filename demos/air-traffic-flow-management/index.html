@@ -1,0 +1,756 @@
+<!doctype html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Compare a hand-designed rule and a trained multitree GP policy on a synthetic weather disruption in New Zealand airspace.">
+<title>Dynamic air traffic flow management | Yi Mei</title>
+<style>
+:root{color-scheme:light;--ink:#162a39;--muted:#465f6c;--paper:#edf2f4;--line:#cbd8df;--manual:#8b4a27;--gp:#096b66;--sky:#0d2031;--tile:#fcfefe;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.45;background:var(--paper);color:var(--ink)}
+*{box-sizing:border-box}body,p,h1,h2,h3,figure,dl,dd{margin:0}[hidden]{display:none!important}a{color:#075e5a;text-underline-offset:.2em}button,input,select{font:inherit;color:inherit}button,select,input:not([type=range]){border:1px solid #a9bdc6;border-radius:6px;background:#fff;padding:6px 9px}button,select,summary{cursor:pointer}button:hover{background:#e5f0f2}button:disabled{cursor:default;color:#596c75;background:#e9eff1}button.primary{background:#0b5f5b;color:white;border-color:#0b5f5b;font-weight:700}button.primary:hover{background:#074844}:focus-visible{outline:3px solid #267dbc;outline-offset:2px}.wrap{width:min(1136px,calc(100% - 40px));margin-inline:auto}.mast{background:#fafeff;border-bottom:1px solid var(--line)}.top{display:flex;align-items:center;gap:16px;padding:13px 0}.top>a:first-child{font-weight:760;color:var(--ink);text-decoration:none}.top span,.paper{font-size:.85rem}.top span{color:var(--muted)}.paper{margin-left:auto}.intro{padding:19px 0 17px}.intro h1{font-family:Georgia,serif;font-weight:500;font-size:clamp(2rem,5vw,3.5rem);line-height:1.08;letter-spacing:-.045em}.intro p{font-size:.95rem;color:var(--muted);margin-top:6px;max-width:72ch}
+.playback,.panel,.details{background:var(--tile);border:1px solid var(--line);border-radius:9px}.playback{padding:10px 13px;margin-bottom:12px}.control-head,.bounds,.section-head{display:flex;gap:6px 12px;flex-wrap:wrap;justify-content:space-between}.control-head p,.bounds,.section-head p{font-size:.83rem;color:var(--muted)}#clock{font-variant-numeric:tabular-nums}input[type=range]{width:100%;accent-color:#0b6a67;margin:5px 0 0}.bounds{font-size:.76rem;margin-bottom:7px}.controls,.train-form{display:flex;align-items:center;flex-wrap:wrap;gap:6px}.controls button,.train-form button,.speed,.train-form label{font-size:.83rem}.speed{display:inline-flex;align-items:center;gap:4px;margin-left:auto}.panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.map-panel{min-width:0;background:var(--tile);border:1px solid var(--line);border-radius:10px;overflow:hidden}.manual{--role:var(--manual);--tint:#f7e7dc}.learned{--role:var(--gp);--tint:#ddf0eb}.map-panel header{display:flex;align-items:center;gap:9px;padding:6px 11px;min-height:57px;border-top:3px solid var(--role)}.map-panel header>span{display:grid;place-items:center;min-width:32px;min-height:31px;background:var(--tint);color:var(--role);border-radius:5px;font-weight:800}.map-panel h2{font-size:1.02rem;line-height:1.2}.map-panel p{font-size:.74rem;color:var(--muted);margin-top:1px}.policy-name{background:none;border:0;padding:1px 0;text-decoration:underline;text-decoration-color:var(--role);text-underline-offset:.18em;font-weight:730}.policy-name::after{content:"ⓘ";margin-left:.55em;color:var(--role);font-size:.85em}canvas{display:block;width:100%;height:auto;aspect-ratio:900/615;background:var(--sky)}.map-key{display:flex;flex-wrap:wrap;align-items:center;gap:5px 16px;padding:7px 2px;font-size:.76rem;color:var(--muted)}.map-key>span{display:inline-flex;align-items:center;gap:5px}.map-key a{margin-left:auto}.map-key i{font-style:normal}.craft{color:#0d6765}.queue{padding:0 4px;color:#4f3111;background:#ffe7a9;border-radius:3px;font-weight:700}.limit,.detour{width:18px;border-top:3px dashed #a34d1c}.detour{border-top:2px solid #40838f}
+.panel,.details{margin:10px 0}.panel{padding:9px 12px}.section-head{align-items:flex-start;margin-bottom:5px}.section-head h2{font-size:1.12rem;line-height:1.3}.section-head .controls{justify-content:flex-end}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:.86rem;text-align:left;font-variant-numeric:tabular-nums}td,th{border-bottom:1px solid var(--line);padding:4px 7px;vertical-align:top}thead th{white-space:nowrap}thead .manual,thead .learned{color:var(--role);background:var(--tint)}tbody th{font-weight:620}tbody td:last-child{font-weight:700}.note,small{font-size:.77rem;color:var(--muted)}.note{margin-top:5px}.metric-detail{display:block}.good{color:#0b674d}.bad{color:#9a3827}.flat{color:#516873}.key-row{background:#e4f2ef}.details>summary{padding:8px 12px;font-weight:700}.inner{padding:0 12px 12px}.inner>p+p{margin-top:7px}.inner h3{font-size:1rem;margin-top:10px}.inner ul{margin:0;padding-left:1.5em}.inner li+li{margin-top:4px}.flight-table{max-height:25rem;margin-top:6px}.flight-table thead{position:sticky;top:0;background:var(--tile)}.flight-table td,.flight-table thead th{min-width:94px}.flight-table button{padding:1px 5px;color:#075e5a}.train-form{margin:7px 0}.train-form input{width:8em}.train-form label{display:flex;align-items:center;gap:4px}#progress{width:100%;accent-color:var(--gp)}.trees{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:6px 0;background:#edf5f6;padding:7px;border-radius:6px}.trees dt{font-weight:660;font-size:.85rem}.trees code{overflow-wrap:anywhere;font-size:.83rem}.training-method{margin-top:7px}.training-method p{margin:5px 0}.footer{padding:10px 0 18px;color:var(--muted);font-size:.8rem}.sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+dialog{width:min(760px,calc(100% - 22px));max-height:calc(100dvh - 24px);padding:13px 15px;border:1px solid var(--line);border-radius:9px;background:var(--tile);color:var(--ink)}dialog::backdrop{background:#0a1b2ab5}dialog p+p{margin-top:8px}.decision-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}.decision-grid article{background:var(--tint);border-radius:7px;padding:8px}.decision-grid h3{font-size:.96rem;color:var(--role)}.decision-grid p{font-size:.85rem;margin-top:3px}
+@media(max-width:690px){.wrap{width:calc(100% - 22px)}.panels{gap:7px}.map-panel header{min-height:58px;padding:5px}.map-panel header>span{min-width:22px;min-height:24px}.map-panel h2{font-size:.83rem}.map-panel p{font-size:.62rem}.speed,.map-key a{margin-left:0}.map-key{gap:4px 12px}.bounds{column-gap:5px}.controls button{font-size:.77rem}.panel{padding:7px}.table-wrap table{font-size:.78rem}td,th{padding:4px}.trees{grid-template-columns:1fr}}
+@media(max-width:540px){.panels{grid-template-columns:1fr}.map-panel header{min-height:46px}.map-panel h2{font-size:.95rem}.map-panel p{font-size:.7rem}}
+</style>
+</head>
+<body>
+<header class="mast"><div class="wrap top"><a href="https://meiyi1986.github.io/">Yi Mei</a><span>Research demos</span><a class="paper" href="https://doi.org/10.1109/TEVC.2026.3691342">Research paper ↗</a></div></header>
+<main class="wrap">
+  <header class="intro">
+    <h1>Dynamic air traffic flow management</h1>
+    <p>When weather restricts a flight corridor, which routes and release orders get more aircraft to their destinations?</p>
+  </header>
+
+  <section class="playback" id="replay" aria-label="Playback controls">
+    <div class="control-head"><p id="scenario-label"></p><strong id="clock">08:00 NZST</strong></div>
+    <label class="sr" for="timeline">Replay time in NZST</label>
+    <input id="timeline" type="range" min="0" step="0.1" value="0">
+    <div class="bounds" aria-hidden="true"><span>08:00</span><span id="event-window"></span><span id="end-clock"></span></div>
+    <div class="controls">
+      <button type="button" class="primary" id="play">▶ <span id="play-label">Play</span></button>
+      <button type="button" id="restart">Back to start</button>
+      <button type="button" id="storm">Go to weather change</button>
+      <button type="button" id="next-decision">Next differing decision</button>
+      <button type="button" id="decision-button" aria-haspopup="dialog" aria-controls="decision-dialog">Compare decision</button>
+      <label for="speed" class="speed">Speed <select id="speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label>
+    </div>
+  </section>
+
+  <figure class="maps">
+    <div class="panels">
+      <article class="map-panel manual" aria-labelledby="map-name-a">
+        <header><span aria-hidden="true">A</span><h2 id="map-name-a"><button class="policy-name" id="policy-a" type="button" aria-haspopup="dialog" aria-controls="policy-dialog">Manual baseline</button></h2></header>
+        <canvas id="map-a" width="900" height="615" role="img" aria-label="Map of flights using the manual baseline" aria-describedby="map-key"></canvas>
+      </article>
+      <article class="map-panel learned" aria-labelledby="map-name-b">
+        <header><span aria-hidden="true">B</span><div><h2 id="map-name-b"><button class="policy-name" id="policy-b" type="button" aria-haspopup="dialog" aria-controls="policy-dialog">Trained multitree GP</button></h2><p id="active-policy"></p></div></header>
+        <canvas id="map-b" width="900" height="615" role="img" aria-label="Map of flights using the trained GP policy" aria-describedby="map-key"></canvas>
+      </article>
+    </div>
+    <figcaption class="map-key" id="map-key"><span><i class="craft">➤</i> Aircraft in flight</span><span><i class="queue">3</i> Flights waiting at a node</span><span><i class="limit"></i> Weather-limited segment</span><span><i class="detour"></i> Bypass segment</span><span>Line labels give admitted flights / slot limit.</span><a href="#resources">Map credits</a></figcaption>
+  </figure>
+
+  <section class="panel" aria-labelledby="live-title">
+    <div class="section-head"><div><h2 id="live-title">Live performance</h2><p id="weather-status"></p></div>
+      <div class="controls"><button type="button" id="restore" hidden>Restore bundled GP</button><button type="button" id="cutoff">Go to 20:00 cutoff</button><button type="button" id="finish">Go to end</button></div>
+    </div>
+    <div class="table-wrap"><table><thead><tr><th scope="col">Measure</th><th class="manual" scope="col">A · Manual</th><th class="learned" scope="col">B · GP</th><th scope="col">B − A</th></tr></thead><tbody id="live-rows"></tbody></table></div>
+    <p class="note">Extra journey time is measured against each flight’s uncongested shortest itinerary. Live time comparisons use only flights that have landed under both policies.</p>
+  </section>
+
+  <section class="panel results" aria-labelledby="results-title">
+    <div class="section-head"><div><h2 id="results-title">Full-day results</h2><p id="result-note"></p></div></div>
+    <div class="table-wrap"><table><thead><tr><th scope="col">Measure</th><th class="manual" scope="col">A · Manual</th><th class="learned" scope="col">B · GP</th><th scope="col">B − A</th></tr></thead><tbody id="result-rows"></tbody></table></div>
+    <p class="note">The 20:00 cutoff measures throughput. Extra journey time includes flights landing after the cutoff. P90 is the 90th percentile.</p>
+  </section>
+
+  <details class="details" id="flights"><summary>Inspect flight-by-flight results</summary>
+    <div class="inner"><label for="flight-filter">Find a flight or airport <input id="flight-filter" type="search" placeholder="F042 or CHC"></label>
+    <p class="note">Each cell gives the route through the Strait, time at destination and minutes beyond free flow. Select a flight to highlight it on both maps.</p>
+    <div class="table-wrap flight-table"><table><thead><tr><th scope="col">Flight</th><th scope="col">Filed</th><th scope="col">A · Manual</th><th scope="col">B · GP</th><th scope="col">Extra time B − A</th></tr></thead><tbody id="flight-rows"></tbody></table></div></div>
+  </details>
+
+  <details class="details" id="train-policy"><summary>Train a policy</summary>
+    <div class="inner">
+      <p>Train a pair of GP trees on separate synthetic days. One scores outgoing segments and the other ranks flights contending for a segment.</p>
+      <form class="train-form" id="train-form">
+        <label for="budget">Search budget <select id="budget"><option value="quick">Quick · 48 × 16</option><option value="standard" selected>Standard · 128 × 30</option><option value="research">Research · 1,000 × 50</option></select></label>
+        <label for="seed">GP seed <input id="seed" type="number" min="0" max="4294967295" value="73029" required></label>
+        <button type="submit" class="primary" id="train">Train</button><button type="button" id="cancel" disabled>Cancel</button>
+      </form>
+      <progress id="progress" hidden aria-label="Training progress"></progress><p class="note" id="train-status" role="status"></p>
+      <h3>Selected trees</h3><p class="note" id="training-info"></p>
+      <dl class="trees"><div><dt>Routing</dt><dd><code id="training-route"></code></dd></div><div><dt>Sequencing</dt><dd><code id="training-sequence"></code></dd></div></dl>
+      <div class="controls"><button type="button" id="apply">Use in replay</button><button type="button" id="download">Download training results</button></div>
+      <h3>Held-out evaluation</h3><p class="note" id="test-description"></p>
+      <div class="table-wrap"><table><thead><tr><th scope="col">Mean per day</th><th scope="col">Manual</th><th scope="col">GP</th><th scope="col">B − A</th></tr></thead><tbody id="test-rows"></tbody></table></div>
+      <details class="training-method"><summary>Terminals, operators and fitness</summary>
+        <p>Both trees use +, −, ×, protected division, min and max, with constants in [−2, 2]. Division returns 1 if the absolute denominator is below 10⁻⁶. Trees have maximum depth 8 and at most 127 nodes each. The research preset uses 10 elites and tournament size 7.</p>
+        <div class="table-wrap"><table><thead><tr><th scope="col">Tree</th><th scope="col">Terminal</th><th scope="col">Decision-time value</th></tr></thead><tbody id="terminals"></tbody></table></div>
+        <p>Each breeding step changes one tree. Crossover (80%) draws a donor with similar top choices in the tree held fixed, using 16 decision situations per tree from a training day. Mutation (15%) replaces a subtree. Reproduction occurs 5% of the time. This browser trainer uses sampled behaviour matching and tournament selection. The paper uses spectral clustering and expert-based mutation.</p>
+        <p>Fitness first penalises mean per-day P90 above 105% of manual for either destination group. It then maximises arrivals by 20:00, using mean extra journey time and model size as tie-breaks. Training uses 8 days, validation uses 12, and the held-out evaluation uses 24 separate days. Each pair uses identical flight plans and capacity inputs.</p>
+      </details>
+    </div>
+  </details>
+
+  <details class="details" id="assumptions"><summary>Assumptions</summary><div class="inner">
+    <p>The replay uses real airport locations on a generalised New Zealand coastline and a synthetic, directed southbound network. Flight IDs, schedules, waypoints and segment capacities are illustrative. Both policies see the same filed departures and learn of weather and capacity changes as they occur. All flights may finish after the 20:00 throughput cutoff.</p>
+    <p>Every five minutes, each ready flight chooses a reachable next segment. When demand exceeds the entry limit, the sequencing rule releases the top-ranked flights and the others wait and reconsider in the next slot. Segment travel time increases with entry rank relative to capacity using a volume–delay function. The model abstracts away vertical separations, individual holding patterns, fuel and runway operations.</p>
+    <p id="selection-note"></p><p>The paper evaluates MrGPBS on domestic Chinese airspace with historical traffic data. The bundled trees were trained on this New Zealand illustration’s synthetic network.</p>
+  </div></details>
+  <details class="details" id="resources"><summary>Resources</summary><div class="inner"><ul>
+    <li><a href="https://doi.org/10.1109/TEVC.2026.3691342">Guo, Mei, Zhang, Ding &amp; Du · Multitree GP with behavioural semantics · IEEE TEVC</a></li>
+    <li><a href="https://www.eurocontrol.int/service/adverse-weather-management">EUROCONTROL · Adverse weather and air traffic flow management</a></li>
+    <li><a href="https://www.aip.net.nz/assets/AIP/Aerodromes-AD1/AERODROME/HELIPORTS-INTRODUCTION/AD_1.03.pdf">AIP New Zealand · Aerodrome index</a></li>
+    <li><a href="https://www.naturalearthdata.com/about/terms-of-use/">Natural Earth · Generalised coastline, public domain</a></li>
+  </ul></div></details>
+</main>
+
+<dialog id="policy-dialog" aria-labelledby="policy-title"><div class="section-head"><h2 id="policy-title"></h2><form method="dialog"><button autofocus>Close</button></form></div>
+  <div id="manual-rules"><p><strong>Routing.</strong> Prefer the smallest free-flow time to destination plus a local queue estimate. The score also penalises waiting flights at the next waypoint. Closed segments are skipped while an open candidate exists.</p><p><strong>Sequencing.</strong> Admit flights in order of when they became ready at the current node. Break ties by filed departure time and flight ID.</p></div>
+  <div id="learned-rules"><p><strong>Routing.</strong> Choose the highest-scoring reachable segment. The routing tree can use current entry limits, recent queue pressure and remaining journey time.</p><p><strong>Sequencing.</strong> Admit the highest-scoring aircraft up to the same segment limit. The tree can use remaining journey time and time already spent waiting. Ties use the manual queue order.</p><dl class="trees"><div><dt>Routing expression</dt><dd><code id="active-route"></code></dd></div><div><dt>Sequencing expression</dt><dd><code id="active-seq"></code></dd></div></dl></div>
+</dialog>
+<dialog id="decision-dialog" aria-labelledby="decision-title"><div class="section-head"><h2 id="decision-title">Decision comparison</h2><form method="dialog"><button autofocus>Close</button></form></div><p id="decision-context"></p><div class="decision-grid" id="decision-cards"></div><p class="note">Each panel reports the last decision it made at the displayed time. Choices affect later routes and arrival times.</p></dialog>
+<footer class="wrap footer">Yi Mei · Te Herenga Waka—Victoria University of Wellington</footer>
+<noscript><p>Enable JavaScript to replay the simulation.</p></noscript>
+<script>
+const workerCode="'use strict';\nconst ATFM = (() => {\n  const step = 5;\n  const startHour = 8;\n  const horizon = 720;\n  const alpha = 0.24, beta = 2;\n  const nodes = [\n    ['AKL','Auckland',174.79,-37.01,'origin'], ['NPE','Napier',176.87,-39.47,'origin'],\n    ['WLG','Wellington',174.81,-41.33,'origin'], ['NTH','North gate',175.16,-39.31],\n    ['STR','Strait gate',174.11,-41.45], ['WST','West bypass',171.07,-41.65],\n    ['EST','East bypass',175.68,-42.56], ['SOU','South merge',172.96,-43.01],\n    ['CHC','Christchurch',172.54,-43.49,'destination'], ['ZQN','Queenstown',168.74,-45.02,'destination'],\n    ['DUD','Dunedin',170.20,-45.93,'destination'],\n  ].map(([code,name,lon,lat,kind='waypoint'],index)=>({code,name,lon,lat,kind,index}));\n  const index = Object.fromEntries(nodes.map(node=>[node.code,node.index]));\n  const length = (a,b)=>111.195*Math.hypot((a.lon-b.lon)*Math.cos((a.lat+b.lat)*Math.PI/360),a.lat-b.lat);\n  const edges = [\n    ['AKL','NTH',4], ['NPE','NTH',3], ['WLG','STR',4], ['NTH','STR',4],\n    ['STR','SOU',3,'Direct'], ['STR','WST',2,'West'], ['STR','EST',2,'East'],\n    ['WST','SOU',2], ['EST','SOU',2], ['SOU','CHC',4], ['SOU','ZQN',3], ['SOU','DUD',3],\n  ].map(([src,dst,cap,route],id)=>({id,src:index[src],dst:index[dst],cap,route,km:length(nodes[index[src]],nodes[index[dst]])}));\n  const out = nodes.map(node=>edges.filter(edge=>edge.src===node.index));\n  const stormEdge = edges.find(edge=>edge.route==='Direct');\n  const destinations = nodes.filter(node=>node.kind==='destination');\n  const shortest = new Map(destinations.map(dest=>{\n    const km = nodes.map(()=>Infinity);\n    km[dest.index]=0;\n    for (let i=nodes.length-1;i>=0;i--) for (const edge of out[i]) km[i]=Math.min(km[i],edge.km+km[edge.dst]);\n    return [dest.index,km];\n  }));\n\n  function rng(seed) {\n    let state=seed>>>0;\n    return ()=>{\n      state=(state+0x6D2B79F5)>>>0;\n      let value=state;\n      value=Math.imul(value^value>>>15,value|1);\n      value^=value+Math.imul(value^value>>>7,value|61);\n      return ((value^value>>>14)>>>0)/4294967296;\n    };\n  }\n\n  function makeDay(seed) {\n    const random=rng(seed);\n    const schedule=[];\n    const origins=['AKL','AKL','AKL','AKL','WLG','WLG','WLG','NPE'];\n    const arrivals=['CHC','CHC','CHC','CHC','CHC','ZQN','ZQN','DUD','DUD'];\n    const choose = list=>list[Math.floor(random()*list.length)];\n    function stream(begin,end,perHour) {\n      for (let t=begin;t\u003cend;) {\n        t+=-Math.log1p(-random())*60/perHour;\n        if (t>=end) break;\n        const origin=choose(origins), destination=choose(arrivals);\n        const speed=choose(origin==='AKL'?[730,780,810,520]:[720,750,510,460]);\n        schedule.push({release:Math.floor(t),origin:index[origin],destination:index[destination],speed});\n      }\n    }\n    stream(0,105,12); stream(105,300,10); stream(300,455,15); stream(455,665,27); stream(665,695,8);\n    const weatherStart = 460+step*Math.floor(random()*9);\n    const weatherEnd = Math.min(700,weatherStart+145+step*Math.floor(random()*13));\n    const restriction = random()\u003c.18 ? 1 : 0;\n    const events=[{edge:stormEdge.id,start:weatherStart,end:weatherEnd,cap:restriction}];\n    if (!restriction) {\n      const partial=weatherStart+45+step*Math.floor(random()*7);\n      events.splice(0,1,{edge:stormEdge.id,start:weatherStart,end:partial,cap:1},\n        {edge:stormEdge.id,start:partial,end:weatherEnd-25,cap:0},\n        {edge:stormEdge.id,start:weatherEnd-25,end:weatherEnd,cap:1});\n    }\n    return {seed,weatherStart,weatherEnd,events,flights:schedule.map((f,i)=>({...f,id:i+1,\n      nominal:60*shortest.get(f.destination)[f.origin]/f.speed}))};\n  }\n\n  function capacities(day,t) {\n    const caps = edges.map(edge=>edge.cap);\n    for (const event of day.events) if (event.start\u003c=t && t\u003cevent.end) caps[event.edge]=event.cap;\n    return caps;\n  }\n\n  const routeFeatures = ['ETA','QUEUE','CAP','LOAD','NEXT','DETOUR'];\n  const seqFeatures = ['WAIT','REMAIN','SLACK','AGE','SPEED','LATE'];\n  const baseline = {route:['-',['-',['-',0,'ETA'],'LOAD'],['*',.18,'NEXT']],sequence:'WAIT'};\n  const candidates = ['+','-','*','/','min','max'];\n  const terminalDescriptions = {\n    ETA:'Free-flow time to destination via this segment \u00f7 30 min.',\n    QUEUE:'Flights denied entry to this segment in the preceding slot \u00f7 4.',\n    CAP:'Current segment entry limit \u00f7 4.',\n    LOAD:'Approximate entry wait from the preceding backlog, in 30 min units.',\n    NEXT:'Flights waiting at the candidate downstream waypoint in the preceding slot \u00f7 4.',\n    DETOUR:'Additional free-flow time over the shortest route from the current waypoint \u00f7 30 min.',\n    WAIT:'Time ready to enter an outgoing segment at this node \u00f7 30 min.',\n    REMAIN:'Free-flow time to destination via this segment \u00f7 30 min.',\n    SLACK:'Planning time remaining after free-flow travel \u00f7 60 min.',\n    AGE:'Time since filed departure \u00f7 60 min.',\n    SPEED:'Nominal cruise speed \u00f7 780 km/h.',\n    LATE:'Time lost relative to the remaining free-flow itinerary \u00f7 30 min.',\n  };\n\n  function compile(tree,terminals) {\n    if (typeof tree==='number' && Number.isFinite(tree)) return ()=>tree;\n    if (typeof tree==='string' && terminals.includes(tree)) {\n      const idx=terminals.indexOf(tree);\n      return values=>values[idx];\n    }\n    if (!Array.isArray(tree) || tree.length!==3 || !candidates.includes(tree[0])) throw Error('Invalid GP expression.');\n    const [op,left,right]=tree;\n    const a=compile(left,terminals), b=compile(right,terminals);\n    switch (op) {\n      case '+': return f=>a(f)+b(f);\n      case '-': return f=>a(f)-b(f);\n      case '*': return f=>a(f)*b(f);\n      case '/': return f=>{const divisor=b(f);return Math.abs(divisor)\u003c1e-6 ? 1 : a(f)/divisor;};\n      case 'min': return f=>Math.min(a(f),b(f));\n      case 'max': return f=>Math.max(a(f),b(f));\n    }\n  }\n  const priority = (rule,inputs)=>{\n    const score=rule(inputs);\n    return Number.isFinite(score) ? Math.max(-1e8,Math.min(1e8,score)) : -1e8;\n  };\n  const compareFCFS = (a,b)=>a.flight.ready-b.flight.ready || a.flight.release-b.flight.release || a.flight.id-b.flight.id;\n\n  function simulate(day,model=null,{trace=false,probes=null}={}) {\n    const route=compile(model?.route ?? baseline.route,routeFeatures);\n    const sequence=model && compile(model.sequence,seqFeatures);\n    const flights=day.flights.map(f=>({...f,node:f.origin,ready:f.release,first:null,arrival:null,edge:null,queue:0,detour:null,\n      airborne:0,...(trace?{legs:[]}:null)}));\n    let next=0, landed=0, queue=[], flying=[];\n    let backlog=edges.map(()=>0), downstream=nodes.map(()=>0);\n    let reroutes=0, latest=null;\n    const snapshots=[];\n    for (let t=0;t\u003c=horizon+600;t+=step) {\n      const ready=[];\n      while (next\u003cflights.length && flights[next].release\u003c=t) ready.push(flights[next++]);\n      flying=flying.filter(flight=>{\n        if (flight.ready>t) return true;\n        flight.node=flight.edge.dst;\n        flight.edge=null;\n        if (flight.node===flight.destination) {\n          landed++;\n          flight.arrival=flight.ready;\n        } else ready.push(flight);\n        return false;\n      });\n      queue.push(...ready);\n      const caps=capacities(day,t), bins=edges.map(()=>[]);\n      const rerouteChoices=trace?new Map():null;\n      for (const flight of queue) {\n        const distances=shortest.get(flight.destination);\n        const options=out[flight.node].filter(edge=>Number.isFinite(distances[edge.dst]));\n        const open=options.filter(edge=>caps[edge.id]>0);\n        const eligible=open.length?open:options;\n        const toMinutes=60/flight.speed;\n        const inputs=edge=>{\n          const eta=(edge.km+distances[edge.dst])*toMinutes;\n          const stock=backlog[edge.id];\n          return [eta/30,stock/4,caps[edge.id]/4,step*stock/(30*Math.max(1,caps[edge.id])),\n            downstream[edge.dst]/4,(eta-distances[flight.node]*toMinutes)/30];\n        };\n        let selected=eligible[0];\n        if (eligible.length>1) {\n          const features=eligible.map(inputs);\n          if (probes) probes.route.push(features);\n          let score=-Infinity;\n          for (let i=0;i\u003celigible.length;i++) {\n            const proposed=priority(route,features[i]);\n            if (proposed>score) {score=proposed;selected=eligible[i];}\n          }\n          if (trace) rerouteChoices.set(flight.id,eligible.map((edge,i)=>[edge.id,priority(route,features[i])]));\n        }\n        bins[selected.id].push({flight});\n      }\n      queue=[];\n      backlog=edges.map(()=>0);\n      downstream=nodes.map(()=>0);\n      let routed=null, ordered=null;\n      const used=edges.map(()=>0);\n      for (const edge of edges) {\n        const bin=bins[edge.id], cap=caps[edge.id];\n        if (!bin.length) continue;\n        if (bin.length>1) {\n          const inputs=({flight})=>{\n            const remain=60*(edge.km+shortest.get(flight.destination)[edge.dst])/flight.speed;\n            return [(t-flight.ready)/30,remain/30,(horizon-t-remain)/60,(t-flight.release)/60,flight.speed/780,\n              (t-flight.release+remain-flight.nominal)/30];\n          };\n          if (probes) probes.sequence.push(bin.map(inputs));\n          if (sequence) bin.forEach(entry=>entry.score=priority(sequence,inputs(entry)));\n          bin.sort(sequence?(a,b)=>b.score-a.score || compareFCFS(a,b):compareFCFS);\n        }\n        const granted=Math.min(cap,bin.length);\n        used[edge.id]=granted;\n        if (trace && edge.src===index.STR && granted && bin.length>granted) {\n          ordered={edge:edge.id,granted:bin.slice(0,granted).map(e=>e.flight.id),held:bin.slice(granted).map(e=>e.flight.id)};\n        }\n        for (let i=0;i\u003cbin.length;i++) {\n          const flight=bin[i].flight;\n          if (i>=granted) {\n            backlog[edge.id]++;\n            downstream[edge.src]++;\n            queue.push(flight);\n            continue;\n          }\n          if (flight.first===null) flight.first=t;\n          flight.queue+=t-flight.ready;\n          const ride=60*edge.km/flight.speed*(1+alpha*((i+1)/cap)**beta);\n          flight.airborne+=ride;\n          flight.ready=t+ride;\n          flight.edge=edge;\n          if (edge.route && edge!==stormEdge) {\n            flight.detour=edge.route;\n            reroutes++;\n          }\n          if (trace) {\n            flight.legs.push({edge:edge.id,start:t,end:flight.ready});\n            if (rerouteChoices.has(flight.id)) routed={id:flight.id,edge:edge.id,options:rerouteChoices.get(flight.id)};\n          }\n          flying.push(flight);\n        }\n      }\n      if (trace) {\n        if (routed || ordered) latest={t,routed,ordered};\n        snapshots.push({t,used,caps,queues:downstream,landed,reroutes,released:next,latest,\n          decisions:{routed,ordered},queued:queue.map(f=>f.id),flying:flying.map(f=>f.id)});\n      }\n      if (landed===flights.length && t>=horizon) return {flights,snapshots,end:t};\n    }\n    throw Error('Flights did not drain within the simulation limit.');\n  }\n\n  const q90 = values=>[...values].sort((a,b)=>a-b)[Math.ceil(.9*values.length)-1] ?? null;\n  const avg = values=>values.length?values.reduce((sum,value)=>sum+value,0)/values.length:null;\n  function measures(flights) {\n    const delay = flight=>Math.max(0,flight.arrival-flight.release-flight.nominal);\n    const byArrival = group=>({count:group.length,byCutoff:group.filter(f=>f.arrival\u003c=horizon).length,\n      p90:q90(group.map(delay)),mean:avg(group.map(delay))});\n    return {...byArrival(flights),reroutes:flights.filter(f=>f.detour).length,\n      queue:avg(flights.map(f=>f.queue)),last:Math.max(...flights.map(f=>f.arrival)),\n      groups:{chc:byArrival(flights.filter(f=>f.destination===index.CHC)),\n        south:byArrival(flights.filter(f=>f.destination!==index.CHC))}};\n  }\n  function format(tree) {\n    if (!Array.isArray(tree)) return String(tree);\n    const [op,a,b]=tree;\n    return (op==='min'||op==='max')?op+'('+format(a)+', '+format(b)+')':'('+format(a)+' '+op+' '+format(b)+')';\n  }\n  const clock = minutes=>{\n    const total=Math.floor(minutes+startHour*60+1e-6);\n    return String(Math.floor(total/60)%24).padStart(2,'0')+':'+String(total%60).padStart(2,'0')+(total>=1440?' +1d':'');\n  };\n  return {nodes,edges,stormEdge,index,step,horizon,makeDay,simulate,measures,capacities,rng,compile,priority,\n    format,clock,avg,q90,baseline,candidates,terminalDescriptions,routeFeatures,seqFeatures,alpha,beta};\n})();\nif (typeof module==='object') module.exports=ATFM;\n\n'use strict';\nconst FlowGP = (() => {\n  const {makeDay,simulate,measures,rng,compile,priority,avg,baseline,routeFeatures,seqFeatures,candidates}=ATFM;\n  const specs={route:routeFeatures,sequence:seqFeatures};\n  const presets={quick:{population:48,generations:16,elites:4,tournament:5},\n    standard:{population:128,generations:30,elites:6,tournament:5},\n    research:{population:1000,generations:50,elites:10,tournament:7}};\n  const depthLimit=8, nodeLimit=127;\n  const splits={train:{first:24001,count:8},validation:{first:25001,count:12},test:{first:26001,count:24}};\n  const order=(a,b)=>a.violation-b.violation || b.byCutoff-a.byCutoff || a.mean-b.mean || a.size-b.size;\n  const depth=tree=>Array.isArray(tree)?1+Math.max(depth(tree[1]),depth(tree[2])):0;\n  const size=tree=>Array.isArray(tree)?1+size(tree[1])+size(tree[2]):1;\n  const modelSize=model=>size(model.route)+size(model.sequence);\n\n  function instances({first,count}) {\n    return Array.from({length:count},(_,i)=>{\n      const day=makeDay(first+i);\n      return {day,base:measures(simulate(day).flights)};\n    });\n  }\n  function assess(model,batch) {\n    const outcomes=batch.map(({day,base})=>[base,measures(simulate(day,model).flights)]);\n    const violation=['chc','south'].reduce((sum,group)=>{\n      const reference=avg(outcomes.map(([a])=>a.groups[group].p90));\n      const actual=avg(outcomes.map(([,b])=>b.groups[group].p90));\n      return sum+Math.max(0,actual/reference-1.05);\n    },0);\n    return {violation,byCutoff:avg(outcomes.map(([,b])=>b.byCutoff)),mean:avg(outcomes.map(([,b])=>b.mean)),\n      size:modelSize(model),outcomes};\n  }\n  function report({outcomes}) {\n    const measures=['byCutoff','mean','p90','queue'];\n    return {streams:outcomes.length,flights:outcomes.reduce((sum,[a])=>sum+a.count,0),\n      bothGroupsWithinLimit:outcomes.filter(([a,b])=>['chc','south'].every(key=>b.groups[key].p90\u003c=1.05*a.groups[key].p90)).length,\n      metrics:Object.fromEntries(measures.map(metric=>[metric,[0,1].map(i=>avg(outcomes.map(pair=>pair[i][metric])))])),\n      pairs:outcomes.map(([a,b])=>[a.byCutoff,b.byCutoff])};\n  }\n  const replace=(tree,path,replacement)=>{\n    if (!path.length) return replacement;\n    const changed=[...tree];\n    changed[path[0]]=replace(changed[path[0]],path.slice(1),replacement);\n    return changed;\n  };\n  const sub=(tree,path)=>path.reduce((node,key)=>node[key],tree);\n  function paths(tree,path=[]) {\n    return Array.isArray(tree)?[path,...paths(tree[1],[...path,1]),...paths(tree[2],[...path,2])]:[path];\n  }\n  function probeSets(day) {\n    const all={route:[],sequence:[]};\n    simulate(day,null,{probes:all});\n    return Object.fromEntries(Object.entries(all).map(([key,sets])=>{\n      const count=Math.min(16,sets.length);\n      return [key,Array.from({length:count},(_,i)=>sets[Math.floor(i*sets.length/count)])];\n    }));\n  }\n  function train({budget='standard',seed=73029}={},progress=()=>{}) {\n    if (!Object.hasOwn(presets,budget) || !Number.isInteger(seed) || seed\u003c0 || seed>4294967295) throw Error('Choose a valid search budget and seed.');\n    const config={budget,seed,...presets[budget],depth:depthLimit,nodes:nodeLimit};\n    const random=rng(seed);\n    const pick=items=>items[Math.floor(random()*items.length)];\n    const components=Object.keys(specs);\n    const training=instances(splits.train);\n    const probes=probeSets(training[0].day);\n    const phenotypes=new Map();\n    const evalCache=new Map();\n    const archive=new Map();\n    const trace=[];\n    function fingerprint(tree,key) {\n      const signature=key+JSON.stringify(tree);\n      if (!phenotypes.has(signature)) {\n        const rule=compile(tree,specs[key]);\n        const labels=probes[key].map(options=>{\n          let best=0, score=-Infinity;\n          for (let i=0;i\u003coptions.length;i++) {\n            const value=priority(rule,options[i]);\n            if(value>score) {score=value;best=i;}\n          }\n          return best;\n        });\n        phenotypes.set(signature,labels);\n      }\n      return phenotypes.get(signature);\n    }\n    function grow(terminals,limit,full=false) {\n      if (!limit || (!full && random()\u003c.32)) return random()\u003c.14?Math.round((random()*4-2)*100)/100:pick(terminals);\n      return [pick(candidates),grow(terminals,limit-1,full),grow(terminals,limit-1,full)];\n    }\n    function evaluate(model) {\n      const key=JSON.stringify(model);\n      if (!evalCache.has(key)) {\n        const {outcomes,...score}=assess(model,training);\n        evalCache.set(key,{key,model,...score});\n      }\n      return evalCache.get(key);\n    }\n    const tournament=population=>{\n      let best=pick(population);\n      for(let j=1;j\u003cconfig.tournament;j++) {\n        const candidate=pick(population);\n        if(order(candidate,best)\u003c0) best=candidate;\n      }\n      return best;\n    };\n    function donor(population,parent,fixed) {\n      const ref=fingerprint(parent.model[fixed],fixed);\n      let best=null, distance=Infinity;\n      for(let i=0;i\u003c8;i++) {\n        const member=pick(population);\n        if(member.key===parent.key) continue;\n        const target=fingerprint(member.model[fixed],fixed);\n        const difference=target.reduce((sum,label,j)=>sum+Number(label!==ref[j]),0);\n        if (difference\u003cdistance || (difference===distance && order(member,best)\u003c0)) {\n          best=member;distance=difference;\n        }\n      }\n      return best||parent;\n    }\n    function breed(population) {\n      const parent=tournament(population);\n      const action=random();\n      if (action>=.95) return parent.model;\n      const key=pick(components), fixed=components.find(name=>name!==key);\n      const tree=parent.model[key];\n      const spot=pick(paths(tree));\n      let subtree;\n      if(action\u003c.8) {\n        const donorTree=donor(population,parent,fixed).model[key];\n        subtree=sub(donorTree,pick(paths(donorTree)));\n      } else subtree=grow(specs[key],1+Math.floor(random()*3));\n      const next=replace(tree,spot,subtree);\n      return depth(next)>depthLimit || size(next)>nodeLimit?parent.model:{...parent.model,[key]:next};\n    }\n    const minusEta=['-',0,'ETA'];\n    const seedModels=[baseline,...['SLACK',['+','WAIT','SLACK'],['-','WAIT',['*',.5,'REMAIN']]].map(sequence=>({route:baseline.route,sequence})),\n      ...[.25,.55,1.2].map(weight=>({route:['+',['-',minusEta,'LOAD'],['*',weight,'CAP']],sequence:'WAIT'}))];\n    // Replace the manual seed's queue ordering with exact FCFS through the decoder tie-break.\n    seedModels[0]={...baseline,sequence:0};\n    let population=Array.from({length:config.population},(_,i)=>evaluate(seedModels[i] ?? {\n      route:grow(specs.route,2+i%4,i%2===0),sequence:grow(specs.sequence,2+(i+1)%4,i%2!==0),\n    }));\n    for(let generation=1;generation\u003c=config.generations;generation++) {\n      population.sort(order);\n      for (const member of new Set(population.slice(0,25))) archive.set(member.key,member);\n      const best=population[0];\n      const point={generation,byCutoff:best.byCutoff,mean:best.mean,evaluations:evalCache.size};\n      trace.push(point);progress(point);\n      if (generation===config.generations) break;\n      const next=[...new Set(population)].slice(0,config.elites);\n      while (next.length\u003cconfig.population) next.push(evaluate(breed(population)));\n      population=next;\n    }\n    const finalists=[];\n    const signatures=new Set();\n    for (const entry of [...archive.values()].sort(order)) {\n      const signature=JSON.stringify(components.map(key=>fingerprint(entry.model[key],key)));\n      if (signatures.has(signature)) continue;\n      signatures.add(signature);finalists.push(entry);\n      if(finalists.length===24) break;\n    }\n    const validation=instances(splits.validation);\n    const ranked=finalists.map(entry=>({entry,...assess(entry.model,validation)})).sort(order);\n    const winner=ranked[0];\n    const policy=winner.entry.model;\n    return {config,splits,policy,trace,evaluations:evalCache.size,finalists:ranked.length,\n      validation:report(winner),test:report(assess(policy,instances(splits.test)))};\n  }\n  return {presets,splits,train};\n})();\nif(typeof module==='object') module.exports=FlowGP;\n\nself.onmessage=({data})=>{\n  try { self.postMessage({result:FlowGP.train(data,point=>self.postMessage({point}))}); }\n  catch(error) { self.postMessage({error:error.message}); }\n};";
+const selectedDay={"seed": 30027, "design": {"first": 30001, "days": 400, "minFlights": 160, "maxFlights": 205}};
+const bundled={"config": {"budget": "research", "seed": 73029, "population": 1000, "generations": 50, "elites": 10, "tournament": 7, "depth": 8, "nodes": 127}, "splits": {"train": {"first": 24001, "count": 8}, "validation": {"first": 25001, "count": 12}, "test": {"first": 26001, "count": 24}}, "policy": {"route": ["*", ["-", ["/", ["+", "QUEUE", ["*", "CAP", ["/", ["-", "LOAD", "NEXT"], "DETOUR"]]], ["/", "ETA", "NEXT"]], ["+", ["max", "ETA", 1.19], ["max", ["+", "CAP", "CAP"], "ETA"]]], ["+", ["/", ["max", ["max", "QUEUE", "DETOUR"], ["max", 1.19, ["+", "LOAD", "CAP"]]], ["+", -1.1, "CAP"]], ["+", ["+", "ETA", "NEXT"], ["/", ["-", "LOAD", "NEXT"], "ETA"]]]], "sequence": ["+", ["max", ["-", ["+", ["+", "AGE", ["/", "AGE", "SLACK"]], ["max", "SPEED", ["-", ["-", "SLACK", "REMAIN"], -0.07]]], ["-", "WAIT", ["min", ["-", ["-", "SLACK", "REMAIN"], -0.07], -1.52]]], ["+", ["min", ["max", "WAIT", "SPEED"], ["/", ["/", "AGE", "SLACK"], "LATE"]], ["*", ["max", "SPEED", 0.77], ["max", -1.83, 0.77]]]], ["-", ["max", ["-", "WAIT", ["min", "SPEED", -1.52]], ["-", ["-", "SLACK", "REMAIN"], -0.07]], ["+", "AGE", "SPEED"]]]}, "trace": [{"generation": 1, "byCutoff": 164.125, "mean": 22.175087183754105, "evaluations": 1000}, {"generation": 2, "byCutoff": 164.75, "mean": 22.1533892150154, "evaluations": 1883}, {"generation": 3, "byCutoff": 165.625, "mean": 22.05449433554395, "evaluations": 2777}, {"generation": 4, "byCutoff": 165.875, "mean": 22.101863442344698, "evaluations": 3672}, {"generation": 5, "byCutoff": 166.125, "mean": 21.812718532967992, "evaluations": 4563}, {"generation": 6, "byCutoff": 166.375, "mean": 21.761913265593886, "evaluations": 5419}, {"generation": 7, "byCutoff": 166.625, "mean": 21.935211816889748, "evaluations": 6275}, {"generation": 8, "byCutoff": 166.75, "mean": 21.918587240921727, "evaluations": 7140}, {"generation": 9, "byCutoff": 166.75, "mean": 21.918587240921727, "evaluations": 7987}, {"generation": 10, "byCutoff": 166.75, "mean": 21.68714935575285, "evaluations": 8836}, {"generation": 11, "byCutoff": 167, "mean": 21.67525437874426, "evaluations": 9688}, {"generation": 12, "byCutoff": 167.125, "mean": 21.68829575942079, "evaluations": 10514}, {"generation": 13, "byCutoff": 167.125, "mean": 21.66729790080058, "evaluations": 11335}, {"generation": 14, "byCutoff": 167.125, "mean": 21.638048025423384, "evaluations": 12141}, {"generation": 15, "byCutoff": 167.375, "mean": 21.72052115464226, "evaluations": 12938}, {"generation": 16, "byCutoff": 167.375, "mean": 21.72052115464226, "evaluations": 13715}, {"generation": 17, "byCutoff": 167.375, "mean": 21.72052115464226, "evaluations": 14526}, {"generation": 18, "byCutoff": 167.375, "mean": 21.55844626753163, "evaluations": 15309}, {"generation": 19, "byCutoff": 167.375, "mean": 21.55844626753163, "evaluations": 16109}, {"generation": 20, "byCutoff": 167.5, "mean": 21.654363195795206, "evaluations": 16896}, {"generation": 21, "byCutoff": 167.625, "mean": 21.61064902240901, "evaluations": 17709}, {"generation": 22, "byCutoff": 167.625, "mean": 21.61064902240901, "evaluations": 18500}, {"generation": 23, "byCutoff": 167.875, "mean": 21.53720118727641, "evaluations": 19303}, {"generation": 24, "byCutoff": 167.875, "mean": 21.522982658078504, "evaluations": 20101}, {"generation": 25, "byCutoff": 167.875, "mean": 21.522982658078504, "evaluations": 20922}, {"generation": 26, "byCutoff": 167.875, "mean": 21.522982658078504, "evaluations": 21766}, {"generation": 27, "byCutoff": 167.875, "mean": 21.448216804820532, "evaluations": 22580}, {"generation": 28, "byCutoff": 167.875, "mean": 21.448216804820532, "evaluations": 23397}, {"generation": 29, "byCutoff": 167.875, "mean": 21.448216804820532, "evaluations": 24208}, {"generation": 30, "byCutoff": 167.875, "mean": 21.445085420301176, "evaluations": 25003}, {"generation": 31, "byCutoff": 167.875, "mean": 21.439020377749422, "evaluations": 25803}, {"generation": 32, "byCutoff": 167.875, "mean": 21.43833021059004, "evaluations": 26603}, {"generation": 33, "byCutoff": 167.875, "mean": 21.43833021059004, "evaluations": 27414}, {"generation": 34, "byCutoff": 167.875, "mean": 21.428031594699952, "evaluations": 28231}, {"generation": 35, "byCutoff": 167.875, "mean": 21.39506577349011, "evaluations": 29045}, {"generation": 36, "byCutoff": 167.875, "mean": 21.39506577349011, "evaluations": 29864}, {"generation": 37, "byCutoff": 167.875, "mean": 21.39506577349011, "evaluations": 30685}, {"generation": 38, "byCutoff": 167.875, "mean": 21.39506577349011, "evaluations": 31491}, {"generation": 39, "byCutoff": 167.875, "mean": 21.38752571665347, "evaluations": 32303}, {"generation": 40, "byCutoff": 167.875, "mean": 21.386632079438456, "evaluations": 33113}, {"generation": 41, "byCutoff": 167.875, "mean": 21.384962758591502, "evaluations": 33913}, {"generation": 42, "byCutoff": 167.875, "mean": 21.37876901373919, "evaluations": 34719}, {"generation": 43, "byCutoff": 167.875, "mean": 21.311378267760123, "evaluations": 35550}, {"generation": 44, "byCutoff": 167.875, "mean": 21.29941714470886, "evaluations": 36363}, {"generation": 45, "byCutoff": 167.875, "mean": 21.29941714470886, "evaluations": 37172}, {"generation": 46, "byCutoff": 167.875, "mean": 21.29941714470886, "evaluations": 37975}, {"generation": 47, "byCutoff": 167.875, "mean": 21.29941714470886, "evaluations": 38782}, {"generation": 48, "byCutoff": 167.875, "mean": 21.29941714470886, "evaluations": 39568}, {"generation": 49, "byCutoff": 167.875, "mean": 21.286565521694346, "evaluations": 40399}, {"generation": 50, "byCutoff": 167.875, "mean": 21.280860062472406, "evaluations": 41198}], "evaluations": 41198, "finalists": 24, "validation": {"streams": 12, "flights": 2244, "bothGroupsWithinLimit": 12, "metrics": {"byCutoff": [152.83333333333334, 166.75], "mean": [32.12529182567498, 22.878112995650458], "p90": [68.27389841298493, 45.25891723774737], "queue": [21.43480297716931, 11.747372084051454]}, "pairs": [[150, 162], [147, 163], [172, 176], [154, 199], [161, 178], [149, 171], [146, 156], [149, 177], [151, 148], [148, 151], [151, 163], [156, 157]]}, "test": {"streams": 24, "flights": 4615, "bothGroupsWithinLimit": 24, "metrics": {"byCutoff": [154.04166666666666, 172.75], "mean": [35.882396904662954, 23.04930500317577], "p90": [76.32559272590996, 46.425457366175955], "queue": [25.203677119847487, 11.831707269487437]}, "pairs": [[160, 171], [147, 168], [152, 177], [161, 195], [137, 166], [141, 162], [150, 171], [164, 166], [153, 183], [139, 168], [144, 165], [146, 160], [159, 170], [160, 173], [152, 185], [166, 175], [164, 177], [152, 179], [173, 177], [150, 173], [149, 175], [170, 173], [158, 172], [150, 165]]}};
+const coast=[[[173.020375, -40.919052], [173.247234, -41.331999], [173.958405, -40.926701], [174.247587, -41.349155], [174.248517, -41.770008], [173.876447, -42.233184], [173.22274, -42.970038], [172.711246, -43.372288], [173.080113, -43.853344], [172.308584, -43.865694], [171.452925, -44.242519], [171.185138, -44.897104], [170.616697, -45.908929], [169.831422, -46.355775], [169.332331, -46.641235], [168.411354, -46.619945], [167.763745, -46.290197], [166.676886, -46.219917], [166.509144, -45.852705], [167.046424, -45.110941], [168.303763, -44.123973], [168.949409, -43.935819], [169.667815, -43.555326], [170.52492, -43.031688], [171.12509, -42.512754], [171.569714, -41.767424], [171.948709, -41.514417], [172.097227, -40.956104], [172.79858, -40.493962], [173.020375, -40.919052]], [[174.612009, -36.156397], [175.336616, -37.209098], [175.357596, -36.526194], [175.808887, -36.798942], [175.95849, -37.555382], [176.763195, -37.881253], [177.438813, -37.961248], [178.010354, -37.579825], [178.517094, -37.695373], [178.274731, -38.582813], [177.97046, -39.166343], [177.206993, -39.145776], [176.939981, -39.449736], [177.032946, -39.879943], [176.885824, -40.065978], [176.508017, -40.604808], [176.01244, -41.289624], [175.239567, -41.688308], [175.067898, -41.425895], [174.650973, -41.281821], [175.22763, -40.459236], [174.900157, -39.908933], [173.824047, -39.508854], [173.852262, -39.146602], [174.574802, -38.797683], [174.743474, -38.027808], [174.697017, -37.381129], [174.292028, -36.711092], [174.319004, -36.534824], [173.840997, -36.121981], [173.054171, -35.237125], [172.636005, -34.529107], [173.007042, -34.450662], [173.551298, -35.006183], [174.32939, -35.265496], [174.612009, -36.156397]]];
+'use strict';
+const ATFM = (() => {
+  const step = 5;
+  const startHour = 8;
+  const horizon = 720;
+  const alpha = 0.24, beta = 2;
+  const nodes = [
+    ['AKL','Auckland',174.79,-37.01,'origin'], ['NPE','Napier',176.87,-39.47,'origin'],
+    ['WLG','Wellington',174.81,-41.33,'origin'], ['NTH','North gate',175.16,-39.31],
+    ['STR','Strait gate',174.11,-41.45], ['WST','West bypass',171.07,-41.65],
+    ['EST','East bypass',175.68,-42.56], ['SOU','South merge',172.96,-43.01],
+    ['CHC','Christchurch',172.54,-43.49,'destination'], ['ZQN','Queenstown',168.74,-45.02,'destination'],
+    ['DUD','Dunedin',170.20,-45.93,'destination'],
+  ].map(([code,name,lon,lat,kind='waypoint'],index)=>({code,name,lon,lat,kind,index}));
+  const index = Object.fromEntries(nodes.map(node=>[node.code,node.index]));
+  const length = (a,b)=>111.195*Math.hypot((a.lon-b.lon)*Math.cos((a.lat+b.lat)*Math.PI/360),a.lat-b.lat);
+  const edges = [
+    ['AKL','NTH',4], ['NPE','NTH',3], ['WLG','STR',4], ['NTH','STR',4],
+    ['STR','SOU',3,'Direct'], ['STR','WST',2,'West'], ['STR','EST',2,'East'],
+    ['WST','SOU',2], ['EST','SOU',2], ['SOU','CHC',4], ['SOU','ZQN',3], ['SOU','DUD',3],
+  ].map(([src,dst,cap,route],id)=>({id,src:index[src],dst:index[dst],cap,route,km:length(nodes[index[src]],nodes[index[dst]])}));
+  const out = nodes.map(node=>edges.filter(edge=>edge.src===node.index));
+  const stormEdge = edges.find(edge=>edge.route==='Direct');
+  const destinations = nodes.filter(node=>node.kind==='destination');
+  const shortest = new Map(destinations.map(dest=>{
+    const km = nodes.map(()=>Infinity);
+    km[dest.index]=0;
+    for (let i=nodes.length-1;i>=0;i--) for (const edge of out[i]) km[i]=Math.min(km[i],edge.km+km[edge.dst]);
+    return [dest.index,km];
+  }));
+
+  function rng(seed) {
+    let state=seed>>>0;
+    return ()=>{
+      state=(state+0x6D2B79F5)>>>0;
+      let value=state;
+      value=Math.imul(value^value>>>15,value|1);
+      value^=value+Math.imul(value^value>>>7,value|61);
+      return ((value^value>>>14)>>>0)/4294967296;
+    };
+  }
+
+  function makeDay(seed) {
+    const random=rng(seed);
+    const schedule=[];
+    const origins=['AKL','AKL','AKL','AKL','WLG','WLG','WLG','NPE'];
+    const arrivals=['CHC','CHC','CHC','CHC','CHC','ZQN','ZQN','DUD','DUD'];
+    const choose = list=>list[Math.floor(random()*list.length)];
+    function stream(begin,end,perHour) {
+      for (let t=begin;t<end;) {
+        t+=-Math.log1p(-random())*60/perHour;
+        if (t>=end) break;
+        const origin=choose(origins), destination=choose(arrivals);
+        const speed=choose(origin==='AKL'?[730,780,810,520]:[720,750,510,460]);
+        schedule.push({release:Math.floor(t),origin:index[origin],destination:index[destination],speed});
+      }
+    }
+    stream(0,105,12); stream(105,300,10); stream(300,455,15); stream(455,665,27); stream(665,695,8);
+    const weatherStart = 460+step*Math.floor(random()*9);
+    const weatherEnd = Math.min(700,weatherStart+145+step*Math.floor(random()*13));
+    const restriction = random()<.18 ? 1 : 0;
+    const events=[{edge:stormEdge.id,start:weatherStart,end:weatherEnd,cap:restriction}];
+    if (!restriction) {
+      const partial=weatherStart+45+step*Math.floor(random()*7);
+      events.splice(0,1,{edge:stormEdge.id,start:weatherStart,end:partial,cap:1},
+        {edge:stormEdge.id,start:partial,end:weatherEnd-25,cap:0},
+        {edge:stormEdge.id,start:weatherEnd-25,end:weatherEnd,cap:1});
+    }
+    return {seed,weatherStart,weatherEnd,events,flights:schedule.map((f,i)=>({...f,id:i+1,
+      nominal:60*shortest.get(f.destination)[f.origin]/f.speed}))};
+  }
+
+  function capacities(day,t) {
+    const caps = edges.map(edge=>edge.cap);
+    for (const event of day.events) if (event.start<=t && t<event.end) caps[event.edge]=event.cap;
+    return caps;
+  }
+
+  const routeFeatures = ['ETA','QUEUE','CAP','LOAD','NEXT','DETOUR'];
+  const seqFeatures = ['WAIT','REMAIN','SLACK','AGE','SPEED','LATE'];
+  const baseline = {route:['-',['-',['-',0,'ETA'],'LOAD'],['*',.18,'NEXT']],sequence:'WAIT'};
+  const candidates = ['+','-','*','/','min','max'];
+  const terminalDescriptions = {
+    ETA:'Free-flow time to destination via this segment ÷ 30 min.',
+    QUEUE:'Flights denied entry to this segment in the preceding slot ÷ 4.',
+    CAP:'Current segment entry limit ÷ 4.',
+    LOAD:'Approximate entry wait from the preceding backlog, in 30 min units.',
+    NEXT:'Flights waiting at the candidate downstream waypoint in the preceding slot ÷ 4.',
+    DETOUR:'Additional free-flow time over the shortest route from the current waypoint ÷ 30 min.',
+    WAIT:'Time ready to enter an outgoing segment at this node ÷ 30 min.',
+    REMAIN:'Free-flow time to destination via this segment ÷ 30 min.',
+    SLACK:'Planning time remaining after free-flow travel ÷ 60 min.',
+    AGE:'Time since filed departure ÷ 60 min.',
+    SPEED:'Nominal cruise speed ÷ 780 km/h.',
+    LATE:'Time lost relative to the remaining free-flow itinerary ÷ 30 min.',
+  };
+
+  function compile(tree,terminals) {
+    if (typeof tree==='number' && Number.isFinite(tree)) return ()=>tree;
+    if (typeof tree==='string' && terminals.includes(tree)) {
+      const idx=terminals.indexOf(tree);
+      return values=>values[idx];
+    }
+    if (!Array.isArray(tree) || tree.length!==3 || !candidates.includes(tree[0])) throw Error('Invalid GP expression.');
+    const [op,left,right]=tree;
+    const a=compile(left,terminals), b=compile(right,terminals);
+    switch (op) {
+      case '+': return f=>a(f)+b(f);
+      case '-': return f=>a(f)-b(f);
+      case '*': return f=>a(f)*b(f);
+      case '/': return f=>{const divisor=b(f);return Math.abs(divisor)<1e-6 ? 1 : a(f)/divisor;};
+      case 'min': return f=>Math.min(a(f),b(f));
+      case 'max': return f=>Math.max(a(f),b(f));
+    }
+  }
+  const priority = (rule,inputs)=>{
+    const score=rule(inputs);
+    return Number.isFinite(score) ? Math.max(-1e8,Math.min(1e8,score)) : -1e8;
+  };
+  const compareFCFS = (a,b)=>a.flight.ready-b.flight.ready || a.flight.release-b.flight.release || a.flight.id-b.flight.id;
+
+  function simulate(day,model=null,{trace=false,probes=null}={}) {
+    const route=compile(model?.route ?? baseline.route,routeFeatures);
+    const sequence=model && compile(model.sequence,seqFeatures);
+    const flights=day.flights.map(f=>({...f,node:f.origin,ready:f.release,first:null,arrival:null,edge:null,queue:0,detour:null,
+      airborne:0,...(trace?{legs:[]}:null)}));
+    let next=0, landed=0, queue=[], flying=[];
+    let backlog=edges.map(()=>0), downstream=nodes.map(()=>0);
+    let reroutes=0, latest=null;
+    const snapshots=[];
+    for (let t=0;t<=horizon+600;t+=step) {
+      const ready=[];
+      while (next<flights.length && flights[next].release<=t) ready.push(flights[next++]);
+      flying=flying.filter(flight=>{
+        if (flight.ready>t) return true;
+        flight.node=flight.edge.dst;
+        flight.edge=null;
+        if (flight.node===flight.destination) {
+          landed++;
+          flight.arrival=flight.ready;
+        } else ready.push(flight);
+        return false;
+      });
+      queue.push(...ready);
+      const caps=capacities(day,t), bins=edges.map(()=>[]);
+      const rerouteChoices=trace?new Map():null;
+      for (const flight of queue) {
+        const distances=shortest.get(flight.destination);
+        const options=out[flight.node].filter(edge=>Number.isFinite(distances[edge.dst]));
+        const open=options.filter(edge=>caps[edge.id]>0);
+        const eligible=open.length?open:options;
+        const toMinutes=60/flight.speed;
+        const inputs=edge=>{
+          const eta=(edge.km+distances[edge.dst])*toMinutes;
+          const stock=backlog[edge.id];
+          return [eta/30,stock/4,caps[edge.id]/4,step*stock/(30*Math.max(1,caps[edge.id])),
+            downstream[edge.dst]/4,(eta-distances[flight.node]*toMinutes)/30];
+        };
+        let selected=eligible[0];
+        if (eligible.length>1) {
+          const features=eligible.map(inputs);
+          if (probes) probes.route.push(features);
+          let score=-Infinity;
+          for (let i=0;i<eligible.length;i++) {
+            const proposed=priority(route,features[i]);
+            if (proposed>score) {score=proposed;selected=eligible[i];}
+          }
+          if (trace) rerouteChoices.set(flight.id,eligible.map((edge,i)=>[edge.id,priority(route,features[i])]));
+        }
+        bins[selected.id].push({flight});
+      }
+      queue=[];
+      backlog=edges.map(()=>0);
+      downstream=nodes.map(()=>0);
+      let routed=null, ordered=null;
+      const used=edges.map(()=>0);
+      for (const edge of edges) {
+        const bin=bins[edge.id], cap=caps[edge.id];
+        if (!bin.length) continue;
+        if (bin.length>1) {
+          const inputs=({flight})=>{
+            const remain=60*(edge.km+shortest.get(flight.destination)[edge.dst])/flight.speed;
+            return [(t-flight.ready)/30,remain/30,(horizon-t-remain)/60,(t-flight.release)/60,flight.speed/780,
+              (t-flight.release+remain-flight.nominal)/30];
+          };
+          if (probes) probes.sequence.push(bin.map(inputs));
+          if (sequence) bin.forEach(entry=>entry.score=priority(sequence,inputs(entry)));
+          bin.sort(sequence?(a,b)=>b.score-a.score || compareFCFS(a,b):compareFCFS);
+        }
+        const granted=Math.min(cap,bin.length);
+        used[edge.id]=granted;
+        if (trace && edge.src===index.STR && granted && bin.length>granted) {
+          ordered={edge:edge.id,granted:bin.slice(0,granted).map(e=>e.flight.id),held:bin.slice(granted).map(e=>e.flight.id)};
+        }
+        for (let i=0;i<bin.length;i++) {
+          const flight=bin[i].flight;
+          if (i>=granted) {
+            backlog[edge.id]++;
+            downstream[edge.src]++;
+            queue.push(flight);
+            continue;
+          }
+          if (flight.first===null) flight.first=t;
+          flight.queue+=t-flight.ready;
+          const ride=60*edge.km/flight.speed*(1+alpha*((i+1)/cap)**beta);
+          flight.airborne+=ride;
+          flight.ready=t+ride;
+          flight.edge=edge;
+          if (edge.route && edge!==stormEdge) {
+            flight.detour=edge.route;
+            reroutes++;
+          }
+          if (trace) {
+            flight.legs.push({edge:edge.id,start:t,end:flight.ready});
+            if (rerouteChoices.has(flight.id)) routed={id:flight.id,edge:edge.id,options:rerouteChoices.get(flight.id)};
+          }
+          flying.push(flight);
+        }
+      }
+      if (trace) {
+        if (routed || ordered) latest={t,routed,ordered};
+        snapshots.push({t,used,caps,queues:downstream,landed,reroutes,released:next,latest,
+          decisions:{routed,ordered},queued:queue.map(f=>f.id),flying:flying.map(f=>f.id)});
+      }
+      if (landed===flights.length && t>=horizon) return {flights,snapshots,end:t};
+    }
+    throw Error('Flights did not drain within the simulation limit.');
+  }
+
+  const q90 = values=>[...values].sort((a,b)=>a-b)[Math.ceil(.9*values.length)-1] ?? null;
+  const avg = values=>values.length?values.reduce((sum,value)=>sum+value,0)/values.length:null;
+  function measures(flights) {
+    const delay = flight=>Math.max(0,flight.arrival-flight.release-flight.nominal);
+    const byArrival = group=>({count:group.length,byCutoff:group.filter(f=>f.arrival<=horizon).length,
+      p90:q90(group.map(delay)),mean:avg(group.map(delay))});
+    return {...byArrival(flights),reroutes:flights.filter(f=>f.detour).length,
+      queue:avg(flights.map(f=>f.queue)),last:Math.max(...flights.map(f=>f.arrival)),
+      groups:{chc:byArrival(flights.filter(f=>f.destination===index.CHC)),
+        south:byArrival(flights.filter(f=>f.destination!==index.CHC))}};
+  }
+  function format(tree) {
+    if (!Array.isArray(tree)) return String(tree);
+    const [op,a,b]=tree;
+    return (op==='min'||op==='max')?op+'('+format(a)+', '+format(b)+')':'('+format(a)+' '+op+' '+format(b)+')';
+  }
+  const clock = minutes=>{
+    const total=Math.floor(minutes+startHour*60+1e-6);
+    return String(Math.floor(total/60)%24).padStart(2,'0')+':'+String(total%60).padStart(2,'0')+(total>=1440?' +1d':'');
+  };
+  return {nodes,edges,stormEdge,index,step,horizon,makeDay,simulate,measures,capacities,rng,compile,priority,
+    format,clock,avg,q90,baseline,candidates,terminalDescriptions,routeFeatures,seqFeatures,alpha,beta};
+})();
+if (typeof module==='object') module.exports=ATFM;
+
+'use strict';
+const FlowReplay = (()=>{
+  const {horizon,step,edges,nodes,avg,q90}=ATFM;
+  const extra = flight=>Math.max(0,flight.arrival-flight.release-flight.nominal);
+  const label = id=>'F'+String(id).padStart(3,'0');
+  const route = flight=>flight.detour || 'Direct';
+  const cohort = (flights,time)=>flights.filter(flight=>flight.arrival<=time);
+  function frame(run,time) {
+    const snapshot=run.snapshots[Math.min(run.snapshots.length-1,Math.floor(time/step))];
+    const counts=nodes.map(()=>0), airborne=[], waiting=[];
+    let released=0, arrived=0, detours=0, byCutoff=0;
+    for(const flight of run.flights) {
+      if (flight.release>time) continue;
+      released++;
+      const leg=flight.legs.findLast(leg=>leg.start<=time);
+      if (leg && flight.detour && flight.legs.some(part=>part.start<=time && edges[part.edge].route===flight.detour)) detours++;
+      if (flight.arrival<=time) {
+        arrived++;
+        if(flight.arrival<=horizon) byCutoff++;
+      } else if (leg && time<leg.end) {
+        airborne.push({id:flight.id,edge:leg.edge,p:(time-leg.start)/(leg.end-leg.start)});
+      } else {
+        const node=leg?edges[leg.edge].dst:flight.origin;
+        waiting.push({id:flight.id,node});
+        counts[node]++;
+      }
+    }
+    return {snapshot,released,arrived,byCutoff,detours,airborne,waiting,counts};
+  }
+  function matched(runs,time) {
+    const ids=cohort(runs[0].flights,time).filter(flight=>runs[1].flights[flight.id-1].arrival<=time).map(flight=>flight.id);
+    const values=runs.map(run=>ids.map(id=>extra(run.flights[id-1])));
+    return {count:ids.length,mean:values.map(avg),p90:values.map(q90)};
+  }
+  function differences([a,b]) {
+    const times=[];
+    for (let i=0;i<Math.min(a.snapshots.length,b.snapshots.length);i++) {
+      const x=a.snapshots[i].decisions, y=b.snapshots[i].decisions;
+      if (x.routed && y.routed && x.routed.id===y.routed.id && x.routed.edge!==y.routed.edge) times.push(a.snapshots[i].t);
+      else if (x.ordered && y.ordered && x.ordered.edge===y.ordered.edge && x.ordered.granted.join()!==y.ordered.granted.join()) times.push(a.snapshots[i].t);
+    }
+    return times;
+  }
+  return {extra,label,route,frame,matched,differences};
+})();
+if (typeof module==='object') module.exports=FlowReplay;
+
+'use strict';
+const FlowMap = (()=>{
+  const {nodes,edges,stormEdge,clock}=ATFM;
+  const project=(lon,lat)=>[307+(lon-172.6)*34,24+(-36.0-lat)*35.8];
+  const points=nodes.map(node=>project(node.lon,node.lat));
+  const width=600,height=410;
+  const colors={sky:'#0d2031',grid:'#19344a',land:'#204155',border:'#416576',line:'#57768a',bypass:'#50a9ad',
+    limit:'#f4a360',closed:'#fc8c7d',light:'#e7f5fa',muted:'#9bb8c8',queue:'#ffd37d'};
+  const palettes=['#ffd0a5','#72eee0'];
+  const labels=[[-9,-11],[9,-8],[13,-5],[9,-10],[-10,-14],null,null,[14,6],[12,10],[-10,11],[10,10]];
+  const chart=document.createElement('canvas');
+  chart.width=900;chart.height=615;
+  const bg=chart.getContext('2d');
+  bg.scale(1.5,1.5);bg.fillStyle=colors.sky;bg.fillRect(0,0,width,height);
+  bg.strokeStyle=colors.grid;bg.lineWidth=1;
+  for(let longitude=166;longitude<=181;longitude+=2) {
+    const [x]=project(longitude,-37);bg.beginPath();bg.moveTo(x,0);bg.lineTo(x,height);bg.stroke();
+  }
+  for(let latitude=-37;latitude>=-47;latitude-=2) {
+    const [,y]=project(170,latitude);bg.beginPath();bg.moveTo(0,y);bg.lineTo(width,y);bg.stroke();
+  }
+  for(const island of coast) {
+    bg.beginPath();island.forEach(([lon,lat],i)=>{const [x,y]=project(lon,lat);if(i)bg.lineTo(x,y);else bg.moveTo(x,y);});
+    bg.closePath();bg.fillStyle=colors.land;bg.fill();bg.strokeStyle=colors.border;bg.stroke();
+  }
+  function paint(canvas,frame,side,focus) {
+    const ctx=canvas.getContext('2d');
+    ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(chart,0,0);ctx.setTransform(1.5,0,0,1.5,0,0);
+    const {snapshot}=frame;
+    function text(value,x,y,{color=colors.light,size=12,weight=600,align='left',halo=true}={}) {
+      ctx.font=weight+' '+size+'px system-ui,sans-serif';ctx.textAlign=align;ctx.textBaseline='middle';
+      if(halo) {ctx.strokeStyle=colors.sky;ctx.lineWidth=3;ctx.strokeText(value,x,y);}
+      ctx.fillStyle=color;ctx.fillText(value,x,y);
+    }
+    function line([ax,ay],[bx,by],color,weight,dash=[]) {
+      ctx.beginPath();ctx.setLineDash(dash);ctx.lineWidth=weight;ctx.strokeStyle=color;
+      ctx.moveTo(ax,ay);ctx.lineTo(bx,by);ctx.stroke();ctx.setLineDash([]);
+    }
+    for(const edge of edges) {
+      const cap=snapshot.caps[edge.id];
+      const restricted=cap<edge.cap;
+      const edgeColor=restricted?(cap?colors.limit:colors.closed):edge.route&&edge!==stormEdge?colors.bypass:colors.line;
+      const a=points[edge.src],b=points[edge.dst];
+      line(a,b,edgeColor,restricted?3:edge.route?2:1.5,restricted?[5,4]:[]);
+      if(edge.route) {
+        const [dx,dy]=edge.route==='West'?[-10,-11]:edge.route==='East'?[13,4]:[-6,0];
+        text(edge.route+' '+snapshot.used[edge.id]+'/'+cap,(a[0]+b[0])/2+dx,(a[1]+b[1])/2+dy,
+          {color:restricted?edgeColor:colors.muted,size:11,align:edge.route==='East'?'left':'right'});
+      }
+    }
+    for(const node of nodes) {
+      const [x,y]=points[node.index], offset=labels[node.index];
+      ctx.fillStyle=node.kind==='waypoint'?'#afd3de':'#edfaff';
+      if(node.kind==='waypoint'){ctx.beginPath();ctx.arc(x,y,2.9,0,2*Math.PI);ctx.fill();}
+      else ctx.fillRect(x-3.4,y-3.4,6.8,6.8);
+      if(offset) {
+        const [dx,dy]=offset;
+        text(node.kind==='waypoint'?node.name:node.code,x+dx,y+dy,{size:node.kind==='waypoint'?10:12,
+          color:node.kind==='waypoint'?colors.muted:colors.light,align:dx<0?'right':'left'});
+      }
+      const count=frame.counts[node.index];
+      if(count) {
+        const str=String(count), w=10+7*str.length;
+        ctx.fillStyle=colors.queue;ctx.fillRect(x-w-7,y+3,w,15);
+        text(str,x-w/2-7,y+11,{color:'#3e311b',size:10,align:'center',halo:false});
+      }
+    }
+    for(const craft of frame.airborne) {
+      const edge=edges[craft.edge], a=points[edge.src], b=points[edge.dst];
+      const x=a[0]+(b[0]-a[0])*craft.p, y=a[1]+(b[1]-a[1])*craft.p;
+      const focusFlight=focus===craft.id;
+      ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(b[1]-a[1],b[0]-a[0]));
+      ctx.beginPath();ctx.moveTo(7,0);ctx.lineTo(-5,-5);ctx.lineTo(-2,0);ctx.lineTo(-5,5);ctx.closePath();
+      ctx.fillStyle=focusFlight?'#fff9b9':palettes[side];ctx.fill();ctx.strokeStyle=colors.sky;ctx.lineWidth=1;ctx.stroke();ctx.restore();
+      if (focusFlight) text(FlowReplay.label(craft.id),x+12,y-13,{color:'#fff9b9',size:12});
+    }
+    const held=frame.waiting.find(flight=>flight.id===focus);
+    if(held) {
+      const [x,y]=points[held.node];
+      ctx.beginPath();ctx.arc(x,y,10,0,2*Math.PI);ctx.lineWidth=2;ctx.strokeStyle='#fff9b9';ctx.stroke();
+      text(FlowReplay.label(held.id),x+12,y-13,{color:'#fff9b9',size:12});
+    }
+    const limit=snapshot.caps[stormEdge.id];
+    ctx.fillStyle='#132b3e';ctx.fillRect(12,12,180,55);
+    text('STRAIT CORRIDOR',21,26,{color:colors.muted,size:10,weight:750,halo:false});
+    text(limit===0?'Closed by weather':limit<stormEdge.cap?'Weather restriction':'Normal capacity',
+      21,45,{color:limit===0?colors.closed:limit<stormEdge.cap?colors.limit:colors.light,size:14,weight:750,halo:false});
+    text('Slot '+clock(snapshot.t),width-12,height-13,{align:'right',size:12,color:colors.muted});
+  }
+  return {paint};
+})();
+
+'use strict';
+(() => {
+  const $=id=>document.getElementById(id);
+  const {nodes,edges,stormEdge,horizon,step,makeDay,simulate,measures,clock,format}=ATFM;
+  const {extra,label,route,frame,matched,differences}=FlowReplay;
+  const day=makeDay(selectedDay.seed);
+  const fixed=simulate(day,null,{trace:true});
+  const number=(value,digits=0)=>value.toLocaleString('en-NZ',{minimumFractionDigits:digits,maximumFractionDigits:digits});
+  const signed=(value,digits)=>{
+    const rounded=Number(value.toFixed(digits));
+    return (rounded<0?'−':rounded>0?'+':'')+number(Math.abs(rounded),digits);
+  };
+  let checkpoint=bundled, active=bundled, runs, end, time, distinct, focus=null, lastDecision=null;
+  let playing=false, animation=null, previous=null, lastUpdate=-Infinity, worker=null, workerUrl;
+  const plots=[$('map-a'),$('map-b')];
+  const manualScore='Manual baseline';
+  const gpScore='Trained multitree GP';
+
+  function row(name,[a,b],{digits=0,unit='',better=0,highlight=false,detail=''}={}) {
+    const show=value=>value===null?'—':number(value,digits)+unit;
+    const complete=a!==null&&b!==null;
+    const delta=complete?b-a:0;
+    const direction=Math.sign(delta)*better;
+    const style=direction>0?'good':direction<0?'bad':'flat';
+    return '<tr'+(highlight?' class="key-row"':'')+'><th scope="row">'+name+
+      (detail?'<small class="metric-detail">'+detail+'</small>':'')+'</th><td>'+show(a)+'</td><td>'+show(b)+
+      '</td><td class="'+style+'">'+(complete?signed(delta,digits)+unit:'—')+'</td></tr>';
+  }
+  function live(frames) {
+    const response=matched(runs,time);
+    const values=key=>frames.map(state=>state[key]);
+    const durations={digits:2,unit:' min',better:-1};
+    const rows=[row('Waiting for a slot',frames.map(state=>state.waiting.length),{detail:'At an airport or waypoint',better:-1}),
+      row('In flight',frames.map(state=>state.airborne.length)),
+      row('Arrived so far',values('arrived'),{better:1,detail:'Of '+frames[0].released+' filed departures so far'}),
+      row('Arrived by 20:00',values('byCutoff'),{better:1,highlight:true}),
+      row('Mean extra journey time',response.mean,{...durations,detail:response.count+' matched arrivals'}),
+      row('Flights via a bypass',values('detours'))];
+    $('live-rows').innerHTML=rows.join('');
+  }
+  function fullDay() {
+    const result=runs.map(run=>measures(run.flights));
+    const group=(key,metric)=>result.map(item=>item.groups[key][metric]);
+    const values=key=>result.map(item=>item[key]);
+    const duration={digits:2,unit:' min',better:-1};
+    const cutoffOptions={better:1,highlight:true,detail:'Of '+day.flights.length+' filed flights'};
+    $('result-note').textContent=(active===bundled?'Selected weather replay':'Same weather replay with your browser-trained policy')+' · both policies complete all '+day.flights.length+' flights.';
+    $('result-rows').innerHTML=[row('Arrived by 20:00',values('byCutoff'),cutoffOptions),
+      row('Christchurch arrivals by 20:00',group('chc','byCutoff'),{better:1,detail:'Of '+result[0].groups.chc.count+' flights'}),
+      row('Queenstown and Dunedin arrivals by 20:00',group('south','byCutoff'),{better:1,detail:'Of '+result[0].groups.south.count+' flights'}),
+      row('Mean extra journey time',values('mean'),duration),row('P90 extra journey time',values('p90'),duration),
+      row('Mean queueing time',values('queue'),duration),row('Eventually arrived',values('count'),{better:1})].join('');
+  }
+  function flightRows() {
+    const match=$('flight-filter').value.trim().toUpperCase();
+    const rows=[];
+    for(const a of runs[0].flights) {
+      const b=runs[1].flights[a.id-1];
+      const id=label(a.id), pair=nodes[a.origin].code+' → '+nodes[a.destination].code;
+      if (!((id+' '+pair+' '+nodes[a.origin].name+' '+nodes[a.destination].name).toUpperCase().includes(match))) continue;
+      const delta=extra(b)-extra(a);
+      const output=flight=>'<td>'+clock(flight.arrival)+' · '+route(flight)+'<small class="metric-detail">'+
+        number(extra(flight),1)+' extra min'+(flight.arrival>horizon?' · after cutoff':'')+'</small></td>';
+      rows.push('<tr><th scope="row"><button type="button" data-flight="'+a.id+'" aria-label="Track '+id+'">'+id+
+        '</button><small class="metric-detail">'+pair+'</small></th><td>'+clock(a.release)+'</td>'+output(a)+output(b)+
+        '<td class="'+(delta<0?'good':delta>0?'bad':'flat')+'">'+signed(delta,1)+' min</td></tr>');
+    }
+    $('flight-rows').innerHTML=rows.join('')||'<tr><td colspan="5">No flights match.</td></tr>';
+  }
+  function decisionCard(event,side) {
+    if(!event) return '<p>Awaiting the first Strait routing or release decision.</p>';
+    const list=items=>items.slice(0,7).map(label).join(', ')+(items.length>7?' and '+(items.length-7)+' more':'');
+    const segment=edgeId=>nodes[edges[edgeId].dst].name;
+    const chosen=event.routed;
+    const order=event.ordered;
+    let result='<p><strong>'+clock(event.t)+' NZST</strong></p>';
+    if(chosen) {
+      const flight=runs[side].flights[chosen.id-1];
+      result+='<p><strong>Routing.</strong> '+label(chosen.id)+' took '+segment(chosen.edge)+' from the Strait gate. It landed at '+
+        clock(flight.arrival)+' after '+number(extra(flight),1)+' extra minutes.</p>';
+    }
+    if(order) result+='<p><strong>Sequencing towards '+segment(order.edge)+'.</strong> Released '+list(order.granted)+
+      '. '+list(order.held)+' waited for another slot.</p>';
+    return result;
+  }
+  function showDecisions() {
+    const current=runs.map(run=>frame(run,time).snapshot.latest);
+    const paired=lastDecision===null?current:runs.map(run=>{
+      const chosen=run.snapshots[lastDecision/step].decisions;
+      return {t:lastDecision,...chosen};
+    });
+    $('decision-context').textContent=lastDecision===null?'Latest decisions at or before '+clock(time)+' NZST':'Compared decisions at '+clock(lastDecision)+' NZST';
+    $('decision-cards').innerHTML=paired.map((event,i)=>'<article class="'+(i?'learned':'manual')+'"><h3>'+
+      (i?'B · '+gpScore:'A · '+manualScore)+'</h3>'+decisionCard(event,i)+'</article>').join('');
+  }
+  function render(force=false) {
+    const frames=runs.map(run=>frame(run,time));
+    plots.forEach((plot,i)=>FlowMap.paint(plot,frames[i],i,focus));
+    if(!force && Math.abs(time-lastUpdate)<1) return;
+    lastUpdate=time;
+    $('clock').textContent=clock(time)+' NZST';
+    $('timeline').value=time;
+    $('timeline').setAttribute('aria-valuetext',clock(time)+' New Zealand Standard Time');
+    const cap=frames[0].snapshot.caps[stormEdge.id];
+    $('weather-status').textContent='Direct Strait segment · '+cap+' of '+stormEdge.cap+' entries per five-minute slot'+
+      (time>=horizon?' · 20:00 cutoff passed':'');
+    $('next-decision').disabled=!distinct.some(t=>t>time+1e-5);
+    $('decision-button').disabled=!frames.some(item=>item.snapshot.latest);
+    for (let i=0;i<plots.length;i++) plots[i].setAttribute('aria-label',(i?'GP':'Manual')+' map. '+frames[i].airborne.length+
+      ' in flight, '+frames[i].waiting.length+' waiting. '+frames[i].arrived+' landed.');
+    live(frames);
+  }
+  function setPlaying(value) {
+    playing=value;previous=null;
+    cancelAnimationFrame(animation);
+    $('play-label').textContent=value?'Pause':time>=end?'Replay':'Play';
+    if(value) animation=requestAnimationFrame(tick);
+  }
+  function seek(value,decision=null) {
+    time=Math.max(0,Math.min(end,value));
+    lastDecision=decision;
+    setPlaying(false);render(true);
+  }
+  function tick(now) {
+    if(!playing) return;
+    if(previous!==null) time=Math.min(end,time+Math.min(.08,(now-previous)/1000)*27*Number($('speed').value));
+    previous=now;lastDecision=null;render(time>=end);
+    if(time>=end) setPlaying(false);
+    else animation=requestAnimationFrame(tick);
+  }
+  function updateReplay(run) {
+    active=run;
+    runs=[fixed,simulate(day,run.policy,{trace:true})];
+    distinct=differences(runs);
+    end=Math.max(...runs.map(result=>result.end));
+    focus=null;
+    $('timeline').max=end;
+    $('end-clock').textContent=clock(end)+' · all flights settled';
+    $('restore').hidden=run===bundled;
+    $('active-policy').textContent=(run===bundled?'Bundled search':'Browser search')+' · GP seed '+run.config.seed;
+    $('active-route').textContent=format(run.policy.route);
+    $('active-seq').textContent=format(run.policy.sequence);
+    fullDay();flightRows();seek(0);
+  }
+  for (const id of ['policy-a','policy-b']) $(id).addEventListener('click',()=>{
+    setPlaying(false);
+    const isManual=id==='policy-a';
+    $('policy-title').textContent=isManual?manualScore:gpScore;
+    $('manual-rules').hidden=!isManual;$('learned-rules').hidden=isManual;
+    $('policy-dialog').showModal();
+  });
+  $('play').addEventListener('click',()=>{if(!playing && time>=end) seek(0);setPlaying(!playing);});
+  $('restart').addEventListener('click',()=>seek(0));
+  $('storm').addEventListener('click',()=>seek(day.weatherStart));
+  $('cutoff').addEventListener('click',()=>seek(horizon));
+  $('finish').addEventListener('click',()=>seek(end));
+  $('timeline').addEventListener('input',()=>seek(Number($('timeline').value)));
+  $('next-decision').addEventListener('click',()=>{
+    const decision=distinct.find(t=>t>time+1e-5);
+    if(decision===undefined) return;
+    seek(decision,decision);showDecisions();$('decision-dialog').showModal();
+  });
+  $('decision-button').addEventListener('click',()=>{setPlaying(false);showDecisions();$('decision-dialog').showModal();});
+  $('restore').addEventListener('click',()=>{updateReplay(bundled);$('policy-b').focus();});
+  $('flight-filter').addEventListener('input',flightRows);
+  $('flight-rows').addEventListener('click',event=>{
+    const button=event.target.closest('[data-flight]');
+    if(!button) return;
+    focus=Number(button.dataset.flight);
+    const first=Math.min(...runs.map(run=>run.flights[focus-1].first));
+    seek(first);$('replay').scrollIntoView({block:'start'});$('timeline').focus({preventScroll:true});
+  });
+
+  function trainingResults(result) {
+    checkpoint=result;
+    const {population,generations,seed}=result.config;
+    $('training-info').textContent=number(population)+' individuals × '+generations+' generations · GP seed '+seed+
+      ' · '+number(result.evaluations)+' distinct policies evaluated';
+    $('training-route').textContent=format(result.policy.route);
+    $('training-sequence').textContent=format(result.policy.sequence);
+    const test=result.test, duration={digits:2,unit:' min',better:-1};
+    $('test-description').textContent=test.streams+' paired days · '+number(test.flights)+' filed flights · '+test.bothGroupsWithinLimit+
+      ' of '+test.streams+' days met both destination-group P90 limits';
+    $('test-rows').innerHTML=[row('Arrived by 20:00',test.metrics.byCutoff,{digits:2,better:1}),
+      row('Mean extra journey time',test.metrics.mean,duration),row('P90 extra journey time',test.metrics.p90,duration)].join('');
+  }
+  function trainingEnd(message) {
+    worker?.terminate();
+    if(workerUrl) URL.revokeObjectURL(workerUrl);
+    worker=null;workerUrl=null;
+    for(const id of ['train','budget','seed']) $(id).disabled=false;
+    $('cancel').disabled=true;$('progress').hidden=true;$('train-status').textContent=message;
+  }
+  $('train-form').addEventListener('submit',event=>{
+    event.preventDefault();
+    if(worker) return;
+    const budget=$('budget').value, seed=$('seed').valueAsNumber;
+    try {
+      workerUrl=URL.createObjectURL(new Blob([workerCode],{type:'text/javascript'}));
+      worker=new Worker(workerUrl);
+      worker.onmessage=({data})=>{
+        if(data.result) {trainingResults(data.result);trainingEnd('Training complete. Use in replay to compare your trees.');}
+        else if(data.error) trainingEnd(data.error);
+        else {
+          const point=data.point;
+          $('progress').value=point.generation;
+          $('train-status').textContent='Generation '+point.generation+' · '+number(point.byCutoff,1)+' mean arrivals by cutoff · '+
+            number(point.evaluations)+' policies evaluated';
+        }
+      };
+      worker.onerror=()=>trainingEnd('Browser training could not start. The website package contains a command-line trainer.');
+      for(const id of ['train','budget','seed']) $(id).disabled=true;
+      $('cancel').disabled=false;
+      $('progress').hidden=false;$('progress').value=0;
+      $('progress').max={quick:16,standard:30,research:50}[budget];
+      $('train-status').textContent='Generating common training days…';
+      worker.postMessage({budget,seed});
+    }catch{trainingEnd('Browser training could not start. The website package contains a command-line trainer.');}
+  });
+  $('cancel').addEventListener('click',()=>trainingEnd('Training cancelled. The previous result is still available.'));
+  $('apply').addEventListener('click',()=>{updateReplay(checkpoint);$('replay').scrollIntoView({block:'start'});$('policy-b').focus({preventScroll:true});});
+  $('download').addEventListener('click',()=>{
+    const link=document.createElement('a');
+    link.href=URL.createObjectURL(new Blob([JSON.stringify(checkpoint,null,2)+'\n'],{type:'application/json'}));
+    link.download='air-traffic-gp-'+checkpoint.config.seed+'.json';link.click();
+    setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+  });
+  $('terminals').innerHTML=[['Routing',ATFM.routeFeatures],['Sequencing',ATFM.seqFeatures]].flatMap(([tree,features])=>
+    features.map(name=>'<tr><td>'+tree+'</td><th scope="row">'+name+'</th><td>'+ATFM.terminalDescriptions[name]+'</td></tr>')).join('');
+  $('scenario-label').textContent='Selected synthetic day · '+day.flights.length+' flights · 20:00 cutoff';
+  $('event-window').textContent='Strait disruption '+clock(day.weatherStart)+'–'+clock(day.weatherEnd);
+  $('selection-note').textContent='Demand seed '+day.seed+' was chosen from '+selectedDay.design.days+
+    ' separate days for higher throughput and lower delays across the destination groups. The replay illustrates one outcome.';
+  if(location.hash==='#resources') $('resources').open=true;
+  document.querySelector('.map-key a').addEventListener('click',()=>{$('resources').open=true;});
+  trainingResults(bundled);updateReplay(bundled);
+})();
+
+</script>
+</body>
+</html>

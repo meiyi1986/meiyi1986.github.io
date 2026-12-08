@@ -557,7 +557,11 @@ theme(
           match=r"(surrogate|fidelity)", exclude=r"multi-?task|transfer", require=GPX),
         S("Real-time decisions beyond the factory",
           """<p>The same approach powers real-time decisions in many domains.</p>
-<div class="theme-apps"><span class="badge">Traffic signal control</span><span class="badge">Cloud &amp; fog workflow scheduling</span><span class="badge">Air traffic flow management</span><span class="badge">Yard crane scheduling</span><span class="badge">Emergency medical dispatch</span><span class="badge">Multi-agent path planning</span></div>""",
+<div class="theme-apps"><span class="badge">Traffic signal control</span><span class="badge">Cloud &amp; fog workflow scheduling</span><span class="badge">Air traffic flow management</span><span class="badge">Yard crane scheduling</span><span class="badge">Emergency medical dispatch</span><span class="badge">Multi-agent path planning</span></div>
+<ul aria-label="Interactive research demos">
+  <li><a href="/demos/ambulance-dispatch/">Run the emergency medical dispatch demo</a> · Compare queueing, crew dispatch and first-response times on a synthetic Wellington day. <a href="https://doi.org/10.1145/3583131.3590434">Related paper (GECCO 2023)</a></li>
+  <li><a href="/demos/air-traffic-flow-management/">Run the air traffic flow management demo</a> · Inspect routing and flight release decisions as weather changes corridor capacity in a synthetic New Zealand replay. <a href="https://doi.org/10.1109/TEVC.2026.3691342">Related paper (IEEE TEVC)</a></li>
+</ul>""",
           match=r"(traffic|cloud|fog|workflow|yard crane|tugboat|dial-a-ride|emergency medical|ambulance|path planning|container|aggregation|project scheduling|appointment)", require=GPX,
           exclude=r"multi-?task|expla|interpretab|surrogate"),
     ],

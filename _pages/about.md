@@ -120,6 +120,18 @@ redirect_from:
   <a class="text-link" href="/publications/">View full publication list <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
 </section>
 
+<!-- ===================== RESEARCH DEMOS ===================== -->
+<section class="content-section" id="research-demos" aria-labelledby="research-demos-heading">
+  <div class="section-heading">
+    <h2 id="research-demos-heading">Research demos</h2>
+  </div>
+  <p>Compare hand-designed and learned decision rules side by side on the same simulated events.</p>
+  <ul>
+    <li><a href="/demos/ambulance-dispatch/">Wellington ambulance dispatch</a> · Compare dispatch decisions and first-response times across call priorities.</li>
+    <li><a href="/demos/air-traffic-flow-management/">Dynamic air traffic flow management</a> · Compare routing, flight release order and arrivals during a simulated Cook Strait weather disruption.</li>
+  </ul>
+</section>
+
 <!-- ===================== TUTORIALS ===================== -->
 <section class="content-section" id="tutorials">
   <div class="section-heading">
