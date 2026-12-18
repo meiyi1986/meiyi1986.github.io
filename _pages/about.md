@@ -54,6 +54,7 @@ redirect_from:
     <h2>Recent Updates</h2>
   </div>
   <ul class="clean-list">
+    <li><time>2026</time><span>Qi Deng's paper "<a href="https://openreview.net/forum?id=LdyTLszA0f">LIFTing UAV Schedules: Diffusion Policies for Iterative Improvement</a>" was accepted at the <i>International Conference on Learning Representations (ICLR) 2027</i>.</span></li>
     <li><time>2026</time><span>Meng Xu's paper "<a href="https://doi.org/10.1109/MCI.2024.3363970">Genetic Programming and Reinforcement Learning on Learning Heuristics for Dynamic Scheduling: A Preliminary Comparison</a>" won the <strong class="accolade">IEEE Computational Intelligence Magazine Outstanding Paper Award</strong>.</span></li>
     <li><time>2026</time><span>Saining Liu's paper "<a href="https://link.springer.com/chapter/10.1007/978-3-032-23604-3_7">Adaptive Curriculum Learning in Genetic Programming–Guided Local Search for Large-Scale Vehicle Routing Problems</a>" won the <strong class="accolade">Best Student Paper Award</strong> at <i><a href="https://www.evostar.org/2026/">EvoStar 2026</a></i>.</span></li>
     <li><time>2026</time><span>Recognised as an <strong class="accolade">Outstanding Associate Editor</strong> of <i>IEEE Transactions on Evolutionary Computation</i> for the third consecutive year (2024–2026).</span></li>
