@@ -23,6 +23,7 @@ author_profile: true
   <li><b><a href="https://nz.linkedin.com/in/jessiedong01">Jessie Dong</a></b> (University of Otago, 2026): "Machine learning for automatic essay scoring" (with Dr Veronica Liesaputra and A/Prof Andrew Trott)</li>
   <li><b><a href="https://ecs.wgtn.ac.nz/Main/GradFeigeLiu">Feige Liu</a></b> (Victoria University of Wellington, 2026): "Machine learning for dynamic scheduling" (with Dr Fangfang Zhang and Prof Mengjie Zhang)</li>
   <li><b><a href="https://ecs.wgtn.ac.nz/Main/GradKashnikaSarathchandra">Kashnika Sarathchandra</a></b> (Victoria University of Wellington, 2026): "Transfer learning for automatic essay scoring" (with A/Prof Sharon Gao)</li>
+  <li><b><a href="https://ecs.wgtn.ac.nz/Main/GradQiDeng">Qi Deng</a></b> (Victoria University of Wellington, 2025): "Machine learning for automated UAV Scheduling" (with A/Prof Aaron Chen)</li>
   <li><b><a href="https://ecs.wgtn.ac.nz/Main/GradMengjiaoChen">Mengjiao Chen</a></b> (Victoria University of Wellington, 2025): "Machine learning for dynamic scheduling" (with A/Prof Hui Ma, Dr Felix Yan, and Prof Mengjie Zhang)</li>
   <li><b><a href="https://ecs.wgtn.ac.nz/Main/GradQianhuiWang">Qianhui Wang</a></b> (Victoria University of Wellington, 2025): "GP for cloud resource allocation" (with Prof Mengjie Zhang)</li>
   <li><b><a href="https://ecs.wgtn.ac.nz/Main/GradXianglingChen">Xiangling Chen</a></b> (Victoria University of Wellington, 2024): "Learning to improve for optimisation" (with Prof Mengjie Zhang)</li>
