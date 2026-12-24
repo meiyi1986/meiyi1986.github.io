@@ -220,6 +220,11 @@ collections:
 
 # Defaults
 defaults:
+  # Google's ownership check file: keep it out of sitemap.xml
+  - scope:
+      path: "google71d921458610a3eb.html"
+    values:
+      sitemap: false
   # _posts
   - scope:
       path: ""

@@ -33,7 +33,7 @@ redirect_from:
 <li><span class="cv-list__year">2016–2018</span><div><span class="cv-list__title">Digital Data in Schools: An Exploration of Research and Practice</span><span class="cv-list__meta"><strong>Victoria University of Wellington Digital Future Grant</strong></span> <span class="badge badge--amount">$20,000 NZD</span> <span class="badge">Co-PI</span></div></li>
 <li><span class="cv-list__year">2017</span><div><span class="cv-list__title">Evolving Interpretable Flexible Job Shop Scheduling Rules with GP</span><span class="cv-list__meta"><strong>Research Establishment Grant</strong>, Victoria University of Wellington</span> <span class="badge badge--amount">$10,000 NZD</span> <span class="badge">Sole PI</span></div></li>
 <li><span class="cv-list__year">2014</span><div><span class="cv-list__title">RMIT Near-miss Grant</span><span class="cv-list__meta">Awarded for being ranked in the top 10% of unsuccessful applications for the 2014 <a href="http://www.arc.gov.au/discovery-early-career-researcher-award"><strong>ARC DECRA</strong></a></span> <span class="badge badge--amount">$25,000 AUD</span></div></li>
-<li><span class="cv-list__year">2009</span><div><span class="cv-list__title"><a href="http://cis.ieee.org/graduate-student-research-grants.html">IEEE CIS Walter Karplus Summer Research Grant</a></span><span class="cv-list__meta">IEEE Computational Intelligence Society</span></div></li>
+<li><span class="cv-list__year">2009</span><div><span class="cv-list__title"><a href="https://cis.ieee.org/activities/educational-activites/research-grants">IEEE CIS Walter Karplus Summer Research Grant</a></span><span class="cv-list__meta">IEEE Computational Intelligence Society</span></div></li>
 </ul>
 
 ## Industry Projects

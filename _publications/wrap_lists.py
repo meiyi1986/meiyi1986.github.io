@@ -34,6 +34,8 @@ for name, title in LISTS.items():
         r'<span class="badge badge--award">\1</span>',
         table,
     )
+    # entries with an empty doi field get a dead "DOI" link from bibtex2html
+    table = re.sub(r'(?:&nbsp;\|\s*)<a href="http://dx\.doi\.org/">DOI</a>', "", table)
     table = table.replace("Yi&nbsp;Mei", "<b>Yi&nbsp;Mei</b>")
     count = table.count('class="bibtexitem"')
     path.write_text(

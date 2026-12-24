@@ -62,9 +62,9 @@ author_profile: true
   <li><b><a href="https://scholar.google.com/citations?user=gSIWaYsAAAAJ">John Park</a></b> (Victoria University of Wellington, completed in 2019): "Evolving Dispatching Rules for Dynamic Job Shop Scheduling Problems using Genetic Programming" <a href="https://openaccess.wgtn.ac.nz/articles/thesis/Evolving_Dispatching_Rules_for_Dynamic_Job_Shop_Scheduling_Problems_using_Genetic_Programming/17136335">[PhD thesis]</a> (with Dr Aaron Chen, Dr Su Nguyen, and Prof Mengjie Zhang)</li>
   <li><b><a href="https://www.linkedin.com/in/deepak-karunakaran/">Deepak Karunakaran</a></b> (Victoria University of Wellington, completed in 2019): "Active Learning Methods for Dynamic Job Shop Scheduling using Genetic Programming under Uncertain Environment" <a href="https://openaccess.wgtn.ac.nz/articles/thesis/Active_Learning_Methods_for_Dynamic_Job_Shop_Scheduling_using_Genetic_Programming_under_Uncertain_Environment/17142200">[PhD thesis]</a> (with Dr Aaron Chen, and Prof Mengjie Zhang)</li>
   <li><b><a href="https://www.linkedin.com/in/sawczualex/">Alexandre Sawczuk Da Silva</a></b> (Victoria University of Wellington, completed in 2019): "Evolutionary Computation for Multifaceted Web Service Composition" <a href="https://openaccess.wgtn.ac.nz/articles/thesis/Evolutionary_Computation_for_Multifaceted_Web_Service_Composition/17134892">[PhD thesis]</a> (with Dr Hui Ma, and Prof Mengjie Zhang)</li>
-  <li><b><a href="https://scholar.google.com/citations?user=guQwIO8AAAAJ">Md. Jakirul Islam</a></b> (RMIT University, Australia, completed in 2018): "Structural Optimization Using Evolutionary Multimodal and Bilevel Optimization Techniques" <a href="http://researchbank.rmit.edu.au/eserv/rmit:162527/Islam.pdf">[PhD thesis]</a> (with Prof Xiaodong Li)</li>
+  <li><b><a href="https://scholar.google.com/citations?user=guQwIO8AAAAJ">Md. Jakirul Islam</a></b> (RMIT University, Australia, completed in 2018): "Structural Optimization Using Evolutionary Multimodal and Bilevel Optimization Techniques" <a href="https://core.ac.uk/works/53875564">[PhD thesis]</a> (with Prof Xiaodong Li)</li>
   <li><b>Jing Xie</b> (RMIT University, Australia, completed in 2017): "On the Investigation of the Large-Scale
-  Grouping Constrained Storage Location Assignment Problem" <a href="https://researchbank.rmit.edu.au/eserv/rmit:162142/Xie.pdf">[PhD thesis]</a> (with Dr Andy Song, Prof Andreas Ernst, and Prof Xiaodong Li)</li>
+  Grouping Constrained Storage Location Assignment Problem" <a href="https://core.ac.uk/works/44911353">[PhD thesis]</a> (with Dr Andy Song, Prof Andreas Ernst, and Prof Xiaodong Li)</li>
 </ol>
 
 ## Visiting PhD (act as Primary Supervisor during their visits)
@@ -84,7 +84,7 @@ author_profile: true
   <li><b>Xinxin Xu</b> (Visiting student from Ocean University of China, 2023-2025): "Genetic programming for harbour ship scheduling"</li>
   <li><b>Guanqiang Gao</b> (Visiting student from Beijing Institute of Technology, 2019-2020, completed in 2021): "Evolutionary Computation for Robot Pathfinding and Resource Allocation"</li>
   <li><b>Binzi Xu</b> (Visiting student from Jiangnan University, 2018-2019): "Intelligent Optimisation Methods for Production Scheduling" <a href="https://www.cnki.net/KCMS/detail/detail.aspx?dbcode=CDFD&QueryID=0&CurRec=1&dbname=CDFDTEMP&filename=1020007558.nh&urlid=&yx=&v=MDc0NzRxVHJXTTFGckNVUjdxZll1UnNGeW5sVnIvSlZGMjVIck80R2RUSnA1RWJQSVI4ZVgxTHV4WVM3RGgxVDM=">[PhD thesis (in Chinese)]</a></li>
-  <li><b>Yuxin Liu</b> (Visiting student from Southwestern University, 2016-2017, completed in 2018): "Bio-inspired Route Optimization and Source Identification" <a href="http://gb.oversea.cnki.net/KCMS/detail/detail.aspx?filename=1018859716.nh&dbcode=CDFD&dbname=CDFDREF">[PhD thesis (in Chinese)]</a></li>
+  <li><b>Yuxin Liu</b> (Visiting student from Southwestern University, 2016-2017, completed in 2018): "Bio-inspired Route Optimization and Source Identification" <a href="https://www.cnki.net/KCMS/detail/detail.aspx?dbcode=CDFD&dbname=CDFDREF&filename=1018859716.nh">[PhD thesis (in Chinese)]</a></li>
 </ol>
 
 ## Masters

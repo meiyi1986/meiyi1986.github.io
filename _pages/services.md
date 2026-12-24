@@ -178,7 +178,7 @@ Reviewer for {{ site.data.stats.services.journals_reviewed }} international jour
 	<li><a href="http://www.springer.com/mathematics/journal/10589">Computational Optimization and Applications</a>, Springer</li>
 	<li><a href="http://link.springer.com/journal/12293">Memetic Computing</a>, Springer</li>
 	<li><a href="http://www.tandfonline.com/toc/tjci21/current">Journal of Industrial and Production Engineering</a>, Taylor & Francis</li>
-	<li><a href="http://jcst.ict.ac.cn:8080/jcst/EN/volumn/home.shtml">Journal of Computer Science and Technology</a></li>
+	<li><a href="https://jcst.ict.ac.cn/">Journal of Computer Science and Technology</a></li>
 	<li><a href="http://www.springer.com/computer/theoretical+computer+science/journal/11047">Natural Computing</a>, Springer</li>
 	<li><a href="http://jwcn.eurasipjournals.com/">EURASIP Journal on Wireless Communications and Networking</a>, Springer</li>
 	<li><a href="http://www.plosone.org/">PLOS ONE Journal</a></li>
@@ -201,10 +201,10 @@ Reviewer for {{ site.data.stats.services.journals_reviewed }} international jour
 			<li><span class="badge badge--award">Outstanding Member Retention 2021</span> [ <a href="../files/certificate-nzcs2021.pdf">certificate</a> ]</li>
 			<li><span class="badge badge--award">Outstanding Member Retention 2022</span> [ <a href="../files/certificate-nzcs2022.pdf">certificate</a> ]</li>
 		</ul>
-	<li><strong>Vice-chair</strong> of <a href="http://cis.ieee.org/emergent-technologies-tc.html/">IEEE CIS Emergent Technologies Technical Committee</a>, 2017-2018</li>
-	<li><strong>Member</strong> of <a href="https://cis.ieee.org/committees/diversity-inclusion">IEEE CIS Diversity and Inclusion Subcommittee</a>, 2025</li>
+	<li><strong>Vice-chair</strong> of <a href="https://cis.ieee.org/committees/technical-committees/emergent-technologies">IEEE CIS Emergent Technologies Technical Committee</a>, 2017-2018</li>
+	<li><strong>Member</strong> of IEEE CIS Diversity and Inclusion Subcommittee, 2025</li>
 	<li><strong>Member</strong> of <a href="https://cis.ieee.org/conferences/welcome-conferences/conferences-commitee/strategic-planning">IEEE CIS Conferences Strategic Planning Subcommittee</a>, 2025</li>
-	<li><strong>Member</strong> of <a href="http://cis.ieee.org/intelligent-systems-applications-tc.html">IEEE CIS Intelligent Systems Applications Technical Committee</a>, 2017-2018</li>
+	<li><strong>Member</strong> of <a href="https://cis.ieee.org/committees/technical-committees/intelligent-systems-applications-technical-committee">IEEE CIS Intelligent Systems Applications Technical Committee</a>, 2017-2018</li>
 	<li><strong>Member</strong> of <a href="https://sites.google.com/view/ieeeaadcs">IEEE Task Force on Automated Algorithm Design, Configuration and Selection</a>, 2019-present</li>
 	<li><strong>Member</strong> of <a href="https://sites.google.com/site/ieeetaskforceonhyperheurisitcs/home">IEEE Task Force on Hyper-Heuristics</a>, 2018-present</li>
 	<li><strong>Member</strong> of <a href="http://homepages.ecs.vuw.ac.nz/~xuebing/ieeeCIS_ecfsc.html">IEEE Task Force on Evolutionary Computation for Feature Selection and Construction</a>, 2016-present</li>

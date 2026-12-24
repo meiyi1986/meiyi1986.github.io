@@ -182,20 +182,20 @@ author_profile: true
   <a class="tool-card" href="https://cs.gmu.edu/~eclab/projects/ecj/"><span class="tool-card__name">ECJ</span><span class="tool-card__lang">Java</span><span class="tool-card__note">Highly recommended for GP</span></a>
   <a class="tool-card" href="https://deap.readthedocs.io/en/master/"><span class="tool-card__name">DEAP</span><span class="tool-card__lang">Python</span></a>
   <a class="tool-card" href="http://gplearn.readthedocs.io/en/stable/"><span class="tool-card__name">gplearn</span><span class="tool-card__lang">Python</span></a>
-  <a class="tool-card" href="https://squillero.github.io/microgp4/"><span class="tool-card__name">MicroGP</span><span class="tool-card__lang">Python</span></a>
+  <a class="tool-card" href="https://pypi.org/project/microgp/"><span class="tool-card__name">MicroGP</span><span class="tool-card__lang">Python</span></a>
   <a class="tool-card" href="https://aarongarrett.github.io/inspyred/"><span class="tool-card__name">Inspyred</span><span class="tool-card__lang">Python</span></a>
   <a class="tool-card" href="https://jenetics.io/"><span class="tool-card__name">Jenetics</span><span class="tool-card__lang">Java</span></a>
   <a class="tool-card" href="http://chgagne.github.io/beagle/"><span class="tool-card__name">Open BEAGLE</span><span class="tool-card__lang">C++</span></a>
-  <a class="tool-card" href="http://www.asap.cs.nott.ac.uk/external/chesc2011/hyflex_description.html"><span class="tool-card__name">HyFlex</span><span class="tool-card__lang">Java</span><span class="tool-card__note">Hyper-heuristic framework</span></a>
+  <a class="tool-card" href="https://arxiv.org/abs/1107.5462"><span class="tool-card__name">HyFlex</span><span class="tool-card__lang">Java</span><span class="tool-card__note">Hyper-heuristic framework</span></a>
   <a class="tool-card" href="http://titancs.ukzn.ac.za/EvoHyp.aspx"><span class="tool-card__name">EvoHyp</span><span class="tool-card__lang">Java</span><span class="tool-card__note">Hyper-heuristic framework</span></a>
-  <a class="tool-card" href="https://www.nutonian.com/products/eureqa/"><span class="tool-card__name">Eureqa</span><span class="tool-card__lang">App</span><span class="tool-card__note">Symbolic regression software</span></a>
+  <a class="tool-card" href="https://en.wikipedia.org/wiki/Eureqa"><span class="tool-card__name">Eureqa</span><span class="tool-card__lang">App</span><span class="tool-card__note">Symbolic regression software</span></a>
 </div>
 
 <h2 id="benchmarks">Benchmark Libraries</h2>
 <ul class="cv-list cv-list--plain">
   <li><span class="cv-list__year">Job shop scheduling</span><div><a href="http://mistic.heig-vd.ch/taillard/problemes.dir/ordonnancement.dir/ordonnancement.html">Taillard's benchmark datasets</a></div></li>
   <li><span class="cv-list__year">Flexible job shop scheduling</span><div><a href="http://people.idsia.ch/~monaldo/fjsp.html">Flexible job shop scheduling datasets</a></div></li>
-  <li><span class="cv-list__year">Vehicle routing</span><div>Instances for many variants on <a href="https://w1.cirrelt.ca/~vidalt/en/VRP-resources.html">Dr T. Vidal's page</a>; the <a href="http://vrp.atd-lab.inf.puc-rio.br/index.php/en">CVRP library</a> with <a href="http://vrp.atd-lab.inf.puc-rio.br/index.php/en/plotted-instances">plotted instances and solutions</a></div></li>
+  <li><span class="cv-list__year">Vehicle routing</span><div>Instances for many variants on <a href="https://w1.cirrelt.ca/~vidalt/en/VRP-resources.html">Dr T. Vidal's page</a>; the <a href="https://galgos.inf.puc-rio.br/cvrplib/index.php/en/instances">CVRP library</a> with instances and solutions</div></li>
   <li><span class="cv-list__year">Bin packing</span><div>A comprehensive <a href="http://or.dei.unibo.it/library/bpplib">problem library</a></div></li>
   <li><span class="cv-list__year">Timetabling</span><div>The <a href="http://www.cs.nott.ac.uk/~pszrq/data.htm">University of Nottingham library</a> and the <a href="https://www.unitime.org/exam_datasets.php">UniTime benchmark website</a></div></li>
 </ul>

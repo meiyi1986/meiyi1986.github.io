@@ -5,33 +5,45 @@ permalink: /sitemap/
 author_profile: true
 ---
 
-{% include base_path %}
+All the pages on this site. There is also an [XML version](/sitemap.xml) for search engines.
 
-A list of all the posts and pages found on the site. For you robots out there is an [XML version]({{ base_path }}/sitemap.xml) available for digesting as well.
+{% assign all_pages = site.html_pages | where_exp: "p", "p.title" | where_exp: "p", "p.sitemap != false" | sort: "title" %}
 
-<h2>Pages</h2>
-{% for post in site.pages %}
-  {% include archive-single.html %}
-{% endfor %}
+## Main pages
 
-<h2>Posts</h2>
-{% for post in site.posts %}
-  {% include archive-single.html %}
-{% endfor %}
+<ul>
+{% for p in all_pages %}{% unless p.url contains "/research/" or p.url contains "/tutorials/" or p.url == page.url %}
+  <li><a href="{{ p.url | relative_url }}">{% if p.url == "/" %}Home{% else %}{{ p.title }}{% endif %}</a></li>
+{% endunless %}{% endfor %}
+</ul>
 
-{% capture written_label %}'None'{% endcapture %}
+## Research themes
 
-{% for collection in site.collections %}
-{% unless collection.output == false or collection.label == "posts" %}
-  {% capture label %}{{ collection.label }}{% endcapture %}
-  {% if label != written_label %}
-  <h2>{{ label }}</h2>
-  {% capture written_label %}{{ label }}{% endcapture %}
-  {% endif %}
-{% endunless %}
-{% for post in collection.docs %}
-  {% unless collection.output == false or collection.label == "posts" %}
-  {% include archive-single.html %}
-  {% endunless %}
-{% endfor %}
-{% endfor %}
+<ul>
+{% for p in all_pages %}{% if p.url contains "/research/" %}
+  <li><a href="{{ p.url | relative_url }}">{{ p.title }}</a></li>
+{% endif %}{% endfor %}
+</ul>
+
+## Publication lists
+
+<ul>
+{% for p in site.publications %}{% if p.permalink %}
+  <li><a href="{{ p.url | relative_url }}">{{ p.title }}</a></li>
+{% endif %}{% endfor %}
+</ul>
+
+## Interactive tutorials
+
+<ul>
+{% for p in all_pages %}{% if p.url contains "/tutorials/" %}
+  <li><a href="{{ p.url | relative_url }}">{{ p.title }}</a></li>
+{% endif %}{% endfor %}
+</ul>
+
+## Interactive demos
+
+<ul>
+  <li><a href="/demos/air-traffic-flow-management/">Dynamic air traffic flow management</a></li>
+  <li><a href="/demos/ambulance-dispatch/">Wellington ambulance dispatch</a></li>
+</ul>
