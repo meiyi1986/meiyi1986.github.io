@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Compare a Max Pressure baseline and a learned symmetric traffic signal policy on two linked intersections.">
+<title>Real-time traffic signal control | Yi Mei</title>
+<link rel="canonical" href="https://meiyi1986.github.io/demos/traffic-signal-control/">
+<link rel="icon" href="/favicon.ico?v=2">
+<style>
+:root{color-scheme:light;--ink:#162a39;--muted:#465f6c;--paper:#edf2f4;--line:#cbd8df;--manual:#8b4a27;--gp:#096b66;--sky:#0d2031;--tile:#fcfefe;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.45;background:var(--paper);color:var(--ink)}
+*{box-sizing:border-box}body,p,h1,h2,h3,figure,dl,dd{margin:0}[hidden]{display:none!important}a{color:#075e5a;text-underline-offset:.2em}button,input,select{font:inherit;color:inherit}button,select,input:not([type=range]){border:1px solid #a9bdc6;border-radius:6px;background:#fff;padding:6px 9px}button,select,summary{cursor:pointer}button:hover{background:#e5f0f2}button:disabled{cursor:default;color:#596c75;background:#e9eff1}button.primary{background:#0b5f5b;color:white;border-color:#0b5f5b;font-weight:700}button.primary:hover{background:#074844}:focus-visible{outline:3px solid #267dbc;outline-offset:2px}.wrap{width:min(1136px,calc(100% - 40px));margin-inline:auto}.mast{background:#fafeff;border-bottom:1px solid var(--line)}.top{display:flex;align-items:center;gap:16px;padding:13px 0}.top>a:first-child{font-weight:760;color:var(--ink);text-decoration:none}.top span,.paper{font-size:.85rem}.top span{color:var(--muted)}.paper{margin-left:auto}.intro{padding:19px 0 17px}.intro h1{font-family:Georgia,serif;font-weight:500;font-size:clamp(2rem,5vw,3.5rem);line-height:1.08;letter-spacing:-.045em}.intro p{font-size:.95rem;color:var(--muted);margin-top:6px;max-width:72ch}
+.playback,.panel,.details{background:var(--tile);border:1px solid var(--line);border-radius:9px}.playback{padding:10px 13px;margin-bottom:12px}.control-head,.bounds,.section-head{display:flex;gap:6px 12px;flex-wrap:wrap;justify-content:space-between}.control-head p,.bounds,.section-head p{font-size:.83rem;color:var(--muted)}#clock{font-variant-numeric:tabular-nums}input[type=range]{width:100%;accent-color:#0b6a67;margin:5px 0 0}.bounds{font-size:.76rem;margin-bottom:7px}.controls,.train-form{display:flex;align-items:center;flex-wrap:wrap;gap:6px}.controls button,.train-form button,.speed,.train-form label{font-size:.83rem}.speed{display:inline-flex;align-items:center;gap:4px;margin-left:auto}.panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.map-panel{min-width:0;background:var(--tile);border:1px solid var(--line);border-radius:10px;overflow:hidden}.manual{--role:var(--manual);--tint:#f7e7dc}.learned{--role:var(--gp);--tint:#ddf0eb}.map-panel header{display:flex;align-items:center;gap:9px;padding:6px 11px;min-height:57px;border-top:3px solid var(--role)}.map-panel header>span{display:grid;place-items:center;min-width:32px;min-height:31px;background:var(--tint);color:var(--role);border-radius:5px;font-weight:800}.map-panel h2{font-size:1.02rem;line-height:1.2}.map-panel p{font-size:.74rem;color:var(--muted);margin-top:1px}.policy-name{background:none;border:0;padding:1px 0;text-decoration:underline;text-decoration-color:var(--role);text-underline-offset:.18em;font-weight:730}.policy-name::after{content:"ⓘ";margin-left:.55em;color:var(--role);font-size:.85em}canvas{display:block;width:100%;height:auto;aspect-ratio:900/615;background:var(--sky)}.map-key{display:flex;flex-wrap:wrap;align-items:center;gap:5px 16px;padding:7px 2px;font-size:.76rem;color:var(--muted)}.map-key>span{display:inline-flex;align-items:center;gap:5px}.map-key a{margin-left:auto}.map-key i{font-style:normal}.craft{color:#0d6765}.queue{padding:0 4px;color:#4f3111;background:#ffe7a9;border-radius:3px;font-weight:700}.limit,.detour{width:18px;border-top:3px dashed #a34d1c}.detour{border-top:2px solid #40838f}
+.panel,.details{margin:10px 0}.panel{padding:9px 12px}.section-head{align-items:flex-start;margin-bottom:5px}.section-head h2{font-size:1.12rem;line-height:1.3}.section-head .controls{justify-content:flex-end}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:.86rem;text-align:left;font-variant-numeric:tabular-nums}td,th{border-bottom:1px solid var(--line);padding:4px 7px;vertical-align:top}thead th{white-space:nowrap}thead .manual,thead .learned{color:var(--role);background:var(--tint)}tbody th{font-weight:620}tbody td:last-child{font-weight:700}.note,small{font-size:.77rem;color:var(--muted)}.note{margin-top:5px}.metric-detail{display:block}.good{color:#0b674d}.bad{color:#9a3827}.flat{color:#516873}.key-row{background:#e4f2ef}.details>summary{padding:8px 12px;font-weight:700}.inner{padding:0 12px 12px}.inner>p+p{margin-top:7px}.inner h3{font-size:1rem;margin-top:10px}.inner ul{margin:0;padding-left:1.5em}.inner li+li{margin-top:4px}.flight-table{max-height:25rem;margin-top:6px}.flight-table thead{position:sticky;top:0;background:var(--tile)}.flight-table td,.flight-table thead th{min-width:94px}.flight-table button{padding:1px 5px;color:#075e5a}.train-form{margin:7px 0}.train-form input{width:8em}.train-form label{display:flex;align-items:center;gap:4px}#progress{width:100%;accent-color:var(--gp)}.trees{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:6px 0;background:#edf5f6;padding:7px;border-radius:6px}.trees dt{font-weight:660;font-size:.85rem}.trees code{overflow-wrap:anywhere;font-size:.83rem}.training-method{margin-top:7px}.training-method p{margin:5px 0}.footer{padding:10px 0 18px;color:var(--muted);font-size:.8rem}.sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+dialog{width:min(760px,calc(100% - 22px));max-height:calc(100dvh - 24px);padding:13px 15px;border:1px solid var(--line);border-radius:9px;background:var(--tile);color:var(--ink)}dialog::backdrop{background:#0a1b2ab5}dialog p+p{margin-top:8px}.decision-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}.decision-grid article{background:var(--tint);border-radius:7px;padding:8px}.decision-grid h3{font-size:.96rem;color:var(--role)}.decision-grid p{font-size:.85rem;margin-top:3px}
+@media(max-width:690px){.wrap{width:calc(100% - 22px)}.panels{gap:7px}.map-panel header{min-height:58px;padding:5px}.map-panel header>span{min-width:22px;min-height:24px}.map-panel h2{font-size:.83rem}.map-panel p{font-size:.62rem}.speed,.map-key a{margin-left:0}.map-key{gap:4px 12px}.bounds{column-gap:5px}.controls button{font-size:.77rem}.panel{padding:7px}.table-wrap table{font-size:.78rem}td,th{padding:4px}.trees{grid-template-columns:1fr}}
+@media(max-width:540px){.panels{grid-template-columns:1fr}.map-panel header{min-height:46px}.map-panel h2{font-size:.95rem}.map-panel p{font-size:.7rem}}
+:root{--paper:#f3f3ed;--tile:#fffefa;--ink:#1d2b27;--muted:#4f615b;--line:#d7ddd3;--manual:#8a4628;--gp:#10694d}.mast{background:#fffefa}.intro h1{font-size:clamp(2.15rem,5vw,3.65rem)}canvas{aspect-ratio:1020/540;background:#cfd6c6}.signal{font-size:.86rem}.signal.green{color:#136a43}.signal.amber{color:#935017}.signal.red{color:#981f34}.expression{padding:.45rem .6rem;margin:.45rem 0;background:#ebf2e8;border-radius:6px;overflow-wrap:anywhere}.decision-grid ul{margin:.35rem 0 0;padding-left:1.25em;font-size:.8rem}.decision-grid article{overflow-wrap:anywhere}.map-key{row-gap:.2rem}
+</style>
+</head>
+<body>
+<header class="mast"><div class="wrap top"><a href="https://meiyi1986.github.io/">Yi Mei</a><span>Research demos</span><a class="paper" href="https://doi.org/10.1109/TEVC.2025.3578575">GPLight+ paper ↗</a></div></header>
+<main class="wrap">
+  <header class="intro">
+    <h1>Real-time traffic signal control</h1>
+    <p>When traffic shifts between two linked intersections, which movements should get the next green?</p>
+  </header>
+  <section class="playback" id="replay" aria-label="Playback controls">
+    <div class="control-head"><p id="scenario"></p><strong id="clock">07:00:00</strong></div>
+    <label class="sr" for="timeline">Simulated local time</label><input id="timeline" type="range" min="0" step="1" value="0">
+    <div class="bounds"><span>07:00</span><span id="surge-label"></span><span id="end-label"></span></div>
+    <div class="controls">
+      <button type="button" class="primary" id="play">▶ <span id="play-label">Play</span></button>
+      <button type="button" id="restart">Back to start</button>
+      <button type="button" id="surge">Go to traffic shift</button>
+      <button type="button" id="difference">Next differing decision</button>
+      <button type="button" id="compare" aria-haspopup="dialog" aria-controls="decision-dialog">Compare decision</button>
+      <label class="speed" for="speed">Speed <select id="speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label>
+    </div>
+  </section>
+  <figure class="maps">
+    <div class="panels">
+      <article class="map-panel manual"><header><span aria-hidden="true">A</span><h2><button class="policy-name" id="policy-a" type="button" aria-haspopup="dialog" aria-controls="policy-dialog">Max Pressure baseline</button></h2></header><canvas id="map-a" width="1020" height="540" role="img" aria-label="Max Pressure simulation" aria-describedby="legend"></canvas></article>
+      <article class="map-panel learned"><header><span aria-hidden="true">B</span><div><h2><button class="policy-name" id="policy-b" type="button" aria-haspopup="dialog" aria-controls="policy-dialog">Trained symmetric GP</button></h2><p id="active-policy"></p></div></header><canvas id="map-b" width="1020" height="540" role="img" aria-label="Symmetric GP simulation" aria-describedby="legend"></canvas></article>
+    </div>
+    <figcaption class="map-key" id="legend"><span><i class="signal green">●</i> Green movement</span><span><i class="signal amber">●</i> Yellow</span><span><i class="signal red">●</i> Red / no entry</span><span><i class="queue">6</i> Exact approach queue</span><span>Each junction lists its active phase. The link can fill.</span></figcaption>
+  </figure>
+  <section class="panel" aria-labelledby="live-heading">
+    <div class="section-head"><div><h2 id="live-heading">Live performance</h2><p id="traffic-status"></p></div><div class="controls"><button type="button" id="restore" hidden>Restore bundled GP</button><button type="button" id="cutoff">Go to 08:00</button><button type="button" id="finish">Go to end</button></div></div>
+    <div class="table-wrap"><table><thead><tr><th scope="col">Measure</th><th class="manual" scope="col">A · Max Pressure</th><th class="learned" scope="col">B · GP</th><th scope="col">B − A</th></tr></thead><tbody id="live"></tbody></table></div>
+    <p class="note">Live travel time uses the same vehicles that have exited under both policies. Queue counts include every vehicle stopped at a signal.</p>
+  </section>
+  <section class="panel results" aria-labelledby="results-heading">
+    <div class="section-head"><div><h2 id="results-heading">Full replay results</h2><p id="result-note"></p></div></div>
+    <div class="table-wrap"><table><thead><tr><th scope="col">Measure</th><th class="manual" scope="col">A · Max Pressure</th><th class="learned" scope="col">B · GP</th><th scope="col">B − A</th></tr></thead><tbody id="results"></tbody></table></div>
+    <p class="note">Travel time runs from corridor entry to exit. Delay is the time beyond free-flow travel. P90 is the 90th percentile. Queue averages cover 07:00–08:00. Travel-time measures include vehicles that exit afterwards.</p>
+  </section>
+  <details class="details" id="vehicles"><summary>Inspect vehicle-by-vehicle results</summary><div class="inner">
+    <label for="vehicle-filter">Vehicle or approach <input id="vehicle-filter" type="search" placeholder="V0042 or arterial"></label>
+    <p class="note" id="vehicle-count"></p>
+    <div class="table-wrap flight-table"><table><thead><tr><th scope="col">Vehicle</th><th scope="col">Entry</th><th scope="col">A · Journey</th><th scope="col">B · Journey</th><th scope="col">B − A</th></tr></thead><tbody id="vehicle-rows"></tbody></table></div>
+  </div></details>
+  <details class="details" id="train-policy"><summary>Train a policy</summary><div class="inner">
+    <p>Train one movement-urgency tree and share it across both movements in every phase and at both junctions.</p>
+    <form class="train-form" id="train-form"><label for="budget">Search budget <select id="budget"><option value="quick" selected>Quick · 40 × 12</option><option value="standard">Standard · 120 × 26</option><option value="research">Research · 1,000 × 50</option></select></label><label for="seed">GP seed <input type="number" id="seed" value="37119" min="0" max="4294967295" required></label><button type="submit" class="primary" id="train">Train</button><button type="button" id="cancel" disabled>Cancel</button></form>
+    <progress id="progress" hidden aria-label="Training progress"></progress><p role="status" class="note" id="training-status"></p>
+    <h3>Selected movement tree</h3><p class="note" id="training-info"></p><p class="expression"><code id="trained-tree"></code></p>
+    <div class="controls"><button type="button" id="apply">Use in replay</button><button type="button" id="download">Download training results</button></div>
+    <h3>Held-out evaluation</h3><p class="note" id="heldout-info"></p>
+    <div class="table-wrap"><table><thead><tr><th scope="col">Mean per run</th><th scope="col">Max Pressure</th><th scope="col">GP</th><th scope="col">B − A</th></tr></thead><tbody id="heldout"></tbody></table></div>
+    <details class="training-method"><summary>Terminals, operators and fitness</summary><p>Each lane feature is either a queue count or a total vehicle count. The function set is +, −, × and protected division, which returns 1 for a divisor within 10⁻⁶ of zero. Numeric terminals are sampled in [−1, 1].</p><div class="table-wrap"><table><thead><tr><th scope="col">Terminal</th><th scope="col">Feature</th></tr></thead><tbody id="terminals"></tbody></table></div><p>Fitness first penalises average relative P90 delay above 105% of Max Pressure for either origin group. It then minimises mean relative journey time. Five training runs evolve the tree, ten separate runs select a finalist, and 24 additional runs evaluate the winner. The research preset uses 10 elites, tournament size 7, 80% crossover, 15% mutation, 5% reproduction and depth limit 8.</p></details>
+  </div></details>
+  <details class="details" id="assumptions"><summary>Assumptions</summary><div class="inner">
+    <p>Both policies receive the same one-hour stream of synthetic arrivals on a two-junction schematic with left-hand traffic. The model has eight compatible phases and dedicated through and protected right-turn lanes. Near-side left turns, pedestrians, cyclists and unmodelled lane changes are outside the scenario.</p>
+    <p>Both policies hold green for at least 10 seconds, then reconsider every five seconds. A switch uses three seconds of yellow followed by two seconds of all-red. A shared ageing safeguard prioritises long-waiting vehicles when there is room downstream. The connecting lanes have finite storage, so green can be blocked by a full downstream lane.</p>
+    <p id="selection"></p><p>The browser simulator uses a discrete-time queue model with fixed approach and link travel times. This implementation adapts GPLight+’s symmetric representation. The published study used CityFlow and six real-world traffic datasets.</p>
+  </div></details>
+  <details class="details" id="resources"><summary>Resources</summary><div class="inner"><ul>
+    <li><a href="https://doi.org/10.1109/TEVC.2025.3578575">Liao, Mei and Zhang · GPLight+ · IEEE Transactions on Evolutionary Computation</a></li>
+    <li><a href="https://github.com/Rabbytr/gplight">GPLight and GPLight+ research code</a></li>
+    <li><a href="https://cityflow-project.github.io/">CityFlow · simulator used in the paper</a></li>
+  </ul></div></details>
+</main>
+<dialog id="policy-dialog" aria-labelledby="policy-title"><div class="section-head"><h2 id="policy-title"></h2><form method="dialog"><button autofocus>Close</button></form></div>
+  <div id="manual-rules"><p>For each movement, subtract the combined downstream queue from the incoming queue. Add the two movement pressures for each compatible phase and select the largest eligible score. The current phase wins ties.</p><p class="expression"><code>Movement score = W0 − (WT + WR)</code></p></div>
+  <div id="learned-rules"><p>The same learned tree scores each movement. Add the two scores for a phase, then select the largest eligible sum. Swapping the two inputs leaves the sum unchanged. The current phase wins ties.</p><p class="expression"><code id="active-tree"></code></p></div>
+  <p class="note">Both policies use the same eligible phases, timing constraints and downstream storage limits.</p></dialog>
+<dialog id="decision-dialog" aria-labelledby="decision-title"><div class="section-head"><h2 id="decision-title">Compare signal decisions</h2><form method="dialog"><button autofocus>Close</button></form></div><p id="decision-context"></p><div class="decision-grid" id="decision-cards"></div><p class="note">A change starts with yellow and all-red. Phase scores use the traffic state seen by that policy at its decision time.</p></dialog>
+<footer class="wrap footer">Yi Mei · Te Herenga Waka—Victoria University of Wellington</footer>
+<noscript><p>Enable JavaScript to run the replay.</p></noscript>
+<script>
+const bundled={"config": {"budget": "research", "seed": 37119, "size": 1000, "generations": 50, "elites": 10, "tournament": 7, "depth": 8, "nodes": 127}, "splits": {"train": {"first": 6201, "n": 5}, "validation": {"first": 7301, "n": 10}, "test": {"first": 8401, "n": 24}}, "tree": ["/", ["*", "C0", ["-", ["+", "C0", -0.89], ["/", "WR", "CR"]]], ["+", ["/", ["/", ["/", "CT", ["/", "W0", "CT"]], ["*", ["+", "CR", "C0"], ["/", 0.68, "WT"]]], ["*", "WT", "WR"]], ["*", ["/", "C0", ["-", "C0", "C0"]], ["*", "WT", "W0"]]]], "nodes": 37, "trace": [{"generation": 1, "loss": 0.8132933352427077, "penalty": 0, "evaluations": 835}, {"generation": 2, "loss": 0.7991550669045735, "penalty": 0, "evaluations": 1449}, {"generation": 3, "loss": 0.7896869413016714, "penalty": 0, "evaluations": 2001}, {"generation": 4, "loss": 0.7737685655761674, "penalty": 0, "evaluations": 2689}, {"generation": 5, "loss": 0.7584186086298624, "penalty": 0, "evaluations": 3502}, {"generation": 6, "loss": 0.7285300907930334, "penalty": 0, "evaluations": 4340}, {"generation": 7, "loss": 0.7285300907930334, "penalty": 0, "evaluations": 5162}, {"generation": 8, "loss": 0.71534116722942, "penalty": 0, "evaluations": 5977}, {"generation": 9, "loss": 0.71534116722942, "penalty": 0, "evaluations": 6778}, {"generation": 10, "loss": 0.71534116722942, "penalty": 0, "evaluations": 7576}, {"generation": 11, "loss": 0.711367768871153, "penalty": 0, "evaluations": 8369}, {"generation": 12, "loss": 0.6785799435741835, "penalty": 0, "evaluations": 9176}, {"generation": 13, "loss": 0.6785799435741835, "penalty": 0, "evaluations": 9935}, {"generation": 14, "loss": 0.6785799435741835, "penalty": 0, "evaluations": 10698}, {"generation": 15, "loss": 0.6785799435741835, "penalty": 0, "evaluations": 11440}, {"generation": 16, "loss": 0.6785799435741835, "penalty": 0, "evaluations": 12161}, {"generation": 17, "loss": 0.6785799435741835, "penalty": 0, "evaluations": 12897}, {"generation": 18, "loss": 0.6785799435741835, "penalty": 0, "evaluations": 13650}, {"generation": 19, "loss": 0.6785799435741835, "penalty": 0, "evaluations": 14363}, {"generation": 20, "loss": 0.6753682620462939, "penalty": 0, "evaluations": 15074}, {"generation": 21, "loss": 0.6753682620462939, "penalty": 0, "evaluations": 15793}, {"generation": 22, "loss": 0.6753682620462939, "penalty": 0, "evaluations": 16529}, {"generation": 23, "loss": 0.6753682620462939, "penalty": 0, "evaluations": 17220}, {"generation": 24, "loss": 0.6753682620462939, "penalty": 0, "evaluations": 17923}, {"generation": 25, "loss": 0.6753682620462939, "penalty": 0, "evaluations": 18596}, {"generation": 26, "loss": 0.6753682620462939, "penalty": 0, "evaluations": 19252}, {"generation": 27, "loss": 0.6753682620462939, "penalty": 0, "evaluations": 19889}, {"generation": 28, "loss": 0.6753682620462939, "penalty": 0, "evaluations": 20480}, {"generation": 29, "loss": 0.6753682620462939, "penalty": 0, "evaluations": 21075}, {"generation": 30, "loss": 0.6753682620462939, "penalty": 0, "evaluations": 21622}, {"generation": 31, "loss": 0.6753682620462939, "penalty": 0, "evaluations": 22194}, {"generation": 32, "loss": 0.6753682620462939, "penalty": 0, "evaluations": 22753}, {"generation": 33, "loss": 0.6753682620462939, "penalty": 0, "evaluations": 23316}, {"generation": 34, "loss": 0.6753682620462939, "penalty": 0, "evaluations": 23889}, {"generation": 35, "loss": 0.6753682620462939, "penalty": 0, "evaluations": 24486}, {"generation": 36, "loss": 0.6753682620462939, "penalty": 0, "evaluations": 25075}, {"generation": 37, "loss": 0.6753682620462939, "penalty": 0, "evaluations": 25660}, {"generation": 38, "loss": 0.6753682620462939, "penalty": 0, "evaluations": 26239}, {"generation": 39, "loss": 0.6753682620462939, "penalty": 0, "evaluations": 26822}, {"generation": 40, "loss": 0.6753682620462939, "penalty": 0, "evaluations": 27439}, {"generation": 41, "loss": 0.6753682620462939, "penalty": 0, "evaluations": 28062}, {"generation": 42, "loss": 0.6729469405135876, "penalty": 0, "evaluations": 28648}, {"generation": 43, "loss": 0.6729469405135876, "penalty": 0, "evaluations": 29256}, {"generation": 44, "loss": 0.6729469405135876, "penalty": 0, "evaluations": 29925}, {"generation": 45, "loss": 0.6729469405135876, "penalty": 0, "evaluations": 30572}, {"generation": 46, "loss": 0.6729469405135876, "penalty": 0, "evaluations": 31230}, {"generation": 47, "loss": 0.6729469405135876, "penalty": 0, "evaluations": 31929}, {"generation": 48, "loss": 0.6729469405135876, "penalty": 0, "evaluations": 32643}, {"generation": 49, "loss": 0.6729469405135876, "penalty": 0, "evaluations": 33358}, {"generation": 50, "loss": 0.6729469405135876, "penalty": 0, "evaluations": 34074}], "evaluations": 34074, "validation": {"days": 10, "vehicles": 26898, "lower": 10, "metrics": {"mean": [197.52434178800397, 152.9640109730197], "queue": [103.53547222222224, 79.44677777777777], "atCutoff": [2459.2, 2545.5]}, "p90": [[560, 399.7], [193.5, 159.5]]}, "test": {"days": 24, "vehicles": 64542, "lower": 23, "metrics": {"mean": [181.31793974925267, 142.57220618036726], "queue": [96.9354861111111, 73.84537037037038], "atCutoff": [2491.9583333333335, 2567.25]}, "p90": [[486.2916666666667, 353], [185.79166666666666, 153.5]]}};
+const featured={"seed": 9546, "design": {"first": 9501, "days": 140}, "focus": {"t": 1365, "node": 0}};
+const workerCode="'use strict';\nconst Signals=(()=>{\n  const horizon=3600, minGreen=10, review=5, yellow=3, allRed=2, maxGreen=50, fairness=150;\n  const names=['West junction','East junction'], sides=['North','East','South','West'];\n  const phases=[['N\u2013S through',0,4],['E\u2013W through',2,6],['N\u2013S right turns',1,5],['E\u2013W right turns',3,7],\n    ['North through + right',0,1],['East through + right',2,3],['South through + right',4,5],['West through + right',6,7]];\n  const terms=['W0','C0','WT','WR','CT','CR'];\n  const descriptions=['Queue on the incoming movement','All vehicles on the incoming lane, including approaching traffic',\n    'Queue in the downstream through lane','Queue in the downstream right-turn lane',\n    'All vehicles in the downstream through lane','All vehicles in the downstream right-turn lane'];\n  const operators=['+','-','*','/'];\n  const arterial=[false,true,false,true];\n  const lanes=Array.from({length:16},(_,i)=>{\n    const node=i>>3, movement=i%8, side=movement>>1, turn=movement%2;\n    const out=(side+(turn?3:2))%4;\n    const internal=(node===0&&out===1)||(node===1&&out===3);\n    const next=internal?((1-node)*8+(node===0?3:1)*2):-1;\n    return {i,node,side,turn,out,next};\n  });\n  const capacities=Array(16).fill(Infinity);\n  // The connector enters the west leg at East and the east leg at West.\n  capacities[2]=capacities[14]=13;capacities[3]=capacities[15]=7;\n  const connectorTravel=26, exitTravel=12;\n  const pq=(x,y)=>Math.abs(y)\u003c1e-6?1:x/y;\n  function rng(seed){let x=seed>>>0;return()=>{x=(x+0x6D2B79F5)>>>0;let a=x;a=Math.imul(a^a>>>15,a|1);a^=a+Math.imul(a^a>>>7,a|61);return ((a^a>>>14)>>>0)/4294967296;};}\n  function makeDay(seed) {\n    const rand=rng(seed), source=[];\n    const reverse=rand()\u003c.5, swingStart=1080+60*Math.floor(rand()*6), swingEnd=swingStart+840+60*Math.floor(rand()*4);\n    const periods=[0,swingStart,swingEnd,horizon];\n    for(let node=0;node\u003c2;node++)for(let side=0;side\u003c4;side++){\n      if(side===(node?3:1))continue;\n      const artery=arterial[side];\n      for(let i=0;i\u003c3;i++){\n        const base=(.076+.024*rand())*(artery?1.80:1);\n        const factor=i===1?(artery?(side===(reverse?1:3)?1.65:.75):(node===(reverse?0:1)?2.12:1.17)):i===0?.88:1.10;\n        let t=periods[i];\n        const rate=base*factor;\n        while(t\u003cperiods[i+1]){\n          t+=-Math.log1p(-rand())/rate;\n          if(t>=periods[i+1])break;\n          const lane=node*8+side*2+Number(rand()\u003c(artery?.18:.31));\n          const next=lanes[lane].next;\n          const downstream=next===-1?-1:next+Number(rand()\u003c.23);\n          source.push({t:Math.floor(t),lane,downstream,free:16+exitTravel+(downstream>=0?connectorTravel:0),group:artery?0:1});\n        }\n      }\n    }\n    source.sort((a,b)=>a.t-b.t);\n    return {seed,swingStart,swingEnd,vehicles:source};\n  }\n  function compile(tree){\n    if(typeof tree==='number'&&Number.isFinite(tree))return ()=>tree;\n    if(typeof tree==='string'&&terms.includes(tree)){const i=terms.indexOf(tree);return a=>a[i];}\n    if(!Array.isArray(tree)||tree.length!==3||!operators.includes(tree[0]))throw Error('Invalid movement tree');\n    const lhs=compile(tree[1]),rhs=compile(tree[2]);\n    switch(tree[0]){case '+':return a=>lhs(a)+rhs(a);case '-':return a=>lhs(a)-rhs(a);\n      case '*':return a=>lhs(a)*rhs(a);case '/':return a=>pq(lhs(a),rhs(a));}\n  }\n  const fmt=tree=>Array.isArray(tree)?'('+fmt(tree[1])+' '+({'*':'\u00d7','/':'\u00f7','-':'\u2212'}[tree[0]]||tree[0])+' '+fmt(tree[2])+')':String(tree);\n  const phaseScore=(fn,a,b)=>fn(a)+fn(b);\n  const number=(x,d=1)=>Number(x).toFixed(d);\n  const clock=t=>{const h=420+Math.floor(t/60);return String(Math.floor(h/60)).padStart(2,'0')+':'+String(h%60).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0');};\n  function simulate(day,tree=null,trace=false,allowIncomplete=false){\n    const score=tree===null?x=>x[0]-x[2]-x[3]:compile(tree);\n    const limit=horizon+3600, n=day.vehicles.length;\n    const events=Array(limit+1), exits=new Int32Array(limit+1);\n    const waiting=Array.from({length:16},()=>[]), count=new Int32Array(16), head=new Int32Array(16), total=new Int32Array(16), cooldown=new Int32Array(16);\n    const readyAt=new Int32Array(n), endAt=new Int32Array(n), first=trace?new Int32Array(n):null, second=trace?new Int32Array(n):null;\n    const controller=Array.from({length:2},()=>({phase:1,pending:1,start:0,due:minGreen,switchAt:-1,activate:-1}));\n    const snapshots=[], decisions=[];\n    const movingEvents=(t,id,lane)=>{if(events[t])events[t].push([id,lane]);else events[t]=[[id,lane]];};\n    let entry=0, done=0, queue=0, queueSum=0, peak=0, atCutoff=0, switches=0, blocked=0, end=limit;\n    const f=Array(6).fill(0), urgency=new Float64Array(8), scores=new Float64Array(8);\n    for(let t=0;t\u003c=limit;t++){\n      while(entry\u003cn&&day.vehicles[entry].t===t){\n        const lane=day.vehicles[entry].lane;\n        total[lane]++;movingEvents(t+16,entry,lane);entry++;\n      }\n      if(events[t])for(const [id,lane] of events[t]){\n        waiting[lane].push(id);count[lane]++;queue++;readyAt[id]=t;\n      }\n      done+=exits[t];\n      for(let node=0;node\u003c2;node++){\n        const c=controller[node], offset=node*8;\n        if(t===c.activate){c.phase=c.pending;c.start=t;c.due=t+minGreen;c.activate=-1;}\n        if(t!==c.due||c.activate!==-1)continue;\n        let longest=-1, oldest=fairness-1, hasDemand=false;\n        for(let m=0;m\u003c8;m++){\n          const lane=offset+m, next=lanes[lane].next;\n          f[0]=count[lane];f[1]=total[lane];\n          f[2]=next>=0?count[next]:0;f[3]=next>=0?count[next+1]:0;\n          f[4]=next>=0?total[next]:0;f[5]=next>=0?total[next+1]:0;\n          urgency[m]=score(f);\n          if(!Number.isFinite(urgency[m]))urgency[m]=0;\n          hasDemand=hasDemand||total[lane]>0;\n          if(count[lane]){\n            const id=waiting[lane][head[lane]], d=day.vehicles[id];\n            const target=d.lane===lane?d.downstream:-1;\n            const age=t-readyAt[id];\n            if(age>oldest&&(target\u003c0||total[target]\u003ccapacities[target])){oldest=age;longest=m;}\n          }\n        }\n        let best=c.phase, value=-Infinity;\n        const current=phases[c.phase];\n        const tooLong=t-c.start>=maxGreen&&count.slice(offset,offset+8).some((q,i)=>q&&i!==current[1]&&i!==current[2]);\n        for(let p=0;p\u003cphases.length;p++){\n          const [,a,b]=phases[p];\n          const allowed=(longest===-1||a===longest||b===longest)&&(!tooLong||p!==c.phase||longest===a||longest===b)\n            &&(total[offset+a]+total[offset+b]>0);\n          scores[p]=allowed?urgency[a]+urgency[b]:-Infinity;\n          if(scores[p]>value||(scores[p]===value&&p===c.phase)){best=p;value=scores[p];}\n        }\n        if(!hasDemand)best=c.phase;\n        if(trace&&hasDemand)decisions.push({t,node,from:c.phase,to:best,scores:Array.from(scores,x=>Number.isFinite(x)?x:null),\n          urgency:[...urgency],queues:Array.from(count.slice(offset,offset+8)),oldest:longest});\n        if(best!==c.phase){c.pending=best;c.switchAt=t;c.activate=t+yellow+allRed;switches++;}\n        else c.due=t+review;\n      }\n      for(let node=0;node\u003c2;node++){\n        const c=controller[node];\n        if(c.activate!==-1)continue;\n        const [,a,b]=phases[c.phase];\n        for(let k=0;k\u003c2;k++){\n          const lane=node*8+(k===0?a:b);\n          if(!count[lane]||t-c.start\u003c1||t\u003ccooldown[lane])continue;\n          const id=waiting[lane][head[lane]], d=day.vehicles[id];\n          const target=d.lane===lane?d.downstream:-1;\n          if(target>=0&&total[target]>=capacities[target]){blocked++;continue;}\n          head[lane]++;count[lane]--;total[lane]--;queue--;cooldown[lane]=t+2;\n          if(trace){if(lane===d.lane)first[id]=t;else second[id]=t;}\n          if(target>=0){total[target]++;movingEvents(t+connectorTravel,id,target);}\n          else {endAt[id]=t+exitTravel;exits[t+exitTravel]++;}\n        }\n      }\n      if(t\u003chorizon){queueSum+=queue;peak=Math.max(peak,queue);}\n      if(t===horizon)atCutoff=done;\n      if(trace)snapshots.push({t,entry,done,queue,cts:[...count],totals:[...total],\n        signals:controller.map(c=>({phase:c.phase,pending:c.pending,stage:c.activate===-1?'green':t-c.switchAt\u003cyellow?'yellow':'all red'}))});\n      if(t>=horizon&&done===n){end=t;break;}\n    }\n    if(done!==n){\n      if(allowIncomplete)return null;\n      throw Error('Traffic did not clear within the simulation limit.');\n    }\n    const sums=[0,0], cohort=[[],[]];let timeSum=0;\n    for(let i=0;i\u003cn;i++){\n      const vehicle=day.vehicles[i], travel=endAt[i]-vehicle.t;\n      const delay=travel-vehicle.free;\n      timeSum+=travel;sums[vehicle.group]+=delay;cohort[vehicle.group].push(delay);\n    }\n    const groups=cohort.map((times,i)=>({n:times.length,mean:sums[i]/times.length,p90:p90(times)}));\n    return {metrics:{n,mean:timeSum/n,queue:queueSum/horizon,peak,atCutoff,switches,blocked,end,groups},\n      endAt,first,second,snapshots,decisions};\n  }\n  function p90(list){return list.length?[...list].sort((a,b)=>a-b)[Math.ceil(list.length*.9)-1]:null;}\n  return {names,sides,operators,terms,descriptions,lanes,phases,capacities,minGreen,yellow,allRed,maxGreen,fairness,connectorTravel,exitTravel,\n    horizon,makeDay,simulate,p90,fmt,number,clock,rng,phaseScore,compile};\n})();\nif(typeof module==='object')module.exports=Signals;\n\n'use strict';\nconst SignalGP=(()=>{\n  const {rng,terms,operators,simulate,makeDay}=Signals;\n  const presets={quick:{size:40,generations:12,elites:3,tournament:4},standard:{size:120,generations:26,elites:5,tournament:5},\n    research:{size:1000,generations:50,elites:10,tournament:7}};\n  const splits={train:{first:6201,n:5},validation:{first:7301,n:10},test:{first:8401,n:24}};\n  const avg=array=>array.reduce((a,b)=>a+b,0)/array.length;\n  const size=t=>Array.isArray(t)?1+size(t[1])+size(t[2]):1;\n  const depth=t=>Array.isArray(t)?1+Math.max(depth(t[1]),depth(t[2])):0;\n  const baseline=['-','W0',['+','WT','WR']];\n  const instances=({first,n})=>Array.from({length:n},(_,i)=>{\n    const day=makeDay(first+i);return {day,base:simulate(day).metrics};\n  });\n  function assessment(tree,days){\n    const pairs=[];\n    for(const {day,base} of days) {\n      const run=simulate(day,tree,false,true);\n      if(!run)return {pairs:[],loss:100,penalty:100};\n      pairs.push([base,run.metrics]);\n    }\n    const ratios=[0,1].map(i=>avg(pairs.map(([a,b])=>b.groups[i].p90/Math.max(1,a.groups[i].p90))));\n    return {pairs,loss:avg(pairs.map(([a,b])=>b.mean/a.mean)),penalty:ratios.reduce((sum,x)=>sum+Math.max(x-1.05,0),0)};\n  }\n  const compare=(a,b)=>a.penalty-b.penalty || a.loss-b.loss || a.nodes-b.nodes;\n  const sequence=(t,path=[])=>Array.isArray(t)?[path,...sequence(t[1],[...path,1]),...sequence(t[2],[...path,2])]:[path];\n  const at=(t,path)=>path.reduce((a,i)=>a[i],t);\n  function replace(t,path,subtree){if(!path.length)return subtree;const copy=[...t];copy[path[0]]=replace(copy[path[0]],path.slice(1),subtree);return copy;}\n  function report({pairs}){\n    if(!pairs.length)throw Error('The selected policy did not clear every evaluation run within the simulation limit.');\n    return {days:pairs.length,vehicles:pairs.reduce((a,[b])=>a+b.n,0),lower:pairs.filter(([a,b])=>b.mean\u003ca.mean).length,\n      metrics:Object.fromEntries(['mean','queue','atCutoff'].map(name=>[name,[0,1].map(i=>avg(pairs.map(p=>p[i][name])))])),\n      p90:[0,1].map(g=>[0,1].map(i=>avg(pairs.map(p=>p[i].groups[g].p90))))};\n  }\n  function train({budget='standard',seed=37119}={},progress=()=>{}){\n    if(!Object.hasOwn(presets,budget)||!Number.isInteger(seed)||seed\u003c0||seed>4294967295)throw Error('Choose a valid budget and seed.');\n    const config={budget,seed,...presets[budget],depth:8,nodes:127};\n    const random=rng(seed),pick=arr=>arr[Math.floor(random()*arr.length)];\n    const days=instances(splits.train), validation=instances(splits.validation);\n    const cache=new Map(), archive=new Map(), trace=[];\n    function initial(d,full=false){\n      if(!d||(!full&&random()\u003c.35))return random()\u003c.14?Math.round((random()*2-1)*100)/100:pick(terms);\n      return [pick(operators),initial(d-1,full),initial(d-1,full)];\n    }\n    const scores=tree=>{\n      const key=JSON.stringify(tree);\n      if(!cache.has(key)){\n        const {loss,penalty}=assessment(tree,days);\n        cache.set(key,{key,tree,nodes:size(tree),loss,penalty});\n      }\n      return cache.get(key);\n    };\n    const choose=pop=>{\n      let best=pick(pop);for(let i=1;i\u003cconfig.tournament;i++){const x=pick(pop);if(compare(x,best)\u003c0)best=x;}return best.tree;\n    };\n    function breed(pop){\n      const parent=choose(pop),r=random();if(r>=.95)return parent;\n      const point=pick(sequence(parent));\n      const donor=r\u003c.8?choose(pop):null;\n      const next=replace(parent,point,donor?at(donor,pick(sequence(donor))):initial(1+Math.floor(random()*3)));\n      return depth(next)\u003c=config.depth&&size(next)\u003c=config.nodes?next:parent;\n    }\n    const seeds=[baseline,'W0','C0',['+','W0','C0'],['+','C0',baseline],['-','C0',['+','CT','CR']]];\n    let pop=Array.from({length:config.size},(_,i)=>scores(seeds[i]??initial(2+i%4,i%2===0)));\n    for(let generation=1;generation\u003c=config.generations;generation++){\n      pop.sort(compare);\n      for(const candidate of [...new Set(pop)].slice(0,14))archive.set(candidate.key,candidate);\n      const {loss,penalty}=pop[0], point={generation,loss,penalty,evaluations:cache.size};trace.push(point);progress(point);\n      if(generation===config.generations)break;\n      const next=[...new Set(pop)].slice(0,config.elites);\n      while(next.length\u003cconfig.size)next.push(scores(breed(pop)));\n      pop=next;\n    }\n    const finalists=[...archive.values()].sort(compare).slice(0,23).concat(scores(baseline));\n    const ranked=[...new Set(finalists)].map(x=>({...x,...assessment(x.tree,validation)})).sort(compare);\n    const winner=ranked[0], tree=winner.tree;\n    return {config,splits,tree,nodes:winner.nodes,trace,evaluations:cache.size,validation:report(winner),test:report(assessment(tree,instances(splits.test)))};\n  }\n  return {train,presets,splits};\n})();\nif(typeof module==='object')module.exports=SignalGP;\n\nself.onmessage=({data})=>{\n  try{self.postMessage({result:SignalGP.train(data,point=>self.postMessage({point}))});}\n  catch(error){self.postMessage({error:error.message});}\n};";
+'use strict';
+const Signals=(()=>{
+  const horizon=3600, minGreen=10, review=5, yellow=3, allRed=2, maxGreen=50, fairness=150;
+  const names=['West junction','East junction'], sides=['North','East','South','West'];
+  const phases=[['N–S through',0,4],['E–W through',2,6],['N–S right turns',1,5],['E–W right turns',3,7],
+    ['North through + right',0,1],['East through + right',2,3],['South through + right',4,5],['West through + right',6,7]];
+  const terms=['W0','C0','WT','WR','CT','CR'];
+  const descriptions=['Queue on the incoming movement','All vehicles on the incoming lane, including approaching traffic',
+    'Queue in the downstream through lane','Queue in the downstream right-turn lane',
+    'All vehicles in the downstream through lane','All vehicles in the downstream right-turn lane'];
+  const operators=['+','-','*','/'];
+  const arterial=[false,true,false,true];
+  const lanes=Array.from({length:16},(_,i)=>{
+    const node=i>>3, movement=i%8, side=movement>>1, turn=movement%2;
+    const out=(side+(turn?3:2))%4;
+    const internal=(node===0&&out===1)||(node===1&&out===3);
+    const next=internal?((1-node)*8+(node===0?3:1)*2):-1;
+    return {i,node,side,turn,out,next};
+  });
+  const capacities=Array(16).fill(Infinity);
+  // The connector enters the west leg at East and the east leg at West.
+  capacities[2]=capacities[14]=13;capacities[3]=capacities[15]=7;
+  const connectorTravel=26, exitTravel=12;
+  const pq=(x,y)=>Math.abs(y)<1e-6?1:x/y;
+  function rng(seed){let x=seed>>>0;return()=>{x=(x+0x6D2B79F5)>>>0;let a=x;a=Math.imul(a^a>>>15,a|1);a^=a+Math.imul(a^a>>>7,a|61);return ((a^a>>>14)>>>0)/4294967296;};}
+  function makeDay(seed) {
+    const rand=rng(seed), source=[];
+    const reverse=rand()<.5, swingStart=1080+60*Math.floor(rand()*6), swingEnd=swingStart+840+60*Math.floor(rand()*4);
+    const periods=[0,swingStart,swingEnd,horizon];
+    for(let node=0;node<2;node++)for(let side=0;side<4;side++){
+      if(side===(node?3:1))continue;
+      const artery=arterial[side];
+      for(let i=0;i<3;i++){
+        const base=(.076+.024*rand())*(artery?1.80:1);
+        const factor=i===1?(artery?(side===(reverse?1:3)?1.65:.75):(node===(reverse?0:1)?2.12:1.17)):i===0?.88:1.10;
+        let t=periods[i];
+        const rate=base*factor;
+        while(t<periods[i+1]){
+          t+=-Math.log1p(-rand())/rate;
+          if(t>=periods[i+1])break;
+          const lane=node*8+side*2+Number(rand()<(artery?.18:.31));
+          const next=lanes[lane].next;
+          const downstream=next===-1?-1:next+Number(rand()<.23);
+          source.push({t:Math.floor(t),lane,downstream,free:16+exitTravel+(downstream>=0?connectorTravel:0),group:artery?0:1});
+        }
+      }
+    }
+    source.sort((a,b)=>a.t-b.t);
+    return {seed,swingStart,swingEnd,vehicles:source};
+  }
+  function compile(tree){
+    if(typeof tree==='number'&&Number.isFinite(tree))return ()=>tree;
+    if(typeof tree==='string'&&terms.includes(tree)){const i=terms.indexOf(tree);return a=>a[i];}
+    if(!Array.isArray(tree)||tree.length!==3||!operators.includes(tree[0]))throw Error('Invalid movement tree');
+    const lhs=compile(tree[1]),rhs=compile(tree[2]);
+    switch(tree[0]){case '+':return a=>lhs(a)+rhs(a);case '-':return a=>lhs(a)-rhs(a);
+      case '*':return a=>lhs(a)*rhs(a);case '/':return a=>pq(lhs(a),rhs(a));}
+  }
+  const fmt=tree=>Array.isArray(tree)?'('+fmt(tree[1])+' '+({'*':'×','/':'÷','-':'−'}[tree[0]]||tree[0])+' '+fmt(tree[2])+')':String(tree);
+  const phaseScore=(fn,a,b)=>fn(a)+fn(b);
+  const number=(x,d=1)=>Number(x).toFixed(d);
+  const clock=t=>{const h=420+Math.floor(t/60);return String(Math.floor(h/60)).padStart(2,'0')+':'+String(h%60).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0');};
+  function simulate(day,tree=null,trace=false,allowIncomplete=false){
+    const score=tree===null?x=>x[0]-x[2]-x[3]:compile(tree);
+    const limit=horizon+3600, n=day.vehicles.length;
+    const events=Array(limit+1), exits=new Int32Array(limit+1);
+    const waiting=Array.from({length:16},()=>[]), count=new Int32Array(16), head=new Int32Array(16), total=new Int32Array(16), cooldown=new Int32Array(16);
+    const readyAt=new Int32Array(n), endAt=new Int32Array(n), first=trace?new Int32Array(n):null, second=trace?new Int32Array(n):null;
+    const controller=Array.from({length:2},()=>({phase:1,pending:1,start:0,due:minGreen,switchAt:-1,activate:-1}));
+    const snapshots=[], decisions=[];
+    const movingEvents=(t,id,lane)=>{if(events[t])events[t].push([id,lane]);else events[t]=[[id,lane]];};
+    let entry=0, done=0, queue=0, queueSum=0, peak=0, atCutoff=0, switches=0, blocked=0, end=limit;
+    const f=Array(6).fill(0), urgency=new Float64Array(8), scores=new Float64Array(8);
+    for(let t=0;t<=limit;t++){
+      while(entry<n&&day.vehicles[entry].t===t){
+        const lane=day.vehicles[entry].lane;
+        total[lane]++;movingEvents(t+16,entry,lane);entry++;
+      }
+      if(events[t])for(const [id,lane] of events[t]){
+        waiting[lane].push(id);count[lane]++;queue++;readyAt[id]=t;
+      }
+      done+=exits[t];
+      for(let node=0;node<2;node++){
+        const c=controller[node], offset=node*8;
+        if(t===c.activate){c.phase=c.pending;c.start=t;c.due=t+minGreen;c.activate=-1;}
+        if(t!==c.due||c.activate!==-1)continue;
+        let longest=-1, oldest=fairness-1, hasDemand=false;
+        for(let m=0;m<8;m++){
+          const lane=offset+m, next=lanes[lane].next;
+          f[0]=count[lane];f[1]=total[lane];
+          f[2]=next>=0?count[next]:0;f[3]=next>=0?count[next+1]:0;
+          f[4]=next>=0?total[next]:0;f[5]=next>=0?total[next+1]:0;
+          urgency[m]=score(f);
+          if(!Number.isFinite(urgency[m]))urgency[m]=0;
+          hasDemand=hasDemand||total[lane]>0;
+          if(count[lane]){
+            const id=waiting[lane][head[lane]], d=day.vehicles[id];
+            const target=d.lane===lane?d.downstream:-1;
+            const age=t-readyAt[id];
+            if(age>oldest&&(target<0||total[target]<capacities[target])){oldest=age;longest=m;}
+          }
+        }
+        let best=c.phase, value=-Infinity;
+        const current=phases[c.phase];
+        const tooLong=t-c.start>=maxGreen&&count.slice(offset,offset+8).some((q,i)=>q&&i!==current[1]&&i!==current[2]);
+        for(let p=0;p<phases.length;p++){
+          const [,a,b]=phases[p];
+          const allowed=(longest===-1||a===longest||b===longest)&&(!tooLong||p!==c.phase||longest===a||longest===b)
+            &&(total[offset+a]+total[offset+b]>0);
+          scores[p]=allowed?urgency[a]+urgency[b]:-Infinity;
+          if(scores[p]>value||(scores[p]===value&&p===c.phase)){best=p;value=scores[p];}
+        }
+        if(!hasDemand)best=c.phase;
+        if(trace&&hasDemand)decisions.push({t,node,from:c.phase,to:best,scores:Array.from(scores,x=>Number.isFinite(x)?x:null),
+          urgency:[...urgency],queues:Array.from(count.slice(offset,offset+8)),oldest:longest});
+        if(best!==c.phase){c.pending=best;c.switchAt=t;c.activate=t+yellow+allRed;switches++;}
+        else c.due=t+review;
+      }
+      for(let node=0;node<2;node++){
+        const c=controller[node];
+        if(c.activate!==-1)continue;
+        const [,a,b]=phases[c.phase];
+        for(let k=0;k<2;k++){
+          const lane=node*8+(k===0?a:b);
+          if(!count[lane]||t-c.start<1||t<cooldown[lane])continue;
+          const id=waiting[lane][head[lane]], d=day.vehicles[id];
+          const target=d.lane===lane?d.downstream:-1;
+          if(target>=0&&total[target]>=capacities[target]){blocked++;continue;}
+          head[lane]++;count[lane]--;total[lane]--;queue--;cooldown[lane]=t+2;
+          if(trace){if(lane===d.lane)first[id]=t;else second[id]=t;}
+          if(target>=0){total[target]++;movingEvents(t+connectorTravel,id,target);}
+          else {endAt[id]=t+exitTravel;exits[t+exitTravel]++;}
+        }
+      }
+      if(t<horizon){queueSum+=queue;peak=Math.max(peak,queue);}
+      if(t===horizon)atCutoff=done;
+      if(trace)snapshots.push({t,entry,done,queue,cts:[...count],totals:[...total],
+        signals:controller.map(c=>({phase:c.phase,pending:c.pending,stage:c.activate===-1?'green':t-c.switchAt<yellow?'yellow':'all red'}))});
+      if(t>=horizon&&done===n){end=t;break;}
+    }
+    if(done!==n){
+      if(allowIncomplete)return null;
+      throw Error('Traffic did not clear within the simulation limit.');
+    }
+    const sums=[0,0], cohort=[[],[]];let timeSum=0;
+    for(let i=0;i<n;i++){
+      const vehicle=day.vehicles[i], travel=endAt[i]-vehicle.t;
+      const delay=travel-vehicle.free;
+      timeSum+=travel;sums[vehicle.group]+=delay;cohort[vehicle.group].push(delay);
+    }
+    const groups=cohort.map((times,i)=>({n:times.length,mean:sums[i]/times.length,p90:p90(times)}));
+    return {metrics:{n,mean:timeSum/n,queue:queueSum/horizon,peak,atCutoff,switches,blocked,end,groups},
+      endAt,first,second,snapshots,decisions};
+  }
+  function p90(list){return list.length?[...list].sort((a,b)=>a-b)[Math.ceil(list.length*.9)-1]:null;}
+  return {names,sides,operators,terms,descriptions,lanes,phases,capacities,minGreen,yellow,allRed,maxGreen,fairness,connectorTravel,exitTravel,
+    horizon,makeDay,simulate,p90,fmt,number,clock,rng,phaseScore,compile};
+})();
+if(typeof module==='object')module.exports=Signals;
+
+'use strict';
+const SignalView=(()=>{
+  const {lanes,connectorTravel,exitTravel}=Signals;
+  const centres=[[199,179],[481,179]], outward=[[0,-1],[1,0],[0,1],[-1,0]];
+  const id=i=>'V'+String(i+1).padStart(4,'0');
+  const point=(node,side,d,offset,inbound)=>{
+    const [x,y]=centres[node], [dx,dy]=outward[side], k=inbound?1:-1;
+    return [x+dx*d-dy*offset*k,y+dy*d+dx*offset*k];
+  };
+  const inbound=(lane,d=42)=>point(lane.node,lane.side,d,lane.turn?8:23,true);
+  const outbound=(lane,d=40)=>point(lane.node,lane.out,d,15,false);
+  const mix=(a,b,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k];
+  const bearing=(a,b)=>Math.atan2(b[1]-a[1],b[0]-a[0]);
+  function crossing(lane,p){
+    const a=inbound(lane), b=outbound(lane), c=centres[lane.node];
+    if(!lane.turn)return {pos:mix(a,b,p),r:bearing(a,b)};
+    const position=mix(mix(a,c,p),mix(c,b,p),p);
+    return {pos:position,r:bearing(mix(a,c,p),mix(c,b,p))};
+  }
+  function snapshot(run,t){return run.snapshots[Math.min(Math.floor(t),run.snapshots.length-1)];}
+  function liveMatched(day,runs,t){
+    let n=0,a=0,b=0;
+    for(let i=0;i<day.vehicles.length;i++)if(runs[0].endAt[i]<=t&&runs[1].endAt[i]<=t){
+      n++;a+=runs[0].endAt[i]-day.vehicles[i].t;b+=runs[1].endAt[i]-day.vehicles[i].t;
+    }
+    return {n,values:n?[a/n,b/n]:[null,null]};
+  }
+  function atTime(day,run,t){
+    const snap=snapshot(run,t), cars=[], queues=Array.from({length:16},()=>[]);
+    const moving=(i,a,b,p)=>cars.push({i,pos:mix(a,b,p),r:bearing(a,b)});
+    for(let i=0;i<snap.entry;i++){
+      if(run.endAt[i]<=t)continue;
+      const v=day.vehicles[i], lane=lanes[v.lane], first=run.first[i], second=run.second[i];
+      const a=inbound(lane);
+      if(t<first){
+        if(t<v.t+16){
+          const d=lane.side%2===0?163:190;
+          moving(i,inbound(lane,d),a,(t-v.t)/16);
+        }else queues[v.lane].push({i,ready:v.t+16});
+      }else if(t<first+4){cars.push({i,...crossing(lane,(t-first)/4)});}
+      else if(v.downstream===-1){moving(i,outbound(lane),outbound(lane,lane.out%2===0?170:206),(t-first-4)/(exitTravel-4));}
+      else {
+        const next=lanes[v.downstream], arrive=first+connectorTravel;
+        if(t<arrive){moving(i,outbound(lane),inbound(next),(t-first-4)/(connectorTravel-4));}
+        else if(t<second){queues[v.downstream].push({i,ready:arrive});}
+        else if(t<second+4){cars.push({i,...crossing(next,(t-second)/4)});}
+        else moving(i,outbound(next),outbound(next,next.out%2===0?170:206),(t-second-4)/(exitTravel-4));
+      }
+    }
+    for(const lane of lanes){
+      queues[lane.i].sort((a,b)=>a.ready-b.ready||a.i-b.i).slice(0,7).forEach(({i},rank)=>{
+        const at=inbound(lane,49+12*rank);
+        cars.push({i,pos:at,r:bearing(at,inbound(lane,33)),queued:true});
+      });
+    }
+    return {snap,cars};
+  }
+  function contrasts(runs){
+    const bySlot=new Map(runs[0].decisions.map(x=>[x.t*2+x.node,x]));
+    return runs[1].decisions.flatMap(b=>{
+      const a=bySlot.get(b.t*2+b.node);
+      return a&&a.to!==b.to?[{t:b.t,node:b.node,a,b}]:[];
+    });
+  }
+  return {centres,outward,id,point,inbound,outbound,snapshot,liveMatched,atTime,contrasts};
+})();
+if(typeof module==='object')module.exports=SignalView;
+
+'use strict';
+const SignalMap=(()=>{
+  const {centres,point,inbound,id}=SignalView;
+  const {lanes,phases,names}=Signals;
+  const chart=document.createElement('canvas');chart.width=1020;chart.height=540;
+  const bg=chart.getContext('2d');bg.scale(1.5,1.5);
+  bg.fillStyle='#dce4d2';bg.fillRect(0,0,680,360);
+  bg.fillStyle='#e8e7da';
+  for(const [x,y,w,h] of [[16,28,134,95],[247,34,185,93],[529,33,136,92],[19,232,130,99],[248,235,180,92],[529,233,133,93]])bg.fillRect(x,y,w,h);
+  bg.fillStyle='#8da38a';
+  for(const [x,y] of [[29,117],[68,117],[106,40],[129,100],[268,113],[403,113],[548,108],[643,107],[29,242],[114,316],[268,315],[402,317],[531,311],[650,240]]){
+    bg.beginPath();bg.arc(x,y,7,0,Math.PI*2);bg.fill();
+  }
+  bg.fillStyle='#eae9dc';bg.fillRect(0,140,680,78);centres.forEach(([x])=>bg.fillRect(x-39,0,78,360));
+  bg.fillStyle='#454b49';bg.fillRect(0,145,680,68);centres.forEach(([x])=>bg.fillRect(x-34,0,68,360));
+  function stroke(ctx,a,b,color,width=1,dash=[]){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.setLineDash(dash);ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.stroke();ctx.setLineDash([]);}
+  function text(ctx,word,x,y,{color='#273832',size=12,strong=false,align='left'}={}){ctx.font=(strong?'700 ':'500 ')+size+'px system-ui,sans-serif';ctx.fillStyle=color;ctx.textBaseline='middle';ctx.textAlign=align;ctx.fillText(word,x,y);}
+  for(const [a,b] of [[0,161],[237,443],[519,680]])stroke(bg,[a,179],[b,179],'#d9d4a6',1.1);
+  for(const [x] of centres){stroke(bg,[x,0],[x,141],'#d9d4a6',1.1);stroke(bg,[x,218],[x,360],'#d9d4a6',1.1);}
+  for(let n=0;n<2;n++)for(let side=0;side<4;side++){
+    stroke(bg,point(n,side,43,1,true),point(n,side,43,33,true),'#e6eadb',2);
+    stroke(bg,point(n,side,45,15,true),point(n,side,133,15,true),'#c3c8bc',1,[6,6]);
+  }
+  text(bg,'LINKED INTERSECTIONS · LEFT-HAND TRAFFIC',13,14,{color:'#35483e',size:10,strong:true});
+  function paint(canvas,frame,side,focus){
+    const ctx=canvas.getContext('2d'), {snap,cars}=frame;
+    ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(chart,0,0);ctx.setTransform(1.5,0,0,1.5,0,0);
+    for(const lane of lanes){
+      const s=snap.signals[lane.node], active=phases[s.phase].slice(1).includes(lane.i%8);
+      const color=!active||s.stage==='all red'?'#f07875':s.stage==='yellow'?'#ffd076':'#9af3af';
+      const [x,y]=inbound(lane,38);ctx.beginPath();ctx.arc(x,y,3.5,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();ctx.strokeStyle='#2b3634';ctx.lineWidth=.8;ctx.stroke();
+    }
+    for(const car of cars){
+      const [x,y]=car.pos, selected=car.i===focus;
+      ctx.save();ctx.translate(x,y);ctx.rotate(car.r);ctx.fillStyle=selected?'#f8de55':car.queued?'#bdd1d1':side?'#5ee6be':'#f8ba8b';
+      ctx.fillRect(-5,-2.8,10,5.6);ctx.fillStyle='#283938';ctx.fillRect(1,-2,1.5,4);ctx.restore();
+      if(selected)text(ctx,id(car.i),x+9,y-11,{color:'#212c22',size:11,strong:true});
+    }
+    for(let n=0;n<2;n++){
+      const s=snap.signals[n], x=n?544:17,y=268;
+      const boxX=n?524:12;
+      ctx.fillStyle='#fffdf1';ctx.fillRect(boxX,y-12,145,45);
+      text(ctx,names[n],x,y,{size:12,strong:true});
+      text(ctx,s.stage==='all red'?'All red':s.stage==='yellow'?'Yellow':'Green · '+phases[s.phase][0],x,y+17,{size:10,color:'#40524b'});
+      for(let d=0;d<4;d++){
+        const count=snap.cts[8*n+d*2]+snap.cts[8*n+d*2+1];if(!count)continue;
+        const [bx,by]=point(n,d,92,42,true);
+        const width=count>99?29:count>9?23:17;
+        ctx.fillStyle='#ffdd87';ctx.fillRect(bx-width/2,by-8,width,16);
+        text(ctx,String(count),bx,by,{align:'center',size:10,strong:true});
+      }
+    }
+  }
+  return {paint};
+})();
+
+'use strict';
+(() => {
+  const $=id=>document.getElementById(id);
+  const {clock,fmt,names,phases,horizon,makeDay,simulate}=Signals;
+  const {id,atTime,contrasts,liveMatched,snapshot}=SignalView;
+  const day=makeDay(featured.seed), manual=simulate(day,null,true), canvases=[$('map-a'),$('map-b')];
+  const nf=(x,d=0)=>x.toLocaleString('en-NZ',{minimumFractionDigits:d,maximumFractionDigits:d});
+  const signed=(x,d)=>{const value=Number(x.toFixed(d));return (value<0?'−':value>0?'+':'')+nf(Math.abs(value),d);};
+  const durations={d:1,unit:' s',direction:-1};
+  let active=bundled, candidate=bundled, time=0, end=0,runs, differences=[], focused=null, comparison=null;
+  let animation=null,previous=null,lastRender=-Infinity,playing=false;
+  let worker=null,workerUrl=null;
+  function row(label,[a,b],{d=0,unit='',direction=0,key=false,note=''}={}){
+    const show=x=>x===null?'—':nf(x,d)+unit;
+    const known=a!==null&&b!==null, delta=known?b-a:0, mark=delta*direction;
+    return '<tr'+(key?' class="key-row"':'')+'><th scope="row">'+label+(note?'<small class="metric-detail">'+note+'</small>':'')+
+      '</th><td>'+show(a)+'</td><td>'+show(b)+'</td><td class="'+(mark>0?'good':mark<0?'bad':'flat')+'">'+
+      (known?signed(delta,d)+unit:'—')+'</td></tr>';
+  }
+  function renderResults(){
+    const values=key=>runs.map(run=>run.metrics[key]), group=g=>runs.map(run=>run.metrics.groups[g].p90);
+    $('results').innerHTML=[row('Mean travel time',values('mean'),{...durations,key:true}),
+      row('Mean queue across both junctions',values('queue'),{d:1,direction:-1}),
+      row('Arterial arrivals · P90 delay',group(0),{...durations,note:nf(manual.metrics.groups[0].n)+' vehicles'}),
+      row('Side-street arrivals · P90 delay',group(1),{...durations,note:nf(manual.metrics.groups[1].n)+' vehicles'}),
+      row('Exited by 08:00',values('atCutoff'),{direction:1}),row('Eventually exited',values('n'),{direction:1})].join('');
+    $('result-note').textContent=(active===bundled?'Selected synthetic run':'Selected run with browser-trained GP')+
+      ' · Both policies clear all '+nf(day.vehicles.length)+' vehicles.';
+  }
+  function renderVehicles(){
+    const query=$('vehicle-filter').value.trim().toLowerCase();
+    const displayed=[];let count=0;
+    for(const [i,car] of day.vehicles.entries()){
+      const lane=Signals.lanes[car.lane], source=(car.group?'Side street':'Arterial')+' · '+names[lane.node]+' · '+Signals.sides[lane.side];
+      if(!(id(i)+' '+source).toLowerCase().includes(query))continue;
+      count++;if(displayed.length>=120)continue;
+      const [a,b]=runs.map(run=>run.endAt[i]-car.t), delta=b-a;
+      displayed.push('<tr><th scope="row"><button type="button" data-vehicle="'+i+'" aria-label="Track '+id(i)+'">'+id(i)+
+        '</button><small class="metric-detail">'+source+'</small></th><td>'+clock(car.t)+'</td><td>'+nf(a)+' s</td><td>'+nf(b)+
+        ' s</td><td class="'+(delta<0?'good':delta>0?'bad':'flat')+'">'+signed(delta,0)+' s</td></tr>');
+    }
+    $('vehicle-rows').innerHTML=displayed.join('')||'<tr><td colspan="5">No vehicles match.</td></tr>';
+    $('vehicle-count').textContent='Showing '+nf(displayed.length)+' of '+nf(count)+' matching vehicles. Select an ID to track it on both maps.';
+  }
+  function renderLive(frames){
+    const values=key=>frames.map(({snap})=>snap[key]), matched=liveMatched(day,runs,time);
+    const sumLink=({snap})=>[2,3,14,15].reduce((sum,i)=>sum+snap.totals[i],0);
+    const cutoff=time<horizon?values('done'):runs.map(r=>r.metrics.atCutoff);
+    $('live').innerHTML=[row('Waiting at signals',values('queue'),{direction:-1}),
+      row('Vehicles on the connecting link',frames.map(sumLink),{note:'Moving or queued between junctions'}),
+      row('Exited so far',values('done'),{direction:1,note:'Of '+nf(frames[0].snap.entry)+' entered'}),
+      row('Exited by 08:00',cutoff,{direction:1,note:time<horizon?'Count so far':'Final one-hour count'}),
+      row('Mean travel time',matched.values,{...durations,key:true,note:nf(matched.n)+' matched completed journeys'})].join('');
+  }
+  function render(force=false){
+    const frames=runs.map(run=>atTime(day,run,time));
+    canvases.forEach((canvas,i)=>SignalMap.paint(canvas,frames[i],i,focused));
+    if(!force&&Math.abs(time-lastRender)<4)return;
+    lastRender=time;
+    $('clock').textContent=clock(time);
+    $('timeline').value=Math.round(time);
+    $('timeline').setAttribute('aria-valuetext',clock(time));
+    $('traffic-status').textContent=(time>=horizon?'Clearing the last arrivals':time>=day.swingStart&&time<day.swingEnd?'Demand shift in progress':'Both policies receive the same arrivals')+
+      (focused===null?'':' · Tracking '+id(focused));
+    $('difference').disabled=!differences.some(x=>x.t>time+1e-5);
+    $('compare').disabled=!runs.some(run=>run.decisions[0]?.t<=time);
+    canvases.forEach((canvas,i)=>canvas.setAttribute('aria-label',(i?'GP':'Max Pressure')+' simulation at '+clock(time)+
+      '. '+frames[i].snap.queue+' waiting, '+frames[i].snap.done+' exited.'));
+    renderLive(frames);
+  }
+  function playingAs(value){playing=value;previous=null;cancelAnimationFrame(animation);
+    $('play-label').textContent=playing?'Pause':time>=end?'Replay':'Play';
+    if(playing)animation=requestAnimationFrame(tick);
+  }
+  function seek(t,event=null){time=Math.max(0,Math.min(t,end));comparison=event;playingAs(false);render(true);}
+  function tick(now){
+    if(!playing)return;
+    if(previous!==null)time=Math.min(end,time+Math.min(.06,(now-previous)/1000)*100*Number($('speed').value));
+    previous=now;comparison=null;render(time>=end);
+    if(time>=end)playingAs(false);else animation=requestAnimationFrame(tick);
+  }
+  function setPolicy(run){
+    const learned=simulate(day,run.tree,true);
+    active=run;runs=[manual,learned];differences=contrasts(runs);focused=null;
+    end=Math.max(...runs.map(x=>x.metrics.end));
+    $('active-policy').textContent=(run===bundled?'Bundled search':'Browser training')+' · GP seed '+run.config.seed;
+    $('restore').hidden=run===bundled;$('timeline').max=end;$('end-label').textContent=clock(end).slice(0,5)+' · queues clear';
+    $('active-tree').textContent='Movement score = '+fmt(run.tree);
+    renderResults();renderVehicles();seek(0);
+  }
+  function decisionContent(record){
+    if(!record)return '<p>Awaiting the first phase decision.</p>';
+    const lead=record.from===record.to?'Extend '+phases[record.to][0]:'Switch to '+phases[record.to][0];
+    const eligible=record.scores.map((value,p)=>({value,p})).filter(x=>x.value!==null).sort((a,b)=>b.value-a.value).slice(0,4);
+    return '<p><strong>'+clock(record.t)+' · '+names[record.node]+'</strong></p><p>'+lead+'</p>'+
+      (record.oldest>=0?'<p>Long-waiting movement safeguard active.</p>':'')+
+      '<ul>'+eligible.map(({value,p})=>'<li>'+phases[p][0]+' · '+nf(value,2)+(p===record.to?' ✓':'')+'</li>').join('')+'</ul>';
+  }
+  function compare(){
+    playingAs(false);
+    const current=comparison? [comparison.a,comparison.b] :runs.map(run=>run.decisions.findLast(x=>x.t<=time));
+    $('decision-context').textContent=comparison?'Same decision time · '+names[comparison.node]+' · '+clock(time):'Latest decision made by each policy at or before '+clock(time);
+    $('decision-cards').innerHTML=current.map((record,i)=>'<article class="'+(i?'learned':'manual')+'"><h3>'+
+      (i?'B · Symmetric GP':'A · Max Pressure')+'</h3>'+decisionContent(record)+'</article>').join('');
+    $('decision-dialog').showModal();
+  }
+  for(const button of ['policy-a','policy-b'])$(button).addEventListener('click',()=>{
+    playingAs(false);const gp=button==='policy-b';
+    $('manual-rules').hidden=gp;$('learned-rules').hidden=!gp;
+    $('policy-title').textContent=gp?'Trained symmetric GP':'Max Pressure baseline';$('policy-dialog').showModal();
+  });
+  $('play').addEventListener('click',()=>{if(!playing&&time>=end)seek(0);playingAs(!playing);});
+  $('restart').addEventListener('click',()=>seek(0));$('surge').addEventListener('click',()=>seek(day.swingStart));
+  $('cutoff').addEventListener('click',()=>seek(horizon));$('finish').addEventListener('click',()=>seek(end));
+  $('timeline').addEventListener('input',()=>seek(Number($('timeline').value)));
+  $('difference').addEventListener('click',()=>{const next=differences.find(x=>x.t>time+1e-5);if(next){seek(next.t,next);compare();}});
+  $('compare').addEventListener('click',compare);
+  $('vehicle-filter').addEventListener('input',renderVehicles);
+  $('vehicle-rows').addEventListener('click',event=>{const button=event.target.closest('[data-vehicle]');if(!button)return;
+    focused=Number(button.dataset.vehicle);seek(day.vehicles[focused].t);$('replay').scrollIntoView({block:'start'});$('timeline').focus({preventScroll:true});});
+  $('restore').addEventListener('click',()=>{setPolicy(bundled);$('policy-b').focus();});
+  function showTraining(run){
+    candidate=run;const {config,test}=run;
+    $('training-info').textContent=nf(config.size)+' individuals × '+config.generations+' generations · '+nf(run.evaluations)+' distinct trees · Seed '+config.seed;
+    $('trained-tree').textContent=fmt(run.tree);
+    $('heldout-info').textContent=test.days+' paired synthetic runs · '+nf(test.vehicles)+' vehicles · GP reduced mean travel time in '+test.lower+' runs';
+    $('heldout').innerHTML=[row('Mean travel time',test.metrics.mean,durations),row('Mean queue',test.metrics.queue,{d:1,direction:-1}),
+      row('Exited by 08:00',test.metrics.atCutoff,{d:1,direction:1}),row('Arterial P90 delay',test.p90[0],durations),row('Side-street P90 delay',test.p90[1],durations)].join('');
+  }
+  function trainingEnd(message){
+    worker?.terminate();if(workerUrl)URL.revokeObjectURL(workerUrl);worker=null;workerUrl=null;
+    for(const id of ['train','budget','seed'])$(id).disabled=false;
+    $('cancel').disabled=true;$('progress').hidden=true;$('training-status').textContent=message;
+  }
+  $('train-form').addEventListener('submit',event=>{
+    event.preventDefault();if(worker)return;
+    const budget=$('budget').value,seed=$('seed').valueAsNumber;
+    try{
+      workerUrl=URL.createObjectURL(new Blob([workerCode],{type:'text/javascript'}));worker=new Worker(workerUrl);
+      worker.onmessage=({data})=>{
+        if(data.result){showTraining(data.result);trainingEnd('Training complete. Use in replay to compare your tree.');}
+        else if(data.error)trainingEnd(data.error);
+        else {$('progress').value=data.point.generation;$('training-status').textContent='Generation '+data.point.generation+' · '+nf(data.point.evaluations)+' distinct trees evaluated';}
+      };
+      worker.onerror=()=>trainingEnd('Browser training could not start. The package includes a command-line trainer.');
+      for(const id of ['train','budget','seed'])$(id).disabled=true;$('cancel').disabled=false;$('progress').hidden=false;
+      $('progress').value=0;$('progress').max={quick:12,standard:26,research:50}[budget];
+      $('training-status').textContent='Generating common training runs…';worker.postMessage({budget,seed});
+    }catch{trainingEnd('Browser training could not start. The package includes a command-line trainer.');}
+  });
+  $('cancel').addEventListener('click',()=>trainingEnd('Training cancelled. The previous result is still available.'));
+  $('apply').addEventListener('click',()=>{
+    try{setPolicy(candidate);$('replay').scrollIntoView({block:'start'});$('policy-b').focus({preventScroll:true});}
+    catch(error){$('training-status').textContent=error.message;}
+  });
+  $('download').addEventListener('click',()=>{
+    const link=document.createElement('a'), url=URL.createObjectURL(new Blob([JSON.stringify(candidate,null,2)+'\n'],{type:'application/json'}));
+    link.href=url;link.download='traffic-signal-gp-'+candidate.config.seed+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  });
+  $('scenario').textContent='Selected synthetic run · '+nf(day.vehicles.length)+' vehicles · 07:00–08:00 arrivals';
+  $('surge-label').textContent='Demand shifts '+clock(day.swingStart).slice(0,5)+'–'+clock(day.swingEnd).slice(0,5);
+  $('selection').textContent='Demand seed '+day.seed+' was selected from '+featured.design.days+' separate runs. It improves mean travel time and both approach-group delay tails, with a travel-time gain close to the validation average. The replay shows one simulated outcome.';
+  $('terminals').innerHTML=Signals.terms.map((key,i)=>'<tr><th scope="row">'+key+'</th><td>'+Signals.descriptions[i]+'</td></tr>').join('');
+  showTraining(bundled);setPolicy(bundled);
+})();
+
+</script>
+</body>
+</html>

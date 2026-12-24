@@ -108,6 +108,7 @@ author_profile: true
 <ul aria-label="Interactive research demos">
   <li><a href="/demos/ambulance-dispatch/">Run the emergency medical dispatch demo</a> · Compare queueing, crew dispatch and first-response times on a synthetic Wellington day. <a href="https://doi.org/10.1145/3583131.3590434">Related paper (GECCO 2023)</a></li>
   <li><a href="/demos/air-traffic-flow-management/">Run the air traffic flow management demo</a> · Inspect routing and flight release decisions as weather changes corridor capacity in a synthetic New Zealand replay. <a href="https://doi.org/10.1109/TEVC.2026.3691342">Related paper (IEEE TEVC)</a></li>
+  <li><a href="/demos/traffic-signal-control/">Run the traffic signal control demo</a> · Compare Max Pressure and a GP policy as traffic shifts across two linked intersections. <a href="https://doi.org/10.1109/TEVC.2025.3578575">Related paper (GPLight+, IEEE TEVC)</a></li>
 </ul>
 <ul class="contrib-list">
   <li><a class="contrib-list__title" href="https://doi.org/10.1145/3638529.3654037">Learning Traffic Signal Control via Genetic Programming</a><span class="contrib-list__venue"><i>ACM Genetic and Evolutionary Computation Conference (GECCO)</i>, 2024 · <a href="/publications/publication-conf.html#liao2024learning">list entry</a></span> <span class="badge badge--award">GP Track Best Paper Award, GECCO 2024</span></li>

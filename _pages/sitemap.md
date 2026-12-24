@@ -45,5 +45,6 @@ All the pages on this site. There is also an [XML version](/sitemap.xml) for sea
 
 <ul>
   <li><a href="/demos/air-traffic-flow-management/">Dynamic air traffic flow management</a></li>
+  <li><a href="/demos/traffic-signal-control/">Real-time traffic signal control</a></li>
   <li><a href="/demos/ambulance-dispatch/">Wellington ambulance dispatch</a></li>
 </ul>
