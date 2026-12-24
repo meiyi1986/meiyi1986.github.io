@@ -1488,6 +1488,7 @@ strong.accolade {
 
     dt { color: $mx-muted; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.03em; line-height: 1.3; text-transform: uppercase; }
     dd { margin: 0.1rem 0 0; color: $mx-ink; font-size: 1.25rem; font-weight: 800; line-height: 1.2; }
+    dd small { display: block; margin-top: 0.15rem; color: $mx-muted; font-size: 0.78rem; font-weight: 600; line-height: 1.35; }
   }
 
   &__links {

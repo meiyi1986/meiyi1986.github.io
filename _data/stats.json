@@ -18,7 +18,7 @@
     "organising_roles": 31
   },
   "supervision": {
-    "phd_current": 22,
+    "phd_current": 23,
     "phd_graduated": 18,
     "visiting_phd": 8,
     "masters_current": 0,
@@ -45,7 +45,7 @@
     "citations": "12,000+",
     "citations_zh": "1.2万",
     "citations_number": 12000,
-    "h_index": 57
+    "h_index": 58
   },
   "citations": {
     "10.1007/s40747-017-0036-x": "270+",
